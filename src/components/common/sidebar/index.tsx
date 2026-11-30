@@ -4,7 +4,6 @@ import {
   Calendar,
   Church,
   Megaphone,
-  Menu,
   X,
   Users,
   Building2,
@@ -26,9 +25,10 @@ import {
 } from 'lucide-react';
 import * as Collapsible from '@radix-ui/react-collapsible';
 import { Button } from '@/components/ui/button';
+import { AreaSelector } from '@/components/common/header/area-selector';
 import { NavItem } from './nav-item';
 import { Profile } from './profile';
-import { useState, useMemo } from 'react';
+import { useEffect, useMemo } from 'react';
 import { usePathname } from 'next/navigation';
 import useAuthStore from '@/stores/useAuthStore';
 import { useSidebarStore } from '@/stores/useSidebarStore';
@@ -40,13 +40,17 @@ import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip
 import { isAppointmentExpired } from '@/utils/appointment';
 
 export const AppSidebar = () => {
-  const [open, setOpen] = useState(false);
   const pathname = usePathname();
   const { user } = useAuthStore();
-  const { isCollapsed, toggleCollapsed } = useSidebarStore();
+  const { isCollapsed, toggleCollapsed, isMobileOpen, setMobileOpen } =
+    useSidebarStore();
   const { user: currentUser } = useAuthStore();
 
-  const handleClose = () => setOpen(false);
+  const handleClose = () => setMobileOpen(false);
+
+  useEffect(() => {
+    setMobileOpen(false);
+  }, [pathname, setMobileOpen]);
 
   const isPastoralAgent = user?.role === 'pastoral_agent';
   const { agent: myAgent } = useMyPastoralAgent(isPastoralAgent);
@@ -87,29 +91,31 @@ export const AppSidebar = () => {
 
   return (
     <Collapsible.Root
-      open={open}
-      onOpenChange={setOpen}
+      open={isMobileOpen}
+      onOpenChange={setMobileOpen}
       className={cn(
-        'print:hidden fixed top-0 right-0 left-0 z-20 flex flex-col gap-3 border-b border-zinc-200 bg-brand-gradient py-2 md:py-4 data-[state=open]:bottom-0 lg:right-auto lg:bottom-0 lg:border-r lg:border-brand-700/30 lg:pt-4 lg:pb-5 transition-all duration-300',
+        'print:hidden fixed top-0 right-0 left-0 z-30 flex flex-col border-b border-brand-700/30 bg-brand-gradient transition-all duration-300',
+        'h-13 data-[state=open]:h-auto data-[state=open]:bottom-0 data-[state=open]:z-50 data-[state=open]:pb-4',
+        'lg:h-auto lg:right-auto lg:bottom-0 lg:z-20 lg:gap-3 lg:border-b-0 lg:border-r lg:pt-4 lg:pb-5',
         isCollapsed ? 'lg:w-20' : 'lg:w-72'
       )}
     >
       {/* Sidebar Header / Logo */}
       <div
         className={cn(
-          'flex items-center justify-between px-4 lg:px-5',
+          'flex items-center justify-between gap-2 h-13 shrink-0 px-3.5 lg:h-auto lg:px-5',
           isCollapsed && 'lg:justify-center lg:px-2'
         )}
       >
-        {/* Mobile Logo: /logo-mark-dark.png */}
-        <img
-          src="/logo-mark-dark.png"
-          alt="Paróquia São José"
-          className={cn(
-            'lg:hidden transition-all duration-200 object-contain',
-            open ? 'h-10 sm:h-12' : 'h-12'
-          )}
-        />
+        {/* Mobile: Compact Round Icon + Area Selector */}
+        <div className="flex items-center gap-2.5 min-w-0 lg:hidden">
+          <img
+            src="/logo-icon-212x212.png"
+            alt="Paróquia São José"
+            className="size-8 rounded-full shrink-0 object-contain ring-1 ring-white/15"
+          />
+          <AreaSelector variant="header-dark" onAreaChange={handleClose} />
+        </div>
 
         {/* Desktop Logo: Swaps icon/full mark based on isCollapsed */}
         <img
@@ -122,17 +128,19 @@ export const AppSidebar = () => {
               : 'h-16 w-auto'
           )}
         />
-        <Collapsible.Trigger asChild className="lg:hidden">
+
+        {isMobileOpen && (
           <Button
             type="button"
             variant="ghost"
             size="icon"
-            className="ml-auto text-brand-300 hover:text-white hover:bg-brand-700/40 focus-visible:ring-2 focus-visible:ring-brand-400 cursor-pointer"
-            aria-label={open ? 'Fechar menu' : 'Abrir menu'}
+            onClick={handleClose}
+            className="lg:hidden ml-auto size-9 text-brand-300 hover:text-white hover:bg-brand-700/40 focus-visible:ring-2 focus-visible:ring-brand-400 cursor-pointer shrink-0"
+            aria-label="Fechar menu"
           >
-            {open ? <X className="h-6 w-6" /> : <Menu className="h-6 w-6" />}
+            <X className="h-5 w-5" />
           </Button>
-        </Collapsible.Trigger>
+        )}
       </div>
 
       <Collapsible.Content

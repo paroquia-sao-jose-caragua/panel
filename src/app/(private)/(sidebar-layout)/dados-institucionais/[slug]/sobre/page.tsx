@@ -12,7 +12,6 @@ import {
   Control as InputControl,
 } from '@/components/common/input';
 import { useEditAbout } from '@/components/features/churches/edit-about/use-edit-about';
-import { FileText, Sparkles, History } from 'lucide-react';
 import { ROUTES } from '@/constants/routes';
 
 export default function EditCommunityAboutPage() {
@@ -21,7 +20,7 @@ export default function EditCommunityAboutPage() {
   return (
     <div className="w-full lg:col-start-2 min-h-screen flex flex-col bg-zinc-50/40">
       {/* Header */}
-      <header className="bg-white border-b border-zinc-200/80 relative lg:sticky lg:top-0 z-10 lg:z-40 shadow-2xs mt-16 lg:mt-0 md:mt-20">
+      <header className="bg-white border-b border-zinc-200/80 relative lg:sticky lg:top-0 z-10 lg:z-40 shadow-2xs">
         <div className="mx-auto w-full max-w-4xl px-4 lg:px-8 py-4">
           <BackButton href={ROUTES.COMMUNITIES.DETAILS(community?.slug || '')} />
 
@@ -43,12 +42,9 @@ export default function EditCommunityAboutPage() {
         <form onSubmit={formik.handleSubmit} className="flex flex-col gap-8">
           {/* Subtítulo Hero */}
           <div className="bg-white border border-zinc-200/80 rounded-2xl p-6 shadow-xs space-y-3">
-            <div className="flex items-center gap-2">
-              <Sparkles className="w-4.5 h-4.5 text-[#B8872E]" />
-              <h2 className="font-semibold text-zinc-900 text-base">
-                Subtítulo de Destaque (Cabeçalho)
-              </h2>
-            </div>
+            <h2 className="font-semibold text-zinc-900 text-base">
+              Subtítulo de Destaque (Cabeçalho)
+            </h2>
             <p className="text-sm text-zinc-500 leading-relaxed">
               Frase de acolhida ou lema exibido logo abaixo do nome da comunidade no site público.
             </p>
@@ -63,12 +59,9 @@ export default function EditCommunityAboutPage() {
 
           {/* Seção Sobre e História Principal */}
           <div className="bg-white border border-zinc-200/80 rounded-2xl p-6 shadow-xs space-y-4">
-            <div className="flex items-center gap-2">
-              <FileText className="w-4.5 h-4.5 text-[#B8872E]" />
-              <h2 className="font-semibold text-zinc-900 text-base">
-                História e Sobre a Comunidade
-              </h2>
-            </div>
+            <h2 className="font-semibold text-zinc-900 text-base">
+              História e Sobre a Comunidade
+            </h2>
             <p className="text-sm text-zinc-500 leading-relaxed">
               Apresente a história completa, missão, pastorais e vida comunitária. O texto é exibido com tipografia editorial no site.
             </p>
@@ -103,12 +96,9 @@ export default function EditCommunityAboutPage() {
 
           {/* Resumo Histórico / Destaques */}
           <div className="bg-white border border-zinc-200/80 rounded-2xl p-6 shadow-xs space-y-3">
-            <div className="flex items-center gap-2">
-              <History className="w-4.5 h-4.5 text-[#B8872E]" />
-              <h2 className="font-semibold text-zinc-900 text-base">
-                Resumo Histórico e Marcos
-              </h2>
-            </div>
+            <h2 className="font-semibold text-zinc-900 text-base">
+              Resumo Histórico e Marcos
+            </h2>
             <p className="text-sm text-zinc-500 leading-relaxed">
               Marcos cronológicos, data de fundação ou resumo dos momentos mais relevantes da comunidade.
             </p>

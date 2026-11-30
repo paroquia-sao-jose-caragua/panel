@@ -66,9 +66,8 @@ export const ServiceInfoStep = ({ values, onChange, errors }: ServiceInfoStepPro
       {/* Identificação da Categoria */}
       <div className="bg-white p-6 rounded-2xl border border-zinc-200 shadow-xs space-y-6">
         <div className="border-b border-zinc-100 pb-3">
-          <h2 className="text-base font-bold text-zinc-900 flex items-center gap-2">
-            <Tag className="w-4 h-4 text-brand-700" />
-            <span>Identificação da Categoria</span>
+          <h2 className="text-base font-bold text-zinc-900">
+            Identificação da Categoria
           </h2>
           <p className="text-sm text-zinc-500 mt-0.5">
             Defina o nome e os parâmetros essenciais deste tipo de atendimento pastoral.
@@ -221,9 +220,8 @@ export const ServiceInfoStep = ({ values, onChange, errors }: ServiceInfoStepPro
       {/* Regras Operacionais */}
       <div className="bg-white p-6 rounded-2xl border border-zinc-200 shadow-xs space-y-5">
         <div className="border-b border-zinc-100 pb-3">
-          <h2 className="text-base font-bold text-zinc-900 flex items-center gap-2">
-            <Sparkles className="w-4 h-4 text-brand-700" />
-            <span>Configurações Operacionais</span>
+          <h2 className="text-base font-bold text-zinc-900">
+            Configurações Operacionais
           </h2>
           <p className="text-sm text-zinc-500 mt-0.5">
             Defina requisitos de endereço e a visibilidade imediata no sistema.

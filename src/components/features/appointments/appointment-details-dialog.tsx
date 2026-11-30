@@ -246,10 +246,7 @@ export const AppointmentDetailsDialog = ({
             </div>
 
             {/* Agent info */}
-            <div className="pt-3 border-t border-zinc-200/60 flex items-center gap-2.5">
-              <div className="w-9 h-9 rounded-xl bg-emerald-100/70 border border-emerald-200 flex items-center justify-center text-emerald-800 shrink-0">
-                <HeartHandshake className="w-4 h-4 text-emerald-800" />
-              </div>
+            <div className="pt-3 border-t border-zinc-200/60">
               <div className="text-xs">
                 <span className="text-[10px] font-bold uppercase tracking-wider text-zinc-400 block">
                   Agente Responsável
@@ -269,8 +266,7 @@ export const AppointmentDetailsDialog = ({
           {/* Requester Information */}
           {(appointment.kind !== 'commitment' || Boolean(appointment.requesterName)) && (
             <div className="bg-white border border-zinc-200/80 rounded-2xl p-4 sm:p-5 space-y-3">
-              <div className="flex items-center gap-2 pb-2 border-b border-zinc-100">
-                <User className="w-4 h-4 text-zinc-600" />
+              <div className="pb-2 border-b border-zinc-100">
                 <h4 className="text-sm font-bold text-zinc-900">
                   Dados do Solicitante
                 </h4>
@@ -325,8 +321,7 @@ export const AppointmentDetailsDialog = ({
           {/* Patient info if home visit or exists */}
           {(isHomeVisit || appointment.patientName) && (
             <div className="bg-white border border-zinc-200/80 rounded-2xl p-4 sm:p-5 space-y-3">
-              <div className="flex items-center gap-2 pb-2 border-b border-zinc-100">
-                <Home className="w-4 h-4 text-emerald-700" />
+              <div className="pb-2 border-b border-zinc-100">
                 <h4 className="text-sm font-bold text-zinc-900">
                   Pessoa a ser Visitada
                 </h4>
@@ -391,8 +386,7 @@ export const AppointmentDetailsDialog = ({
 
           {/* Notes */}
           <div className="bg-white border border-zinc-200/80 rounded-2xl p-4 sm:p-5 space-y-3">
-            <div className="flex items-center gap-2 pb-2 border-b border-zinc-100">
-              <FileText className="w-4 h-4 text-zinc-600" />
+            <div className="pb-2 border-b border-zinc-100">
               <h4 className="text-sm font-bold text-zinc-900">Observações</h4>
             </div>
 

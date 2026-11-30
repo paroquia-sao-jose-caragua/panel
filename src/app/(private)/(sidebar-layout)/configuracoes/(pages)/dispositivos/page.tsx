@@ -114,40 +114,46 @@ export default function DevicesPage() {
 
       {/* Stats Overview Grid */}
       <div className="grid grid-cols-1 sm:grid-cols-3 gap-4 my-6">
-        <div className="bg-white border border-zinc-200/80 rounded-2xl p-5 shadow-2xs flex items-center gap-4">
-          <div className="w-12 h-12 rounded-xl bg-amber-50 border border-amber-200 flex items-center justify-center text-amber-700 shrink-0">
-            <Smartphone className="w-6 h-6" />
-          </div>
-          <div>
-            <span className="text-sm text-zinc-500 font-medium uppercase tracking-wider block">
+        <div className="bg-white border border-zinc-200/80 rounded-2xl p-5 shadow-2xs space-y-2">
+          <div className="flex items-center justify-between gap-2">
+            <span className="text-xs text-zinc-500 font-semibold uppercase tracking-wider">
               Total Inscritos
             </span>
-            <span className="text-2xl font-bold text-zinc-900">{subscriptions.length}</span>
+            <div className="size-8 rounded-lg bg-[#fef8ed] flex items-center justify-center text-[#B8872E] shrink-0">
+              <Smartphone className="w-4 h-4" />
+            </div>
           </div>
+          <span className="text-2xl font-bold text-zinc-900 block leading-tight">
+            {subscriptions.length}
+          </span>
         </div>
 
-        <div className="bg-white border border-zinc-200/80 rounded-2xl p-5 shadow-2xs flex items-center gap-4">
-          <div className="w-12 h-12 rounded-xl bg-emerald-50 border border-emerald-200 flex items-center justify-center text-emerald-700 shrink-0">
-            <Globe className="w-6 h-6" />
-          </div>
-          <div>
-            <span className="text-sm text-zinc-500 font-medium uppercase tracking-wider block">
+        <div className="bg-white border border-zinc-200/80 rounded-2xl p-5 shadow-2xs space-y-2">
+          <div className="flex items-center justify-between gap-2">
+            <span className="text-xs text-zinc-500 font-semibold uppercase tracking-wider">
               Site Público
             </span>
-            <span className="text-2xl font-bold text-zinc-900">{siteCount}</span>
+            <div className="size-8 rounded-lg bg-[#fef8ed] flex items-center justify-center text-[#B8872E] shrink-0">
+              <Globe className="w-4 h-4" />
+            </div>
           </div>
+          <span className="text-2xl font-bold text-zinc-900 block leading-tight">
+            {siteCount}
+          </span>
         </div>
 
-        <div className="bg-white border border-zinc-200/80 rounded-2xl p-5 shadow-2xs flex items-center gap-4">
-          <div className="w-12 h-12 rounded-xl bg-blue-50 border border-blue-200 flex items-center justify-center text-blue-700 shrink-0">
-            <Monitor className="w-6 h-6" />
-          </div>
-          <div>
-            <span className="text-sm text-zinc-500 font-medium uppercase tracking-wider block">
+        <div className="bg-white border border-zinc-200/80 rounded-2xl p-5 shadow-2xs space-y-2">
+          <div className="flex items-center justify-between gap-2">
+            <span className="text-xs text-zinc-500 font-semibold uppercase tracking-wider">
               Painel do Admin
             </span>
-            <span className="text-2xl font-bold text-zinc-900">{panelCount}</span>
+            <div className="size-8 rounded-lg bg-[#fef8ed] flex items-center justify-center text-[#B8872E] shrink-0">
+              <Monitor className="w-4 h-4" />
+            </div>
           </div>
+          <span className="text-2xl font-bold text-zinc-900 block leading-tight">
+            {panelCount}
+          </span>
         </div>
       </div>
 

@@ -129,19 +129,14 @@ export const CommunitiesList = () => {
           {/* Body Content */}
           <div className="md:w-7/12 lg:w-5/9 p-6 md:p-8 lg:p-10 flex flex-col justify-between relative z-10">
             <div>
-              {/* Header: Icon + Title + Badge */}
-              <div className="flex items-start gap-3 mb-3">
-                <div className="w-10 h-10 rounded-xl bg-[#fef8ed] border border-[#D6A64A]/40 flex items-center justify-center text-[#B8872E] shrink-0 mt-0.5">
-                  <Church className="w-5 h-5" />
-                </div>
-                <div>
-                  <h3 className="text-2xl md:text-3xl font-semibold text-zinc-900 leading-tight group-hover:text-[#B8872E] transition-colors">
-                    {matriz.name}
-                  </h3>
-                  <span className="text-[10px] font-bold text-[#B8872E] uppercase tracking-widest">
-                    MATRIZ
-                  </span>
-                </div>
+              {/* Header: Title + Badge */}
+              <div className="mb-3">
+                <h3 className="text-2xl md:text-3xl font-semibold text-zinc-900 leading-tight group-hover:text-[#B8872E] transition-colors">
+                  {matriz.name}
+                </h3>
+                <span className="text-[10px] font-bold text-[#B8872E] uppercase tracking-widest">
+                  MATRIZ
+                </span>
               </div>
 
               {/* Description */}

@@ -96,7 +96,7 @@ export default function AgentSchedulePage({
 
   return (
     <div className="w-full lg:col-start-2">
-      <header className="bg-white border-b border-zinc-200/80 relative lg:sticky lg:top-0 z-10 lg:z-40 shadow-2xs mt-16 lg:mt-0 md:mt-20">
+      <header className="bg-white border-b border-zinc-200/80 relative lg:sticky lg:top-0 z-10 lg:z-40 shadow-2xs">
         <div className="mx-auto w-full max-w-220 px-4 lg:px-8 py-4">
           <BackButton href={ROUTES.PASTORAL_AGENTS.HOME} />
 
@@ -118,9 +118,8 @@ export default function AgentSchedulePage({
       <main className="mx-auto w-full max-w-220 px-4 lg:px-8 py-8 space-y-6">
         <div className="bg-white p-6 rounded-2xl border border-zinc-200 shadow-xs space-y-6">
           <div>
-            <h2 className="text-base font-bold text-zinc-900 flex items-center gap-2">
-              <Clock className="w-4 h-4 text-brand-700" />
-              <span>Disponibilidade Semanal para Atendimentos</span>
+            <h2 className="text-base font-bold text-zinc-900">
+              Disponibilidade Semanal para Atendimentos
             </h2>
             <p className="text-sm text-zinc-500 mt-0.5">
               Ative os dias da semana em que este agente estará na igreja ou disponível para visitas e defina os intervalos e a duração de cada slot.

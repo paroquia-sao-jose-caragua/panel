@@ -23,11 +23,21 @@ import {
 } from '@/components/ui/dropdown-menu';
 import { cn } from '@/lib/utils';
 
-export function AreaSelector() {
+export interface AreaSelectorProps {
+  variant?: 'default' | 'header-dark';
+  onAreaChange?: () => void;
+}
+
+export function AreaSelector({
+  variant = 'default',
+  onAreaChange,
+}: AreaSelectorProps = {}) {
   const pathname = usePathname();
   const navigate = useNavigate();
   const { user } = useAuthStore();
   const { currentArea, setArea } = useAreaStore();
+
+  const isDark = variant === 'header-dark';
 
   const isPastoralAgent = user?.role === 'pastoral_agent';
 
@@ -65,6 +75,7 @@ export function AreaSelector() {
 
   const handleSelectArea = (area: PanelArea) => {
     setArea(area);
+    onAreaChange?.();
     if (area === 'agenda') {
       navigate.push(ROUTES.APPOINTMENTS.HOME);
     } else if (area === 'events') {
@@ -78,9 +89,21 @@ export function AreaSelector() {
 
   if (isPastoralAgent) {
     return (
-      <div className="flex items-center gap-2 px-3 py-1.5 rounded-xl bg-zinc-100/80 border border-zinc-200/80 text-zinc-900 font-semibold text-sm">
-        <CalendarDays className="w-4 h-4 text-emerald-700" />
-        <span>Agenda Pastoral</span>
+      <div
+        className={cn(
+          'flex items-center gap-2 px-3 py-1.5 rounded-xl font-semibold text-sm',
+          isDark
+            ? 'bg-white/10 text-white'
+            : 'bg-zinc-100/80 border border-zinc-200/80 text-zinc-900'
+        )}
+      >
+        <CalendarDays
+          className={cn(
+            'w-4 h-4 shrink-0',
+            isDark ? 'text-brand-300' : 'text-emerald-700'
+          )}
+        />
+        <span className="truncate">Agenda Pastoral</span>
       </div>
     );
   }
@@ -99,15 +122,19 @@ export function AreaSelector() {
   };
 
   const getAreaIcon = () => {
+    const iconClass = cn(
+      'w-4 h-4 shrink-0',
+      isDark ? 'text-brand-300' : 'text-zinc-500'
+    );
     switch (effectiveArea) {
       case 'events':
-        return <CalendarRange className="w-4 h-4 text-zinc-500 shrink-0" />;
+        return <CalendarRange className={iconClass} />;
       case 'agenda':
-        return <CalendarDays className="w-4 h-4 text-zinc-500 shrink-0" />;
+        return <CalendarDays className={iconClass} />;
       case 'settings':
-        return <Settings className="w-4 h-4 text-zinc-500 shrink-0" />
+        return <Settings className={iconClass} />;
       default:
-        return <Church className="w-4 h-4 text-zinc-500 shrink-0" />;
+        return <Church className={iconClass} />;
     }
   };
 
@@ -116,14 +143,26 @@ export function AreaSelector() {
       <DropdownMenuTrigger asChild>
         <button
           type="button"
-          className="flex items-center gap-2.5 px-3 py-1.5 rounded-xl hover:bg-zinc-100 focus:outline-none focus:ring-2 focus:ring-brand-500/20 transition-all cursor-pointer border border-transparent hover:border-zinc-200/80 text-zinc-900 font-semibold text-sm group"
+          className={cn(
+            'flex items-center gap-2 rounded-xl focus:outline-none transition-all cursor-pointer font-semibold text-sm group min-w-0',
+            isDark
+              ? 'px-2.5 py-1.5 bg-white/10 hover:bg-white/15 text-white border border-white/10 focus:ring-2 focus:ring-brand-400/40'
+              : 'gap-2.5 px-3 py-1.5 hover:bg-zinc-100 focus:ring-2 focus:ring-brand-500/20 border border-transparent hover:border-zinc-200/80 text-zinc-900'
+          )}
           aria-label="Selecionar módulo de gerenciamento"
         >
           {getAreaIcon()}
 
           <span className="truncate">{getAreaLabel()}</span>
 
-          <ChevronDown className="w-3.5 h-3.5 text-zinc-400 group-hover:text-zinc-700 transition-colors shrink-0" />
+          <ChevronDown
+            className={cn(
+              'w-3.5 h-3.5 transition-colors shrink-0',
+              isDark
+                ? 'text-brand-300 group-hover:text-white'
+                : 'text-zinc-400 group-hover:text-zinc-700'
+            )}
+          />
         </button>
       </DropdownMenuTrigger>
 

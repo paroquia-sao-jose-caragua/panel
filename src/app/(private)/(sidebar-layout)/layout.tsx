@@ -1,7 +1,12 @@
 'use client';
 
+import { usePathname } from 'next/navigation';
 import { TooltipProvider } from '@/components/ui/tooltip';
 import { AppSidebar } from '@/components/common/sidebar';
+import {
+  MobileBottomNav,
+  isMobileInternalFormPage,
+} from '@/components/common/mobile-bottom-nav';
 import { useSidebarStore } from '@/stores/useSidebarStore';
 import { cn } from '@/lib/utils';
 
@@ -10,7 +15,9 @@ export default function Layout({
 }: Readonly<{
   children: React.ReactNode;
 }>) {
+  const pathname = usePathname();
   const { isCollapsed } = useSidebarStore();
+  const hideBottomNav = isMobileInternalFormPage(pathname);
 
   return (
     <TooltipProvider>
@@ -24,10 +31,16 @@ export default function Layout({
       >
         <AppSidebar />
 
-        <div className="flex flex-col min-w-0 w-full lg:col-start-2 print:col-start-1 print:w-full print:m-0 print:p-0">
+        <div
+          className={cn(
+            'flex flex-col min-w-0 w-full pt-13 lg:pt-0 lg:col-start-2 print:col-start-1 print:w-full print:m-0 print:p-0',
+            !hideBottomNav && 'pb-20 lg:pb-0'
+          )}
+        >
           {children}
         </div>
-        
+
+        <MobileBottomNav />
       </div>
     </TooltipProvider>
   );

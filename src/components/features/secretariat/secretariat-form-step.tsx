@@ -3,14 +3,10 @@
 import React from 'react';
 import type { FormikProps } from 'formik';
 import {
-  Phone,
-  Clock,
-  MapPin,
   MessageCircle,
   Instagram,
   Youtube,
   Facebook,
-  Sparkles,
 } from 'lucide-react';
 import { Textarea } from '@/components/ui/textarea';
 import {
@@ -39,16 +35,13 @@ export const SecretariatFormStep = ({ formik }: SecretariatFormStepProps) => {
     <div className="flex flex-col gap-8">
       {/* 1. Canais de Contato Direto */}
       <div className="bg-white border border-zinc-200/80 rounded-2xl p-6 shadow-xs space-y-5">
-        <div className="flex items-center gap-2.5 pb-3 border-b border-zinc-100">
-          <Phone className="w-5 h-5 text-[#B8872E]" />
-          <div>
-            <h2 className="font-semibold text-zinc-900 text-base">
-              Canais de Contato Direto
-            </h2>
-            <p className="text-sm text-zinc-500">
-              Telefone fixo, WhatsApp de atendimento e e-mail institucional
-            </p>
-          </div>
+        <div className="pb-3 border-b border-zinc-100">
+          <h2 className="font-semibold text-zinc-900 text-base">
+            Canais de Contato Direto
+          </h2>
+          <p className="text-sm text-zinc-500">
+            Telefone fixo, WhatsApp de atendimento e e-mail institucional
+          </p>
         </div>
 
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-5">
@@ -108,16 +101,13 @@ export const SecretariatFormStep = ({ formik }: SecretariatFormStepProps) => {
 
       {/* 2. Horário de Atendimento da Secretaria */}
       <div className="bg-white border border-zinc-200/80 rounded-2xl p-6 shadow-xs space-y-4">
-        <div className="flex items-center gap-2.5 pb-3 border-b border-zinc-100">
-          <Clock className="w-5 h-5 text-[#B8872E]" />
-          <div>
-            <h2 className="font-semibold text-zinc-900 text-base">
-              Horário de Atendimento da Secretaria
-            </h2>
-            <p className="text-sm text-zinc-500">
-              Informe os dias da semana, turnos matutinos e vespertinos (permite múltiplas linhas)
-            </p>
-          </div>
+        <div className="pb-3 border-b border-zinc-100">
+          <h2 className="font-semibold text-zinc-900 text-base">
+            Horário de Atendimento da Secretaria
+          </h2>
+          <p className="text-sm text-zinc-500">
+            Informe os dias da semana, turnos matutinos e vespertinos (permite múltiplas linhas)
+          </p>
         </div>
 
         <div>
@@ -139,16 +129,13 @@ export const SecretariatFormStep = ({ formik }: SecretariatFormStepProps) => {
 
       {/* 3. Endereço Físico da Secretaria */}
       <div className="bg-white border border-zinc-200/80 rounded-2xl p-6 shadow-xs space-y-4">
-        <div className="flex items-center gap-2.5 pb-3 border-b border-zinc-100">
-          <MapPin className="w-5 h-5 text-[#B8872E]" />
-          <div>
-            <h2 className="font-semibold text-zinc-900 text-base">
-              Endereço da Secretaria Paroquial
-            </h2>
-            <p className="text-sm text-zinc-500">
-              Localização da sede paroquial onde os fiéis são acolhidos presencialmente
-            </p>
-          </div>
+        <div className="pb-3 border-b border-zinc-100">
+          <h2 className="font-semibold text-zinc-900 text-base">
+            Endereço da Secretaria Paroquial
+          </h2>
+          <p className="text-sm text-zinc-500">
+            Localização da sede paroquial onde os fiéis são acolhidos presencialmente
+          </p>
         </div>
 
         <div>
@@ -171,16 +158,13 @@ export const SecretariatFormStep = ({ formik }: SecretariatFormStepProps) => {
 
       {/* 4. Redes Sociais Oficiais */}
       <div className="bg-white border border-zinc-200/80 rounded-2xl p-6 shadow-xs space-y-5">
-        <div className="flex items-center gap-2.5 pb-3 border-b border-zinc-100">
-          <Sparkles className="w-5 h-5 text-[#B8872E]" />
-          <div>
-            <h2 className="font-semibold text-zinc-900 text-base">
-              Redes Sociais e Mensageiros
-            </h2>
-            <p className="text-sm text-zinc-500">
-              Links oficiais para o site e rodapé conectarem os fiéis às mídias da paróquia
-            </p>
-          </div>
+        <div className="pb-3 border-b border-zinc-100">
+          <h2 className="font-semibold text-zinc-900 text-base">
+            Redes Sociais e Mensageiros
+          </h2>
+          <p className="text-sm text-zinc-500">
+            Links oficiais para o site e rodapé conectarem os fiéis às mídias da paróquia
+          </p>
         </div>
 
         <div className="grid grid-cols-1 gap-5">

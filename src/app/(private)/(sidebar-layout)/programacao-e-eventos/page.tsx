@@ -226,16 +226,11 @@ export default function EventsAndProgrammingHomePage() {
             <div className="bg-white border border-zinc-200/80 rounded-2xl p-5 sm:p-6 shadow-xs space-y-4">
               {/* Header */}
               <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-4 border-b border-zinc-100">
-                <div className="flex items-center gap-3">
-                  <CalendarIcon className="w-5 h-5 text-zinc-700 shrink-0" />
-                  <div>
-                    <h3 className="text-xl font-bold text-zinc-900 font-serif">
-                      {isViewingToday
-                        ? 'Hoje'
-                        : `${dayjs(selectedDate).locale('pt-br').format('D [de] MMMM')}`}
-                    </h3>
-                  </div>
-                </div>
+                <h3 className="text-xl font-bold text-zinc-900 font-serif">
+                  {isViewingToday
+                    ? 'Hoje'
+                    : `${dayjs(selectedDate).locale('pt-br').format('D [de] MMMM')}`}
+                </h3>
 
                 <div className="flex items-center gap-2 self-start sm:self-center">
                   {!isViewingToday && (
@@ -337,8 +332,7 @@ export default function EventsAndProgrammingHomePage() {
             {/* 1. CARD: CALENDÁRIO */}
             <div className="bg-white border border-zinc-200/80 rounded-2xl p-5 sm:p-6 shadow-xs space-y-4">
               {/* Header */}
-              <div className="flex items-center gap-3 pb-3 border-b border-zinc-100">
-                <CalendarIcon className="w-5 h-5 text-zinc-700 shrink-0" />
+              <div className="pb-3 border-b border-zinc-100">
                 <h3 className="text-xl font-bold text-zinc-900 font-serif">
                   Calendário
                 </h3>
@@ -509,8 +503,7 @@ export default function EventsAndProgrammingHomePage() {
 
             {/* 2. CARD: PRÓXIMOS DIAS (Substituindo Comunidades, no estilo da Agenda Pastoral) */}
             <div className="bg-white border border-zinc-200/80 rounded-2xl p-5 sm:p-6 shadow-xs space-y-4">
-              <div className="flex items-center gap-3 pb-3 border-b border-zinc-100">
-                <CalendarDays className="w-5 h-5 text-zinc-700 shrink-0" />
+              <div className="pb-3 border-b border-zinc-100">
                 <h3 className="text-xl font-bold text-zinc-900 font-serif">
                   Próximos dias
                 </h3>

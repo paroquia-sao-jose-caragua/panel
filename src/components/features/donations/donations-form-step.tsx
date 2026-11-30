@@ -2,12 +2,6 @@
 
 import React from 'react';
 import type { FormikProps } from 'formik';
-import {
-  QrCode,
-  Building2,
-  FileText,
-  MessageCircle,
-} from 'lucide-react';
 import { Textarea } from '@/components/ui/textarea';
 import {
   Root as InputRoot,
@@ -43,16 +37,13 @@ export const DonationsFormStep = ({ formik }: DonationsFormStepProps) => {
     <div className="flex flex-col gap-8">
       {/* 1. Dados do PIX */}
       <div className="bg-white border border-zinc-200/80 rounded-2xl p-6 shadow-xs space-y-5">
-        <div className="flex items-center gap-2.5 pb-3 border-b border-zinc-100">
-          <QrCode className="w-5 h-5 text-[#B8872E]" />
-          <div>
-            <h2 className="font-semibold text-zinc-900 text-base">
-              Dados do PIX
-            </h2>
-            <p className="text-sm text-zinc-500">
-              Chave PIX e identificação do recebedor para geração do QR Code e Copia e Cola
-            </p>
-          </div>
+        <div className="pb-3 border-b border-zinc-100">
+          <h2 className="font-semibold text-zinc-900 text-base">
+            Dados do PIX
+          </h2>
+          <p className="text-sm text-zinc-500">
+            Chave PIX e identificação do recebedor para geração do QR Code e Copia e Cola
+          </p>
         </div>
 
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-5">
@@ -119,16 +110,13 @@ export const DonationsFormStep = ({ formik }: DonationsFormStepProps) => {
 
       {/* 2. Dados Bancários para Transferência */}
       <div className="bg-white border border-zinc-200/80 rounded-2xl p-6 shadow-xs space-y-5">
-        <div className="flex items-center gap-2.5 pb-3 border-b border-zinc-100">
-          <Building2 className="w-5 h-5 text-[#B8872E]" />
-          <div>
-            <h2 className="font-semibold text-zinc-900 text-base">
-              Dados Bancários e Transferência (TED / DOC)
-            </h2>
-            <p className="text-sm text-zinc-500">
-              Informações da conta corrente da paróquia para doações e dízimo por transferência
-            </p>
-          </div>
+        <div className="pb-3 border-b border-zinc-100">
+          <h2 className="font-semibold text-zinc-900 text-base">
+            Dados Bancários e Transferência (TED / DOC)
+          </h2>
+          <p className="text-sm text-zinc-500">
+            Informações da conta corrente da paróquia para doações e dízimo por transferência
+          </p>
         </div>
 
         <div className="grid grid-cols-1 sm:grid-cols-3 gap-5">
@@ -220,16 +208,13 @@ export const DonationsFormStep = ({ formik }: DonationsFormStepProps) => {
 
       {/* 3. Envio de Comprovante */}
       <div className="bg-white border border-zinc-200/80 rounded-2xl p-6 shadow-xs space-y-5">
-        <div className="flex items-center gap-2.5 pb-3 border-b border-zinc-100">
-          <MessageCircle className="w-5 h-5 text-[#B8872E]" />
-          <div>
-            <h2 className="font-semibold text-zinc-900 text-base">
-              Envio de Comprovante
-            </h2>
-            <p className="text-sm text-zinc-500">
-              Canais para os fiéis enviarem o comprovante de contribuição ou identificação do dízimo
-            </p>
-          </div>
+        <div className="pb-3 border-b border-zinc-100">
+          <h2 className="font-semibold text-zinc-900 text-base">
+            Envio de Comprovante
+          </h2>
+          <p className="text-sm text-zinc-500">
+            Canais para os fiéis enviarem o comprovante de contribuição ou identificação do dízimo
+          </p>
         </div>
 
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-5">
@@ -280,16 +265,13 @@ export const DonationsFormStep = ({ formik }: DonationsFormStepProps) => {
 
       {/* 4. Textos da Página de Contribuição */}
       <div className="bg-white border border-zinc-200/80 rounded-2xl p-6 shadow-xs space-y-5">
-        <div className="flex items-center gap-2.5 pb-3 border-b border-zinc-100">
-          <FileText className="w-5 h-5 text-[#B8872E]" />
-          <div>
-            <h2 className="font-semibold text-zinc-900 text-base">
-              Textos e Obras Sociais
-            </h2>
-            <p className="text-sm text-zinc-500">
-              Mensagens de acolhida e descrição do Centro Pastoral e obras comunitárias
-            </p>
-          </div>
+        <div className="pb-3 border-b border-zinc-100">
+          <h2 className="font-semibold text-zinc-900 text-base">
+            Textos e Obras Sociais
+          </h2>
+          <p className="text-sm text-zinc-500">
+            Mensagens de acolhida e descrição do Centro Pastoral e obras comunitárias
+          </p>
         </div>
 
         <div className="space-y-4">

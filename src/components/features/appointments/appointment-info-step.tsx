@@ -175,11 +175,8 @@ export const AppointmentInfoStep = ({
       {/* 1. Atendimento e Agente Pastoral */}
       <div className="bg-white p-6 rounded-2xl border border-zinc-200 shadow-xs space-y-6">
         <div className="border-b border-zinc-100 pb-3 flex items-center justify-between">
-          <h2 className="text-base font-bold text-zinc-900 flex items-center gap-2">
-            <Calendar className="w-4 h-4 text-brand-700" />
-            <span>
-              {isCommitment ? 'Compromisso e Agente Pastoral' : 'Atendimento e Agente Pastoral'}
-            </span>
+          <h2 className="text-base font-bold text-zinc-900">
+            {isCommitment ? 'Compromisso e Agente Pastoral' : 'Atendimento e Agente Pastoral'}
           </h2>
           <Badge variant="outline" className="bg-brand-50 text-brand-800 border-brand-200 text-sm">
             Etapa 1
@@ -524,9 +521,8 @@ export const AppointmentInfoStep = ({
       {!isCommitment && (
       <div className="bg-white p-6 rounded-2xl border border-zinc-200 shadow-xs space-y-6">
         <div className="border-b border-zinc-100 pb-3">
-          <h2 className="text-base font-bold text-zinc-900 flex items-center gap-2">
-            <User className="w-4 h-4 text-brand-700" />
-            <span>Dados do Solicitante (Fiel ou Familiar)</span>
+          <h2 className="text-base font-bold text-zinc-900">
+            Dados do Solicitante (Fiel ou Familiar)
           </h2>
           <p className="text-sm text-zinc-500 mt-1">
             Informações de contato de quem está agendando ou solicitando o atendimento.
@@ -655,9 +651,8 @@ export const AppointmentInfoStep = ({
       {!isCommitment && selectedService?.requiresAddress && (
         <div className="bg-purple-50/50 p-6 rounded-2xl border border-purple-200 shadow-xs space-y-6">
           <div className="border-b border-purple-200/80 pb-3 flex items-center justify-between">
-            <h2 className="text-base font-bold text-purple-950 flex items-center gap-2">
-              <HeartHandshake className="w-4 h-4 text-purple-700" />
-              <span>Dados para Visita Domiciliar ao Enfermo</span>
+            <h2 className="text-base font-bold text-purple-950">
+              Dados para Visita Domiciliar ao Enfermo
             </h2>
             <Badge variant="outline" className="bg-purple-100 text-purple-800 border-purple-300 text-sm">
               Visita Pastoral
@@ -760,9 +755,8 @@ export const AppointmentInfoStep = ({
       {/* 4. Anotações Pastorais Internas (Confidencial da Paróquia) */}
       <div className="bg-white p-6 rounded-2xl border border-zinc-200 shadow-xs space-y-4">
         <div className="border-b border-zinc-100 pb-3 flex items-center justify-between">
-          <h2 className="text-base font-bold text-zinc-900 flex items-center gap-2">
-            <ShieldCheck className="w-4 h-4 text-amber-600" />
-            <span>Anotações Internas da Secretaria e Agente Pastoral</span>
+          <h2 className="text-base font-bold text-zinc-900">
+            Anotações Internas da Secretaria e Agente Pastoral
           </h2>
           <Badge variant="outline" className="bg-amber-50 text-amber-800 border-amber-200 text-sm">
             Sigiloso / Não visível ao fiel

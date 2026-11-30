@@ -55,9 +55,8 @@ export const AgentInfoStep = ({ values, onChange, errors }: AgentInfoStepProps) 
       {/* Dados Básicos */}
       <div className="bg-white p-6 rounded-2xl border border-zinc-200 shadow-xs space-y-6">
         <div className="border-b border-zinc-100 pb-3">
-          <h2 className="text-base font-bold text-zinc-900 flex items-center gap-2">
-            <User className="w-4 h-4 text-brand-700" />
-            <span>Identificação e Atuação do Agente</span>
+          <h2 className="text-base font-bold text-zinc-900">
+            Identificação e Atuação do Agente
           </h2>
           <p className="text-sm text-zinc-500 mt-0.5">
             Informe o nome, título e o papel pastoral desempenhado na paróquia.
@@ -237,9 +236,8 @@ export const AgentInfoStep = ({ values, onChange, errors }: AgentInfoStepProps) 
       {/* Serviços Pastorais Disponibilizados */}
       <div className="bg-white p-6 rounded-2xl border border-zinc-200 shadow-xs space-y-4">
         <div className="border-b border-zinc-100 pb-3">
-          <h2 className="text-base font-bold text-zinc-900 flex items-center gap-2">
-            <CheckCircle2 className="w-4 h-4 text-brand-700" />
-            <span>Serviços Oferecidos por este Agente</span>
+          <h2 className="text-base font-bold text-zinc-900">
+            Serviços Oferecidos por este Agente
           </h2>
           <p className="text-sm text-zinc-500 mt-0.5">
             Selecione quais tipos de atendimento os fiéis poderão agendar com este agente pastoral.

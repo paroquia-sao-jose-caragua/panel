@@ -58,7 +58,7 @@ export default function AgentBlockedDatesPage({
 
   return (
     <div className="w-full lg:col-start-2">
-      <header className="bg-white border-b border-zinc-200/80 relative lg:sticky lg:top-0 z-10 lg:z-40 shadow-2xs mt-16 lg:mt-0 md:mt-20">
+      <header className="bg-white border-b border-zinc-200/80 relative lg:sticky lg:top-0 z-10 lg:z-40 shadow-2xs">
         <div className="mx-auto w-full max-w-220 px-4 lg:px-8 py-4">
           <BackButton href={ROUTES.PASTORAL_AGENTS.HOME} />
 
@@ -81,9 +81,8 @@ export default function AgentBlockedDatesPage({
         {/* Formulário para Novo Bloqueio */}
         <div className="bg-white p-6 rounded-2xl border border-zinc-200 shadow-xs space-y-4">
           <div>
-            <h2 className="text-base font-bold text-zinc-900 flex items-center gap-2">
-              <PlusCircle className="w-4 h-4 text-rose-600" />
-              <span>Bloquear Nova Data</span>
+            <h2 className="text-base font-bold text-zinc-900">
+              Bloquear Nova Data
             </h2>
             <p className="text-sm text-zinc-500 mt-0.5">
               Impeça que novos agendamentos sejam marcados nesta data (férias, retiros, viagens ou imprevistos).
@@ -130,9 +129,8 @@ export default function AgentBlockedDatesPage({
         {/* Lista de Datas Bloqueadas */}
         <div className="bg-white p-6 rounded-2xl border border-zinc-200 shadow-xs space-y-4">
           <div className="border-b border-zinc-100 pb-3">
-            <h2 className="text-base font-bold text-zinc-900 flex items-center gap-2">
-              <Calendar className="w-4 h-4 text-brand-700" />
-              <span>Datas Atualmente Bloqueadas ({blockedDates.length})</span>
+            <h2 className="text-base font-bold text-zinc-900">
+              Datas Atualmente Bloqueadas ({blockedDates.length})
             </h2>
             <p className="text-sm text-zinc-500 mt-0.5">
               Dias em que o sistema bloqueia automaticamente qualquer solicitação de agendamento para este agente.

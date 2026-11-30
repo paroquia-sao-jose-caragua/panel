@@ -2,9 +2,10 @@
 
 import React, { useMemo, useState } from 'react';
 import { useQuery } from '@tanstack/react-query';
+import { ptBR } from 'date-fns/locale';
 import {
   BarChart3,
-  Calendar,
+  Calendar as CalendarIcon,
   Globe,
   Monitor,
   RefreshCw,
@@ -14,6 +15,7 @@ import {
   Tablet,
   TrendingUp,
   Users,
+  X,
 } from 'lucide-react';
 import {
   Bar,
@@ -29,23 +31,79 @@ import { AppHeader } from '@/components/common/header';
 import { TypographyH1 } from '@/components/ui/typography/h1';
 import { Describe } from '@/components/ui/typography/describe';
 import { Button } from '@/components/ui/button';
+import { Calendar } from '@/components/ui/calendar';
+import {
+  Popover,
+  PopoverContent,
+  PopoverTrigger,
+} from '@/components/ui/popover';
 import { Skeleton } from '@/components/ui/skeleton';
 import { ROUTES } from '@/constants/routes';
-import { getSiteVisitStats } from '@/api/site-visits';
+import { getSiteVisitStats, type SiteVisitPeriod } from '@/api/site-visits';
 import useAuthStore from '@/stores/useAuthStore';
 
 const ALLOWED_ROLES = new Set(['admin', 'secretary', 'user']);
 
-const PERIOD_OPTIONS = [
-  { label: '7 dias', value: 7 },
-  { label: '14 dias', value: 14 },
-  { label: '30 dias', value: 30 },
-] as const;
+const PERIOD_OPTIONS: {
+  label: string;
+  value: SiteVisitPeriod;
+  chartLabel: string;
+  inPeriodLabel: string;
+}[] = [
+  {
+    label: 'Hoje',
+    value: 'today',
+    chartLabel: 'Hoje',
+    inPeriodLabel: 'hoje',
+  },
+  {
+    label: 'Ontem',
+    value: 'yesterday',
+    chartLabel: 'Ontem',
+    inPeriodLabel: 'ontem',
+  },
+  {
+    label: '7 dias',
+    value: '7d',
+    chartLabel: 'Últimos 7 dias',
+    inPeriodLabel: 'nos últimos 7 dias',
+  },
+  {
+    label: '14 dias',
+    value: '14d',
+    chartLabel: 'Últimos 14 dias',
+    inPeriodLabel: 'nos últimos 14 dias',
+  },
+  {
+    label: '30 dias',
+    value: '30d',
+    chartLabel: 'Últimos 30 dias',
+    inPeriodLabel: 'nos últimos 30 dias',
+  },
+];
 
 function formatShortDate(isoDate: string) {
   const parts = isoDate.split('-');
   if (parts.length !== 3) return isoDate;
   return `${parts[2]}/${parts[1]}`;
+}
+
+function formatFullDate(isoDate: string) {
+  const parts = isoDate.split('-');
+  if (parts.length !== 3) return isoDate;
+  return `${parts[2]}/${parts[1]}/${parts[0]}`;
+}
+
+function toIsoDate(date: Date) {
+  const yyyy = date.getFullYear();
+  const mm = String(date.getMonth() + 1).padStart(2, '0');
+  const dd = String(date.getDate()).padStart(2, '0');
+  return `${yyyy}-${mm}-${dd}`;
+}
+
+function parseIsoDate(isoDate: string) {
+  const [y, m, d] = isoDate.split('-').map(Number);
+  return new Date(y, m - 1, d);
 }
 
 function getFriendlyPathLabel(path: string) {
@@ -64,15 +122,37 @@ function getFriendlyPathLabel(path: string) {
 
 export default function SiteVisitsPage() {
   const { user: currentUser } = useAuthStore();
-  const [days, setDays] = useState<number>(30);
+  const [period, setPeriod] = useState<SiteVisitPeriod>('30d');
+  const [selectedDate, setSelectedDate] = useState<string | null>(null);
+  const [datePopoverOpen, setDatePopoverOpen] = useState(false);
+
+  const selectedPeriod = useMemo(() => {
+    if (selectedDate) {
+      const formatted = formatFullDate(selectedDate);
+      return {
+        label: formatted,
+        chartLabel: `Dia ${formatted}`,
+        inPeriodLabel: `em ${formatted}`,
+      };
+    }
+
+    return (
+      PERIOD_OPTIONS.find((option) => option.value === period) ??
+      PERIOD_OPTIONS[PERIOD_OPTIONS.length - 1]
+    );
+  }, [period, selectedDate]);
 
   const isAuthorized = Boolean(
     currentUser?.role && ALLOWED_ROLES.has(currentUser.role)
   );
 
   const { data, isPending, isFetching, refetch } = useQuery({
-    queryKey: ['site-visit-stats', days],
-    queryFn: () => getSiteVisitStats(days),
+    queryKey: [
+      'site-visit-stats',
+      selectedDate ? `date:${selectedDate}` : period,
+    ],
+    queryFn: () =>
+      getSiteVisitStats(selectedDate ? { date: selectedDate } : { period }),
     enabled: isAuthorized,
     refetchOnWindowFocus: false,
   });
@@ -159,48 +239,99 @@ export default function SiteVisitsPage() {
 
       <main className="max-w-325 w-full px-4 pt-4 pb-16 lg:col-start-2 lg:px-8 lg:pt-8 mx-auto space-y-6">
         {/* Header */}
-        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-          <div>
-            <TypographyH1>Acessos ao Site</TypographyH1>
-            <Describe className="mt-1">
-              Acessos totais, visitantes únicos e páginas mais lidas no site
-              público (contabilizados após 5s de permanência, sem dados pessoais
-              e com filtro automático de robôs).
-            </Describe>
+        <div>
+          <TypographyH1>Acessos ao Site</TypographyH1>
+          <Describe className="mt-1">
+            Acessos totais, visitantes únicos e páginas mais lidas no site
+            público (contabilizados após 5s de permanência, sem dados pessoais
+            e com filtro automático de robôs).
+          </Describe>
+        </div>
+
+        {/* Period Filters */}
+        <div className="flex flex-wrap items-center gap-2">
+          <div className="inline-flex flex-wrap rounded-xl border border-zinc-200 bg-white p-1 shadow-2xs">
+            {PERIOD_OPTIONS.map((option) => (
+              <button
+                key={option.value}
+                type="button"
+                onClick={() => {
+                  setSelectedDate(null);
+                  setPeriod(option.value);
+                }}
+                className={`px-3 py-1.5 text-xs font-semibold rounded-lg transition cursor-pointer ${
+                  !selectedDate && period === option.value
+                    ? 'bg-[#18351E] text-white shadow-2xs'
+                    : 'text-zinc-600 hover:text-zinc-900 hover:bg-zinc-100'
+                }`}
+              >
+                {option.label}
+              </button>
+            ))}
           </div>
 
-          <div className="flex items-center gap-2 self-start sm:self-center shrink-0">
-            <div className="inline-flex rounded-xl border border-zinc-200 bg-white p-1 shadow-2xs">
-              {PERIOD_OPTIONS.map((option) => (
-                <button
-                  key={option.value}
-                  type="button"
-                  onClick={() => setDays(option.value)}
-                  className={`px-3 py-1.5 text-xs font-semibold rounded-lg transition cursor-pointer ${
-                    days === option.value
-                      ? 'bg-[#18351E] text-white shadow-2xs'
-                      : 'text-zinc-600 hover:text-zinc-900 hover:bg-zinc-100'
-                  }`}
-                >
-                  {option.label}
-                </button>
-              ))}
-            </div>
+          <Popover open={datePopoverOpen} onOpenChange={setDatePopoverOpen}>
+            <PopoverTrigger asChild>
+              <Button
+                type="button"
+                variant="outline"
+                size="sm"
+                className={`gap-1.5 h-9 rounded-xl ${
+                  selectedDate
+                    ? 'bg-[#18351E] text-white border-[#18351E] hover:bg-[#18351E]/90 hover:text-white'
+                    : 'bg-white text-zinc-700 border-zinc-200'
+                }`}
+              >
+                <CalendarIcon className="w-3.5 h-3.5" />
+                <span>
+                  {selectedDate
+                    ? formatFullDate(selectedDate)
+                    : 'Dia específico'}
+                </span>
+              </Button>
+            </PopoverTrigger>
+            <PopoverContent className="w-auto p-0" align="start">
+              <Calendar
+                mode="single"
+                locale={ptBR}
+                selected={selectedDate ? parseIsoDate(selectedDate) : undefined}
+                disabled={{ after: new Date() }}
+                onSelect={(date) => {
+                  if (date) {
+                    setSelectedDate(toIsoDate(date));
+                    setDatePopoverOpen(false);
+                  }
+                }}
+              />
+            </PopoverContent>
+          </Popover>
 
+          {selectedDate && (
             <Button
               type="button"
-              variant="outline"
+              variant="ghost"
               size="sm"
-              onClick={() => refetch()}
-              disabled={isFetching}
-              className="gap-1.5 h-9"
+              onClick={() => setSelectedDate(null)}
+              className="gap-1 h-9 text-xs text-zinc-500 hover:text-zinc-900"
             >
-              <RefreshCw
-                className={`w-3.5 h-3.5 ${isFetching ? 'animate-spin' : ''}`}
-              />
-              <span className="hidden sm:inline">Atualizar</span>
+              <X className="w-3.5 h-3.5" />
+              <span>Limpar data</span>
             </Button>
-          </div>
+          )}
+
+          <Button
+            type="button"
+            variant="outline"
+            size="sm"
+            onClick={() => refetch()}
+            disabled={isFetching}
+            className="gap-1.5 h-9"
+          >
+            <RefreshCw
+              className={`w-3.5 h-3.5 ${isFetching ? 'animate-spin' : ''}`}
+            />
+            <span className="hidden sm:inline">Atualizar</span>
+          </Button>
         </div>
 
         {/* Summary KPI Cards */}
@@ -211,15 +342,17 @@ export default function SiteVisitsPage() {
             ))
           ) : (
             <>
-              <div className="bg-white border border-zinc-200/80 rounded-2xl p-5 shadow-2xs flex items-center gap-4">
-                <div className="w-12 h-12 rounded-xl bg-emerald-50 border border-emerald-200 flex items-center justify-center text-emerald-700 shrink-0">
-                  <Users className="w-6 h-6" />
-                </div>
-                <div className="min-w-0">
+              <div className="bg-white border border-zinc-200/80 rounded-2xl p-5 shadow-2xs space-y-2">
+                <div className="flex items-center justify-between gap-2">
                   <span className="text-xs font-semibold uppercase tracking-wider text-zinc-500">
                     Hoje (Acessos)
                   </span>
-                  <p className="text-2xl font-bold text-zinc-900 leading-tight mt-0.5">
+                  <div className="size-8 rounded-lg bg-[#fef8ed] text-[#B8872E] flex items-center justify-center shrink-0">
+                    <Users className="w-4 h-4" />
+                  </div>
+                </div>
+                <div>
+                  <p className="text-2xl font-bold text-zinc-900 leading-tight">
                     {stats?.todayAccessCount ?? 0}
                   </p>
                   <p className="text-xs text-zinc-500 mt-1 truncate">
@@ -229,15 +362,17 @@ export default function SiteVisitsPage() {
                 </div>
               </div>
 
-              <div className="bg-white border border-zinc-200/80 rounded-2xl p-5 shadow-2xs flex items-center gap-4">
-                <div className="w-12 h-12 rounded-xl bg-amber-50 border border-amber-200 flex items-center justify-center text-amber-700 shrink-0">
-                  <TrendingUp className="w-6 h-6" />
-                </div>
-                <div className="min-w-0">
+              <div className="bg-white border border-zinc-200/80 rounded-2xl p-5 shadow-2xs space-y-2">
+                <div className="flex items-center justify-between gap-2">
                   <span className="text-xs font-semibold uppercase tracking-wider text-zinc-500">
                     Últimos 7 dias
                   </span>
-                  <p className="text-2xl font-bold text-zinc-900 leading-tight mt-0.5">
+                  <div className="size-8 rounded-lg bg-[#fef8ed] text-[#B8872E] flex items-center justify-center shrink-0">
+                    <TrendingUp className="w-4 h-4" />
+                  </div>
+                </div>
+                <div>
+                  <p className="text-2xl font-bold text-zinc-900 leading-tight">
                     {stats?.last7DaysAccessCount ?? 0}
                   </p>
                   <p className="text-xs text-zinc-500 mt-1 truncate">
@@ -247,15 +382,17 @@ export default function SiteVisitsPage() {
                 </div>
               </div>
 
-              <div className="bg-white border border-zinc-200/80 rounded-2xl p-5 shadow-2xs flex items-center gap-4">
-                <div className="w-12 h-12 rounded-xl bg-blue-50 border border-blue-200 flex items-center justify-center text-blue-700 shrink-0">
-                  <Calendar className="w-6 h-6" />
-                </div>
-                <div className="min-w-0">
+              <div className="bg-white border border-zinc-200/80 rounded-2xl p-5 shadow-2xs space-y-2">
+                <div className="flex items-center justify-between gap-2">
                   <span className="text-xs font-semibold uppercase tracking-wider text-zinc-500">
                     Neste mês
                   </span>
-                  <p className="text-2xl font-bold text-zinc-900 leading-tight mt-0.5">
+                  <div className="size-8 rounded-lg bg-[#fef8ed] text-[#B8872E] flex items-center justify-center shrink-0">
+                    <CalendarIcon className="w-4 h-4" />
+                  </div>
+                </div>
+                <div>
+                  <p className="text-2xl font-bold text-zinc-900 leading-tight">
                     {stats?.currentMonthAccessCount ?? 0}
                   </p>
                   <p className="text-xs text-zinc-500 mt-1 truncate">
@@ -265,15 +402,17 @@ export default function SiteVisitsPage() {
                 </div>
               </div>
 
-              <div className="bg-white border border-zinc-200/80 rounded-2xl p-5 shadow-2xs flex items-center gap-4">
-                <div className="w-12 h-12 rounded-xl bg-purple-50 border border-purple-200 flex items-center justify-center text-purple-700 shrink-0">
-                  <Globe className="w-6 h-6" />
-                </div>
-                <div className="min-w-0">
+              <div className="bg-white border border-zinc-200/80 rounded-2xl p-5 shadow-2xs space-y-2">
+                <div className="flex items-center justify-between gap-2">
                   <span className="text-xs font-semibold uppercase tracking-wider text-zinc-500">
                     Total acumulado
                   </span>
-                  <p className="text-2xl font-bold text-zinc-900 leading-tight mt-0.5">
+                  <div className="size-8 rounded-lg bg-[#fef8ed] text-[#B8872E] flex items-center justify-center shrink-0">
+                    <Globe className="w-4 h-4" />
+                  </div>
+                </div>
+                <div>
+                  <p className="text-2xl font-bold text-zinc-900 leading-tight">
                     {stats?.totalAccessCount ?? 0}
                   </p>
                   <p className="text-xs text-zinc-500 mt-1 truncate">
@@ -288,19 +427,14 @@ export default function SiteVisitsPage() {
 
         {/* Daily Visits Chart */}
         <div className="bg-white border border-zinc-200/80 rounded-2xl p-5 sm:p-6 shadow-2xs space-y-4">
-          <div className="flex items-center justify-between gap-2 pb-3 border-b border-zinc-100">
-            <div className="flex items-center gap-2.5">
-              <BarChart3 className="w-5 h-5 text-[#B8872E]" />
-              <div>
-                <h2 className="text-lg font-bold text-zinc-900">
-                  Evolução diária de acessos
-                </h2>
-                <p className="text-xs text-zinc-500">
-                  Últimos {days} dias — comparativo entre acessos totais,
-                  visitantes únicos e visualizações de páginas
-                </p>
-              </div>
-            </div>
+          <div className="pb-3 border-b border-zinc-100">
+            <h2 className="text-lg font-bold text-zinc-900">
+              Evolução diária de acessos
+            </h2>
+            <p className="text-xs text-zinc-500">
+              {selectedPeriod.chartLabel} — comparativo entre acessos totais,
+              visitantes únicos e visualizações de páginas
+            </p>
           </div>
 
           {isPending ? (
@@ -376,7 +510,7 @@ export default function SiteVisitsPage() {
                 Acessos por dispositivo
               </h2>
               <p className="text-xs text-zinc-500">
-                Distribuição dos acessos nos últimos {days} dias
+                Distribuição dos acessos {selectedPeriod.inPeriodLabel}
               </p>
             </div>
 
@@ -451,7 +585,7 @@ export default function SiteVisitsPage() {
                 Páginas mais acessadas
               </h2>
               <p className="text-xs text-zinc-500">
-                Páginas com pelo menos 5s de leitura nos últimos {days} dias
+                Páginas com pelo menos 5s de leitura {selectedPeriod.inPeriodLabel}
               </p>
             </div>
 
