@@ -137,12 +137,9 @@ function NovoBloqueioContent() {
         <form onSubmit={handleSubmit} className="space-y-5">
           {/* Card 1: Tipo de Bloqueio */}
           <div className="bg-white rounded-2xl p-5 border border-zinc-200/90 shadow-2xs space-y-3">
-            <div className="flex items-center gap-2">
-              <CalendarOff className="w-4 h-4 text-brand-800" />
-              <h2 className="text-sm font-bold text-zinc-900">
-                1. Tipo de bloqueio
-              </h2>
-            </div>
+            <h2 className="text-sm font-bold text-zinc-900">
+              1. Tipo de bloqueio
+            </h2>
             <p className="text-sm text-zinc-500">
               Escolha se deseja bloquear um dia específico ou um intervalo de datas contínuo.
             </p>
@@ -194,12 +191,9 @@ function NovoBloqueioContent() {
 
           {/* Card 2: Datas */}
           <div className="bg-white rounded-2xl p-5 border border-zinc-200/90 shadow-2xs space-y-4">
-            <div className="flex items-center gap-2">
-              <Calendar className="w-4 h-4 text-brand-800" />
-              <h2 className="text-sm font-bold text-zinc-900">
-                2. Datas a bloquear
-              </h2>
-            </div>
+            <h2 className="text-sm font-bold text-zinc-900">
+              2. Datas a bloquear
+            </h2>
 
             {blockMode === 'single' ? (
               <div>
@@ -261,12 +255,9 @@ function NovoBloqueioContent() {
 
           {/* Card 3: Horário */}
           <div className="bg-white rounded-2xl p-5 border border-zinc-200/90 shadow-2xs space-y-4">
-            <div className="flex items-center gap-2">
-              <Clock className="w-4 h-4 text-brand-800" />
-              <h2 className="text-sm font-bold text-zinc-900">
-                3. Horário do bloqueio
-              </h2>
-            </div>
+            <h2 className="text-sm font-bold text-zinc-900">
+              3. Horário do bloqueio
+            </h2>
 
             <div className="grid grid-cols-2 gap-2.5">
               <Button
@@ -321,12 +312,9 @@ function NovoBloqueioContent() {
 
           {/* Card 4: Motivo */}
           <div className="bg-white rounded-2xl p-5 border border-zinc-200/90 shadow-2xs space-y-3">
-            <div className="flex items-center gap-2">
-              <FileText className="w-4 h-4 text-brand-800" />
-              <h2 className="text-sm font-bold text-zinc-900">
-                4. Motivo do bloqueio
-              </h2>
-            </div>
+            <h2 className="text-sm font-bold text-zinc-900">
+              4. Motivo do bloqueio
+            </h2>
 
             <div>
               <Input

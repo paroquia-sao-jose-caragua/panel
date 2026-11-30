@@ -1,7 +1,7 @@
 'use client';
 
 import React from 'react';
-import { BookOpen, Sparkles } from 'lucide-react';
+import { Sparkles } from 'lucide-react';
 import type { ClergyFormValues } from './types';
 
 interface ClergyBioStepProps {
@@ -27,12 +27,9 @@ export const ClergyBioStep = ({ values, onChange }: ClergyBioStepProps) => {
       </div>
 
       <div className="bg-white border border-zinc-200/80 rounded-2xl p-6 shadow-xs space-y-4">
-        <div className="flex items-center gap-2 mb-1">
-          <BookOpen className="w-4.5 h-4.5 text-[#B8872E]" />
-          <h3 className="font-semibold text-zinc-900 text-sm sm:text-base">
-            História de Vida e Ministério Sacerdotal / Pastoral
-          </h3>
-        </div>
+        <h3 className="font-semibold text-zinc-900 text-sm sm:text-base">
+          História de Vida e Ministério Sacerdotal / Pastoral
+        </h3>
 
         <p className="text-sm text-zinc-500 font-serif">
           Inclua detalhes como local de nascimento, data de nascimento, filiação, paróquia de origem, estudos, ordenação diaconal e presbiteral/episcopal e trabalhos pastorais realizados.

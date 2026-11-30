@@ -38,6 +38,24 @@ export interface SiteVisitStats {
   topPaths: TopEntryPath[];
 }
 
-export async function getSiteVisitStats(days = 30) {
-  return api<{ stats: SiteVisitStats }>(`/site-visits/stats?days=${days}`);
+export type SiteVisitPeriod = 'today' | 'yesterday' | '7d' | '14d' | '30d';
+
+export type SiteVisitStatsFilter =
+  | { period: SiteVisitPeriod }
+  | { date: string };
+
+export async function getSiteVisitStats(
+  filter: SiteVisitStatsFilter | SiteVisitPeriod | number = '30d'
+) {
+  let query: string;
+  if (typeof filter === 'number') {
+    query = `days=${filter}`;
+  } else if (typeof filter === 'string') {
+    query = `period=${filter}`;
+  } else if ('date' in filter) {
+    query = `date=${encodeURIComponent(filter.date)}`;
+  } else {
+    query = `period=${filter.period}`;
+  }
+  return api<{ stats: SiteVisitStats }>(`/site-visits/stats?${query}`);
 }

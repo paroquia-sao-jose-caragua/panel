@@ -252,24 +252,24 @@ export default function AppointmentsDashboardPage() {
         <div className="grid grid-cols-1 md:grid-cols-3 gap-5">
           {/* Card 1: Hoje */}
           <div className="bg-white border border-zinc-200/80 rounded-2xl p-6 shadow-xs hover:border-zinc-300 transition-all flex flex-col justify-between gap-5 group">
-            <div className="space-y-4">
-              <div className="w-12 h-12 rounded-xl bg-emerald-50 text-emerald-800 border border-emerald-100/80 flex items-center justify-center">
-                <Calendar className="w-5 h-5 text-emerald-700" />
-              </div>
-
-              <div>
-                <h3 className="text-2xl font-semibold text-zinc-900 mb-2">
+            <div className="space-y-2">
+              <div className="flex items-center justify-between gap-2">
+                <h3 className="text-2xl font-semibold text-zinc-900">
                   Hoje
                 </h3>
-                <p className="text-sm text-zinc-600 mt-1">
-                  <span className="font-semibold text-zinc-900">
-                    {todayAppointments.length}
-                  </span>{' '}
-                  {todayAppointments.length === 1
-                    ? 'agendamento confirmado'
-                    : 'agendamentos confirmados'}
-                </p>
+                <div className="size-8 rounded-lg bg-[#fef8ed] text-[#B8872E] flex items-center justify-center shrink-0">
+                  <Calendar className="w-4 h-4" />
+                </div>
               </div>
+
+              <p className="text-sm text-zinc-600">
+                <span className="font-semibold text-zinc-900">
+                  {todayAppointments.length}
+                </span>{' '}
+                {todayAppointments.length === 1
+                  ? 'agendamento confirmado'
+                  : 'agendamentos confirmados'}
+              </p>
             </div>
 
             <Link
@@ -283,24 +283,24 @@ export default function AppointmentsDashboardPage() {
 
           {/* Card 2: Solicitações */}
           <div className="bg-white border border-zinc-200/80 rounded-2xl p-6 shadow-xs hover:border-zinc-300 transition-all flex flex-col justify-between gap-5 group">
-            <div className="space-y-4">
-              <div className="w-12 h-12 rounded-xl bg-amber-50 text-amber-800 border border-amber-100/80 flex items-center justify-center">
-                <FileText className="w-5 h-5 text-amber-700" />
-              </div>
-
-              <div>
-                <h3 className="text-2xl font-semibold text-zinc-900 mb-2">
+            <div className="space-y-2">
+              <div className="flex items-center justify-between gap-2">
+                <h3 className="text-2xl font-semibold text-zinc-900">
                   Solicitações
                 </h3>
-                <p className="text-sm text-zinc-600 mt-1">
-                  <span className="font-semibold text-zinc-900">
-                    {futurePendingAppointments.length}
-                  </span>{' '}
-                  {futurePendingAppointments.length === 1
-                    ? 'aguardando aprovação'
-                    : 'aguardando aprovação'}
-                </p>
+                <div className="size-8 rounded-lg bg-[#fef8ed] text-[#B8872E] flex items-center justify-center shrink-0">
+                  <FileText className="w-4 h-4" />
+                </div>
               </div>
+
+              <p className="text-sm text-zinc-600">
+                <span className="font-semibold text-zinc-900">
+                  {futurePendingAppointments.length}
+                </span>{' '}
+                {futurePendingAppointments.length === 1
+                  ? 'aguardando aprovação'
+                  : 'aguardando aprovação'}
+              </p>
             </div>
 
             <Link
@@ -314,22 +314,22 @@ export default function AppointmentsDashboardPage() {
 
           {/* Card 3: Bloqueios */}
           <div className="bg-white border border-zinc-200/80 rounded-2xl p-6 shadow-xs hover:border-zinc-300 transition-all flex flex-col justify-between gap-5 group">
-            <div className="space-y-4">
-              <div className="w-12 h-12 rounded-xl bg-purple-50 text-purple-800 border border-purple-100/80 flex items-center justify-center">
-                <Lock className="w-5 h-5 text-purple-700" />
-              </div>
-
-              <div>
-                <h3 className="text-2xl font-semibold text-zinc-900 mb-2">
+            <div className="space-y-2">
+              <div className="flex items-center justify-between gap-2">
+                <h3 className="text-2xl font-semibold text-zinc-900">
                   Bloqueios
                 </h3>
-                <p className="text-sm text-zinc-600 mt-1">
-                  <span className="font-semibold text-zinc-900">
-                    {activeBlocks ?? 0}
-                  </span>{' '}
-                  {(activeBlocks ?? 0) === 1 ? 'período ativo' : 'períodos ativos'}
-                </p>
+                <div className="size-8 rounded-lg bg-[#fef8ed] text-[#B8872E] flex items-center justify-center shrink-0">
+                  <Lock className="w-4 h-4" />
+                </div>
               </div>
+
+              <p className="text-sm text-zinc-600">
+                <span className="font-semibold text-zinc-900">
+                  {activeBlocks ?? 0}
+                </span>{' '}
+                {(activeBlocks ?? 0) === 1 ? 'período ativo' : 'períodos ativos'}
+              </p>
             </div>
 
             <Link

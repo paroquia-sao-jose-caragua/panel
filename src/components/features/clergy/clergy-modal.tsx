@@ -169,18 +169,13 @@ export const ClergyModal = ({
 
         {/* Header */}
         <div className="p-6 pb-4 border-b border-[#D6A64A]/20 flex items-center justify-between">
-          <div className="flex items-center gap-3">
-            <div className="size-10 rounded-xl bg-[#fef8ed] border border-[#D6A64A]/40 flex items-center justify-center text-[#B8872E] shrink-0">
-              <User className="w-5 h-5" />
-            </div>
-            <div>
-              <h3 className="text-xl sm:text-2xl font-semibold text-zinc-900">
-                {clergyToEdit ? 'Editar Dados do Clérigo' : 'Adicionar Membro do Clero'}
-              </h3>
-              <p className="text-sm text-zinc-500 font-serif">
-                Preencha as informações que serão exibidas na seção do Clero no site público.
-              </p>
-            </div>
+          <div>
+            <h3 className="text-xl sm:text-2xl font-semibold text-zinc-900">
+              {clergyToEdit ? 'Editar Dados do Clérigo' : 'Adicionar Membro do Clero'}
+            </h3>
+            <p className="text-sm text-zinc-500 font-serif">
+              Preencha as informações que serão exibidas na seção do Clero no site público.
+            </p>
           </div>
 
           <Button

@@ -41,7 +41,7 @@ export function AppHeader({ links: propLinks, className }: AppHeaderProps = {}) 
   return (
     <header
       className={cn(
-        'relative z-10 flex w-full items-center mt-16 md:mt-20 py-3 bg-transparent border-b-0 shadow-none',
+        'hidden lg:flex relative z-10 w-full items-center',
         'lg:sticky lg:top-0 lg:z-30 lg:mt-0 lg:py-0 lg:h-16 lg:bg-white/95 lg:backdrop-blur-md lg:border-b lg:border-zinc-200/80 lg:shadow-2xs',
         className
       )}

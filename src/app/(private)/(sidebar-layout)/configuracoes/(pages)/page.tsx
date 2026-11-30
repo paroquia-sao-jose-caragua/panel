@@ -63,18 +63,18 @@ export default function SettingsHubPage() {
       <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
         {/* Card 1: Alterar Senha */}
         <div className="bg-white rounded-2xl border border-zinc-200/80 p-6 shadow-2xs flex flex-col justify-between space-y-4 hover:border-brand-300 transition group">
-          <div className="space-y-3">
-            <div className="w-12 h-12 rounded-xl bg-amber-50 border border-amber-200 text-amber-700 flex items-center justify-center shrink-0">
-              <Lock className="w-6 h-6" />
-            </div>
-            <div>
+          <div className="space-y-2">
+            <div className="flex items-center justify-between gap-2">
               <h3 className="text-lg font-bold text-zinc-900 group-hover:text-brand-700 transition">
                 Gerenciar Acesso
               </h3>
-              <p className="text-sm text-zinc-500 mt-1 leading-relaxed">
-                Altere sua senha pessoal de acesso ao painel administrativo da paróquia.
-              </p>
+              <div className="size-8 rounded-lg bg-[#fef8ed] text-[#B8872E] flex items-center justify-center shrink-0">
+                <Lock className="w-4 h-4" />
+              </div>
             </div>
+            <p className="text-sm text-zinc-500 leading-relaxed">
+              Altere sua senha pessoal de acesso ao painel administrativo da paróquia.
+            </p>
           </div>
 
           <Button asChild variant="outline" size="sm" className="w-full justify-between gap-2 border-zinc-200">
@@ -88,18 +88,18 @@ export default function SettingsHubPage() {
         {/* Card 2: Gestão de Usuários */}
         {currentUser?.role === 'admin' && (
           <div className="bg-white rounded-2xl border border-zinc-200/80 p-6 shadow-2xs flex flex-col justify-between space-y-4 hover:border-brand-300 transition group">
-            <div className="space-y-3">
-              <div className="w-12 h-12 rounded-xl bg-purple-50 border border-purple-200 text-purple-700 flex items-center justify-center shrink-0">
-                <Users className="w-6 h-6" />
-              </div>
-              <div>
+            <div className="space-y-2">
+              <div className="flex items-center justify-between gap-2">
                 <h3 className="text-lg font-bold text-zinc-900 group-hover:text-brand-700 transition">
                   Gestão de Usuários
                 </h3>
-                <p className="text-sm text-zinc-500 mt-1 leading-relaxed">
-                  Gerencie administradores, secretárias e agentes pastorais com permissão de acesso.
-                </p>
+                <div className="size-8 rounded-lg bg-[#fef8ed] text-[#B8872E] flex items-center justify-center shrink-0">
+                  <Users className="w-4 h-4" />
+                </div>
               </div>
+              <p className="text-sm text-zinc-500 leading-relaxed">
+                Gerencie administradores, secretárias e agentes pastorais com permissão de acesso.
+              </p>
             </div>
 
             <Button asChild variant="outline" size="sm" className="w-full justify-between gap-2 border-zinc-200">
@@ -113,18 +113,18 @@ export default function SettingsHubPage() {
 
         {/* Card 3: Dispositivos Conectados */}
         <div className="bg-white rounded-2xl border border-zinc-200/80 p-6 shadow-2xs flex flex-col justify-between space-y-4 hover:border-brand-300 transition group">
-          <div className="space-y-3">
-            <div className="w-12 h-12 rounded-xl bg-blue-50 border border-blue-200 text-blue-700 flex items-center justify-center shrink-0">
-              <Smartphone className="w-6 h-6" />
-            </div>
-            <div>
+          <div className="space-y-2">
+            <div className="flex items-center justify-between gap-2">
               <h3 className="text-lg font-bold text-zinc-900 group-hover:text-brand-700 transition">
                 Dispositivos Conectados
               </h3>
-              <p className="text-sm text-zinc-500 mt-1 leading-relaxed">
-                Visualize e gerencie os celulares e computadores habilitados para notificações push.
-              </p>
+              <div className="size-8 rounded-lg bg-[#fef8ed] text-[#B8872E] flex items-center justify-center shrink-0">
+                <Smartphone className="w-4 h-4" />
+              </div>
             </div>
+            <p className="text-sm text-zinc-500 leading-relaxed">
+              Visualize e gerencie os celulares e computadores habilitados para notificações push.
+            </p>
           </div>
 
           <Button asChild variant="outline" size="sm" className="w-full justify-between gap-2 border-zinc-200">
@@ -140,18 +140,18 @@ export default function SettingsHubPage() {
           currentUser?.role === 'secretary' ||
           currentUser?.role === 'user') && (
           <div className="bg-white rounded-2xl border border-zinc-200/80 p-6 shadow-2xs flex flex-col justify-between space-y-4 hover:border-brand-300 transition group">
-            <div className="space-y-3">
-              <div className="w-12 h-12 rounded-xl bg-emerald-50 border border-emerald-200 text-emerald-700 flex items-center justify-center shrink-0">
-                <BarChart3 className="w-6 h-6" />
-              </div>
-              <div>
+            <div className="space-y-2">
+              <div className="flex items-center justify-between gap-2">
                 <h3 className="text-lg font-bold text-zinc-900 group-hover:text-brand-700 transition">
                   Acessos ao Site
                 </h3>
-                <p className="text-sm text-zinc-500 mt-1 leading-relaxed">
-                  Acompanhe o número de visitantes únicos reais, dispositivos e páginas mais acessadas no site público.
-                </p>
+                <div className="size-8 rounded-lg bg-[#fef8ed] text-[#B8872E] flex items-center justify-center shrink-0">
+                  <BarChart3 className="w-4 h-4" />
+                </div>
               </div>
+              <p className="text-sm text-zinc-500 leading-relaxed">
+                Acompanhe o número de visitantes únicos reais, dispositivos e páginas mais acessadas no site público.
+              </p>
             </div>
 
             <Button asChild variant="outline" size="sm" className="w-full justify-between gap-2 border-zinc-200">

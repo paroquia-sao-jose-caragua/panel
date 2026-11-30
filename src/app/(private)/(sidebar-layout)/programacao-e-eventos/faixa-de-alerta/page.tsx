@@ -396,8 +396,7 @@ export default function UrgentAlertPage() {
             {/* Card 3.1: Letreiro & Período */}
             <div className="bg-white border border-zinc-200/80 rounded-2xl p-5 sm:p-6 shadow-xs flex flex-col justify-between">
               <div>
-                <div className="flex items-center gap-2 mb-4 pb-3 border-b border-zinc-100">
-                  <Volume2 className="w-4.5 h-4.5 text-[#B8872E]" />
+                <div className="mb-4 pb-3 border-b border-zinc-100">
                   <h3 className="font-semibold text-zinc-900 text-base">
                     Configuração do Letreiro
                   </h3>
@@ -465,12 +464,9 @@ export default function UrgentAlertPage() {
             <div className="bg-white border border-zinc-200/80 rounded-2xl p-5 sm:p-6 shadow-xs flex flex-col justify-between">
               <div>
                 <div className="flex items-center justify-between gap-2 mb-4 pb-3 border-b border-zinc-100">
-                  <div className="flex items-center gap-2">
-                    <FileText className="w-4.5 h-4.5 text-[#B8872E]" />
-                    <h3 className="font-semibold text-zinc-900 text-base">
-                      Janela Modal de Detalhes
-                    </h3>
-                  </div>
+                  <h3 className="font-semibold text-zinc-900 text-base">
+                    Janela Modal de Detalhes
+                  </h3>
 
                   <span
                     className={`inline-flex items-center gap-1 text-sm font-semibold px-2.5 py-0.5 rounded-full ${
@@ -579,18 +575,13 @@ export default function UrgentAlertPage() {
           {/* SEÇÃO 4: CARD DE ATALHO PARA OS BANNERS                  */}
           {/* ========================================================= */}
           <div className="bg-gradient-to-r from-zinc-50 via-white to-zinc-50 border border-zinc-200/80 rounded-2xl p-5 sm:p-6 shadow-2xs flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-            <div className="flex items-center gap-4">
-              <div className="w-12 h-12 rounded-2xl bg-amber-500/10 border border-amber-500/20 flex items-center justify-center shrink-0 text-[#B8872E]">
-                <Layers className="w-6 h-6" />
-              </div>
-              <div>
-                <h4 className="font-semibold text-zinc-900 text-sm sm:text-base">
-                  Deseja gerenciar os Banners do Carrossel?
-                </h4>
-                <p className="text-sm text-zinc-500 mt-0.5">
-                  Organize os banners principais da página inicial para festas, campanhas de dízimo e eventos de médio prazo.
-                </p>
-              </div>
+            <div>
+              <h4 className="font-semibold text-zinc-900 text-sm sm:text-base">
+                Deseja gerenciar os Banners do Carrossel?
+              </h4>
+              <p className="text-sm text-zinc-500 mt-0.5">
+                Organize os banners principais da página inicial para festas, campanhas de dízimo e eventos de médio prazo.
+              </p>
             </div>
 
             <Button asChild variant="outline" size="sm" className="gap-2 shrink-0 self-start sm:self-center">

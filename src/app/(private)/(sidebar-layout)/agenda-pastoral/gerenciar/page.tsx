@@ -253,18 +253,18 @@ export default function AppointmentsManagePage() {
               <>
                 {/* Card 1: Agenda Cronológica */}
                 <div className="bg-white rounded-2xl border border-zinc-200/80 p-6 shadow-2xs flex flex-col justify-between space-y-4 hover:border-brand-300 transition group">
-                  <div className="space-y-3">
-                    <div className="w-12 h-12 rounded-xl bg-amber-50 border border-amber-200 text-amber-700 flex items-center justify-center shrink-0">
-                      <CalendarCheck className="w-6 h-6" />
-                    </div>
-                    <div>
+                  <div className="space-y-2">
+                    <div className="flex items-center justify-between gap-2">
                       <h3 className="text-lg font-bold text-zinc-900 group-hover:text-brand-700 transition">
                         Minha Agenda
                       </h3>
-                      <p className="text-sm text-zinc-500 mt-1 leading-relaxed">
-                        Consulte a pauta diária cronológica de atendimentos confirmados do mês.
-                      </p>
+                      <div className="size-8 rounded-lg bg-[#fef8ed] text-[#B8872E] flex items-center justify-center shrink-0">
+                        <CalendarCheck className="w-4 h-4" />
+                      </div>
                     </div>
+                    <p className="text-sm text-zinc-500 leading-relaxed">
+                      Consulte a pauta diária cronológica de atendimentos confirmados do mês.
+                    </p>
                   </div>
 
                   <Button asChild variant="outline" size="sm" className="w-full justify-between gap-2 border-zinc-200 cursor-pointer">
@@ -277,18 +277,18 @@ export default function AppointmentsManagePage() {
 
                 {/* Card 2: Solicitações & Triagem */}
                 <div className="bg-white rounded-2xl border border-zinc-200/80 p-6 shadow-2xs flex flex-col justify-between space-y-4 hover:border-brand-300 transition group">
-                  <div className="space-y-3">
-                    <div className="w-12 h-12 rounded-xl bg-sky-50 border border-sky-200 text-sky-700 flex items-center justify-center shrink-0">
-                      <Users className="w-6 h-6" />
-                    </div>
-                    <div>
+                  <div className="space-y-2">
+                    <div className="flex items-center justify-between gap-2">
                       <h3 className="text-lg font-bold text-zinc-900 group-hover:text-brand-700 transition">
                         Solicitações de Atendimento
                       </h3>
-                      <p className="text-sm text-zinc-500 mt-1 leading-relaxed">
-                        Aprove, gerencie pendências, remarque ou cancele solicitações de fiéis.
-                      </p>
+                      <div className="size-8 rounded-lg bg-[#fef8ed] text-[#B8872E] flex items-center justify-center shrink-0">
+                        <Users className="w-4 h-4" />
+                      </div>
                     </div>
+                    <p className="text-sm text-zinc-500 leading-relaxed">
+                      Aprove, gerencie pendências, remarque ou cancele solicitações de fiéis.
+                    </p>
                   </div>
 
                   <Button asChild variant="outline" size="sm" className="w-full justify-between gap-2 border-zinc-200 cursor-pointer">
@@ -301,18 +301,18 @@ export default function AppointmentsManagePage() {
 
                 {/* Card 3: Novo Agendamento */}
                 <div className="bg-white rounded-2xl border border-zinc-200/80 p-6 shadow-2xs flex flex-col justify-between space-y-4 hover:border-brand-300 transition group">
-                  <div className="space-y-3">
-                    <div className="w-12 h-12 rounded-xl bg-emerald-50 border border-emerald-200 text-emerald-700 flex items-center justify-center shrink-0">
-                      <CalendarPlus className="w-6 h-6" />
-                    </div>
-                    <div>
+                  <div className="space-y-2">
+                    <div className="flex items-center justify-between gap-2">
                       <h3 className="text-lg font-bold text-zinc-900 group-hover:text-brand-700 transition">
                         Novo Agendamento
                       </h3>
-                      <p className="text-sm text-zinc-500 mt-1 leading-relaxed">
-                        Agende diretamente um atendimento presencial ou visita domiciliar com um paroquiano.
-                      </p>
+                      <div className="size-8 rounded-lg bg-[#fef8ed] text-[#B8872E] flex items-center justify-center shrink-0">
+                        <CalendarPlus className="w-4 h-4" />
+                      </div>
                     </div>
+                    <p className="text-sm text-zinc-500 leading-relaxed">
+                      Agende diretamente um atendimento presencial ou visita domiciliar com um paroquiano.
+                    </p>
                   </div>
 
                   <Button asChild variant="outline" size="sm" className="w-full justify-between gap-2 border-zinc-200 cursor-pointer">
@@ -325,18 +325,18 @@ export default function AppointmentsManagePage() {
 
                 {/* Card 4: Minha Grade de Horários */}
                 <div className="bg-white rounded-2xl border border-zinc-200/80 p-6 shadow-2xs flex flex-col justify-between space-y-4 hover:border-brand-300 transition group">
-                  <div className="space-y-3">
-                    <div className="w-12 h-12 rounded-xl bg-blue-50 border border-blue-200 text-blue-700 flex items-center justify-center shrink-0">
-                      <Clock className="w-6 h-6" />
-                    </div>
-                    <div>
+                  <div className="space-y-2">
+                    <div className="flex items-center justify-between gap-2">
                       <h3 className="text-lg font-bold text-zinc-900 group-hover:text-brand-700 transition">
                         Minha Grade de Horários
                       </h3>
-                      <p className="text-sm text-zinc-500 mt-1 leading-relaxed">
-                        Configure os dias da semana e faixas de horário em que você está disponível para atendimentos.
-                      </p>
+                      <div className="size-8 rounded-lg bg-[#fef8ed] text-[#B8872E] flex items-center justify-center shrink-0">
+                        <Clock className="w-4 h-4" />
+                      </div>
                     </div>
+                    <p className="text-sm text-zinc-500 leading-relaxed">
+                      Configure os dias da semana e faixas de horário em que você está disponível para atendimentos.
+                    </p>
                   </div>
 
                   <Button asChild variant="outline" size="sm" className="w-full justify-between gap-2 border-zinc-200 cursor-pointer">
@@ -349,18 +349,18 @@ export default function AppointmentsManagePage() {
 
                 {/* Card 5: Meus Bloqueios de Data */}
                 <div className="bg-white rounded-2xl border border-zinc-200/80 p-6 shadow-2xs flex flex-col justify-between space-y-4 hover:border-brand-300 transition group">
-                  <div className="space-y-3">
-                    <div className="w-12 h-12 rounded-xl bg-rose-50 border border-rose-200 text-rose-700 flex items-center justify-center shrink-0">
-                      <CalendarOff className="w-6 h-6" />
-                    </div>
-                    <div>
+                  <div className="space-y-2">
+                    <div className="flex items-center justify-between gap-2">
                       <h3 className="text-lg font-bold text-zinc-900 group-hover:text-brand-700 transition">
                         Bloqueios de Data
                       </h3>
-                      <p className="text-sm text-zinc-500 mt-1 leading-relaxed">
-                        Bloqueie datas pontuais por motivo de férias, retiros espirituais, viagens ou imprevistos.
-                      </p>
+                      <div className="size-8 rounded-lg bg-[#fef8ed] text-[#B8872E] flex items-center justify-center shrink-0">
+                        <CalendarOff className="w-4 h-4" />
+                      </div>
                     </div>
+                    <p className="text-sm text-zinc-500 leading-relaxed">
+                      Bloqueie datas pontuais por motivo de férias, retiros espirituais, viagens ou imprevistos.
+                    </p>
                   </div>
 
                   <Button asChild variant="outline" size="sm" className="w-full justify-between gap-2 border-zinc-200 cursor-pointer">
@@ -373,18 +373,18 @@ export default function AppointmentsManagePage() {
 
                 {/* Card 6: Relatório & Pauta em PDF */}
                 <div className="bg-white rounded-2xl border border-zinc-200/80 p-6 shadow-2xs flex flex-col justify-between space-y-4 hover:border-brand-300 transition group">
-                  <div className="space-y-3">
-                    <div className="w-12 h-12 rounded-xl bg-indigo-50 border border-indigo-200 text-indigo-700 flex items-center justify-center shrink-0">
-                      <Printer className="w-6 h-6" />
-                    </div>
-                    <div>
+                  <div className="space-y-2">
+                    <div className="flex items-center justify-between gap-2">
                       <h3 className="text-lg font-bold text-zinc-900 group-hover:text-brand-700 transition">
                         Relatório & Pauta (PDF)
                       </h3>
-                      <p className="text-sm text-zinc-500 mt-1 leading-relaxed">
-                        Gere e imprima sua pauta de atendimentos por período com checklist de comparecimento presencial.
-                      </p>
+                      <div className="size-8 rounded-lg bg-[#fef8ed] text-[#B8872E] flex items-center justify-center shrink-0">
+                        <Printer className="w-4 h-4" />
+                      </div>
                     </div>
+                    <p className="text-sm text-zinc-500 leading-relaxed">
+                      Gere e imprima sua pauta de atendimentos por período com checklist de comparecimento presencial.
+                    </p>
                   </div>
 
                   <Button asChild variant="outline" size="sm" className="w-full justify-between gap-2 border-zinc-200 cursor-pointer">
@@ -399,18 +399,18 @@ export default function AppointmentsManagePage() {
               <>
                 {/* Card 1: Agenda Cronológica */}
                 <div className="bg-white rounded-2xl border border-zinc-200/80 p-6 shadow-2xs flex flex-col justify-between space-y-4 hover:border-brand-300 transition group">
-                  <div className="space-y-3">
-                    <div className="w-12 h-12 rounded-xl bg-amber-50 border border-amber-200 text-amber-700 flex items-center justify-center shrink-0">
-                      <CalendarCheck className="w-6 h-6" />
-                    </div>
-                    <div>
+                  <div className="space-y-2">
+                    <div className="flex items-center justify-between gap-2">
                       <h3 className="text-lg font-bold text-zinc-900 group-hover:text-brand-700 transition">
                         Agenda Cronológica
                       </h3>
-                      <p className="text-sm text-zinc-500 mt-1 leading-relaxed">
-                        Visualize a pauta diária e mensal de atendimentos confirmados distribuídos por horário.
-                      </p>
+                      <div className="size-8 rounded-lg bg-[#fef8ed] text-[#B8872E] flex items-center justify-center shrink-0">
+                        <CalendarCheck className="w-4 h-4" />
+                      </div>
                     </div>
+                    <p className="text-sm text-zinc-500 leading-relaxed">
+                      Visualize a pauta diária e mensal de atendimentos confirmados distribuídos por horário.
+                    </p>
                   </div>
 
                   <Button asChild variant="outline" size="sm" className="w-full justify-between gap-2 border-zinc-200 cursor-pointer">
@@ -423,18 +423,18 @@ export default function AppointmentsManagePage() {
 
                 {/* Card 2: Solicitações & Visitas */}
                 <div className="bg-white rounded-2xl border border-zinc-200/80 p-6 shadow-2xs flex flex-col justify-between space-y-4 hover:border-brand-300 transition group">
-                  <div className="space-y-3">
-                    <div className="w-12 h-12 rounded-xl bg-sky-50 border border-sky-200 text-sky-700 flex items-center justify-center shrink-0">
-                      <Users className="w-6 h-6" />
-                    </div>
-                    <div>
+                  <div className="space-y-2">
+                    <div className="flex items-center justify-between gap-2">
                       <h3 className="text-lg font-bold text-zinc-900 group-hover:text-brand-700 transition">
                         Solicitações & Visitas
                       </h3>
-                      <p className="text-sm text-zinc-500 mt-1 leading-relaxed">
-                        Consulte, aprove, conclua ou cancele as solicitações de atendimento pastoral enviadas pelos fiéis.
-                      </p>
+                      <div className="size-8 rounded-lg bg-[#fef8ed] text-[#B8872E] flex items-center justify-center shrink-0">
+                        <Users className="w-4 h-4" />
+                      </div>
                     </div>
+                    <p className="text-sm text-zinc-500 leading-relaxed">
+                      Consulte, aprove, conclua ou cancele as solicitações de atendimento pastoral enviadas pelos fiéis.
+                    </p>
                   </div>
 
                   <Button asChild variant="outline" size="sm" className="w-full justify-between gap-2 border-zinc-200 cursor-pointer">
@@ -447,18 +447,18 @@ export default function AppointmentsManagePage() {
 
                 {/* Card 3: Novo Agendamento */}
                 <div className="bg-white rounded-2xl border border-zinc-200/80 p-6 shadow-2xs flex flex-col justify-between space-y-4 hover:border-brand-300 transition group">
-                  <div className="space-y-3">
-                    <div className="w-12 h-12 rounded-xl bg-emerald-50 border border-emerald-200 text-emerald-700 flex items-center justify-center shrink-0">
-                      <CalendarPlus className="w-6 h-6" />
-                    </div>
-                    <div>
+                  <div className="space-y-2">
+                    <div className="flex items-center justify-between gap-2">
                       <h3 className="text-lg font-bold text-zinc-900 group-hover:text-brand-700 transition">
                         Novo Agendamento
                       </h3>
-                      <p className="text-sm text-zinc-500 mt-1 leading-relaxed">
-                        Registre um agendamento para um fiel que ligou ou compareceu pessoalmente na secretaria.
-                      </p>
+                      <div className="size-8 rounded-lg bg-[#fef8ed] text-[#B8872E] flex items-center justify-center shrink-0">
+                        <CalendarPlus className="w-4 h-4" />
+                      </div>
                     </div>
+                    <p className="text-sm text-zinc-500 leading-relaxed">
+                      Registre um agendamento para um fiel que ligou ou compareceu pessoalmente na secretaria.
+                    </p>
                   </div>
 
                   <Button asChild variant="outline" size="sm" className="w-full justify-between gap-2 border-zinc-200 cursor-pointer">
@@ -471,18 +471,18 @@ export default function AppointmentsManagePage() {
 
                 {/* Card 4: Relatório & Pauta em PDF */}
                 <div className="bg-white rounded-2xl border border-zinc-200/80 p-6 shadow-2xs flex flex-col justify-between space-y-4 hover:border-brand-300 transition group">
-                  <div className="space-y-3">
-                    <div className="w-12 h-12 rounded-xl bg-indigo-50 border border-indigo-200 text-indigo-700 flex items-center justify-center shrink-0">
-                      <Printer className="w-6 h-6" />
-                    </div>
-                    <div>
+                  <div className="space-y-2">
+                    <div className="flex items-center justify-between gap-2">
                       <h3 className="text-lg font-bold text-zinc-900 group-hover:text-brand-700 transition">
                         Relatório & Pauta (PDF)
                       </h3>
-                      <p className="text-sm text-zinc-500 mt-1 leading-relaxed">
-                        Exporte a pauta filtrada por período para enviar ao Padre ou imprimir com campos de anotação presencial.
-                      </p>
+                      <div className="size-8 rounded-lg bg-[#fef8ed] text-[#B8872E] flex items-center justify-center shrink-0">
+                        <Printer className="w-4 h-4" />
+                      </div>
                     </div>
+                    <p className="text-sm text-zinc-500 leading-relaxed">
+                      Exporte a pauta filtrada por período para enviar ao Padre ou imprimir com campos de anotação presencial.
+                    </p>
                   </div>
 
                   <Button asChild variant="outline" size="sm" className="w-full justify-between gap-2 border-zinc-200 cursor-pointer">
@@ -495,18 +495,18 @@ export default function AppointmentsManagePage() {
 
                 {/* Card 5: Agentes Pastorais */}
                 <div className="bg-white rounded-2xl border border-zinc-200/80 p-6 shadow-2xs flex flex-col justify-between space-y-4 hover:border-brand-300 transition group">
-                  <div className="space-y-3">
-                    <div className="w-12 h-12 rounded-xl bg-purple-50 border border-purple-200 text-purple-700 flex items-center justify-center shrink-0">
-                      <Users className="w-6 h-6" />
-                    </div>
-                    <div>
+                  <div className="space-y-2">
+                    <div className="flex items-center justify-between gap-2">
                       <h3 className="text-lg font-bold text-zinc-900 group-hover:text-brand-700 transition">
                         Agentes Pastorais
                       </h3>
-                      <p className="text-sm text-zinc-500 mt-1 leading-relaxed">
-                        Cadastre e gerencie os clérigos e ministros com seus respectivos horários e disponibilidades.
-                      </p>
+                      <div className="size-8 rounded-lg bg-[#fef8ed] text-[#B8872E] flex items-center justify-center shrink-0">
+                        <Users className="w-4 h-4" />
+                      </div>
                     </div>
+                    <p className="text-sm text-zinc-500 leading-relaxed">
+                      Cadastre e gerencie os clérigos e ministros com seus respectivos horários e disponibilidades.
+                    </p>
                   </div>
 
                   <Button asChild variant="outline" size="sm" className="w-full justify-between gap-2 border-zinc-200 cursor-pointer">
@@ -519,18 +519,18 @@ export default function AppointmentsManagePage() {
 
                 {/* Card 6: Categorias de Atendimento */}
                 <div className="bg-white rounded-2xl border border-zinc-200/80 p-6 shadow-2xs flex flex-col justify-between space-y-4 hover:border-brand-300 transition group">
-                  <div className="space-y-3">
-                    <div className="w-12 h-12 rounded-xl bg-blue-50 border border-blue-200 text-blue-700 flex items-center justify-center shrink-0">
-                      <Tag className="w-6 h-6" />
-                    </div>
-                    <div>
+                  <div className="space-y-2">
+                    <div className="flex items-center justify-between gap-2">
                       <h3 className="text-lg font-bold text-zinc-900 group-hover:text-brand-700 transition">
                         Categorias de Atendimento
                       </h3>
-                      <p className="text-sm text-zinc-500 mt-1 leading-relaxed">
-                        Configure os tipos de serviços disponíveis (confissões, bênçãos, conselhos e visitas domiciliares).
-                      </p>
+                      <div className="size-8 rounded-lg bg-[#fef8ed] text-[#B8872E] flex items-center justify-center shrink-0">
+                        <Tag className="w-4 h-4" />
+                      </div>
                     </div>
+                    <p className="text-sm text-zinc-500 leading-relaxed">
+                      Configure os tipos de serviços disponíveis (confissões, bênçãos, conselhos e visitas domiciliares).
+                    </p>
                   </div>
 
                   <Button asChild variant="outline" size="sm" className="w-full justify-between gap-2 border-zinc-200 cursor-pointer">

@@ -14,7 +14,7 @@ import {
 } from '@/components/common/input';
 import { useEditPatron } from '@/components/features/churches/edit-patron/use-edit-patron';
 import { uploadFileWithProgress } from '@/api/attachments/images/upload';
-import { User, Upload, Trash2, Sparkles, BookOpen } from 'lucide-react';
+import { User, Upload, Trash2 } from 'lucide-react';
 import { DeleteConfirmationDialog } from '@/components/common/dialog/confirm-dialog';
 import { ROUTES } from '@/constants/routes';
 
@@ -54,7 +54,7 @@ export default function EditCommunityPatronPage() {
   return (
     <div className="w-full lg:col-start-2 min-h-screen flex flex-col bg-zinc-50/40">
       {/* Header */}
-      <header className="bg-white border-b border-zinc-200/80 relative lg:sticky lg:top-0 z-10 lg:z-40 shadow-2xs mt-16 lg:mt-0 md:mt-20">
+      <header className="bg-white border-b border-zinc-200/80 relative lg:sticky lg:top-0 z-10 lg:z-40 shadow-2xs">
         <div className="mx-auto w-full max-w-4xl px-4 lg:px-8 py-4">
           <BackButton href={ROUTES.COMMUNITIES.DETAILS(community?.slug || '')} />
 
@@ -76,12 +76,9 @@ export default function EditCommunityPatronPage() {
         <form onSubmit={formik.handleSubmit} className="flex flex-col gap-8">
           {/* Card: Nome do Padroeiro e Foto */}
           <div className="bg-white border border-zinc-200/80 rounded-2xl p-6 shadow-xs space-y-6">
-            <div className="flex items-center gap-2">
-              <User className="w-4.5 h-4.5 text-[#B8872E]" />
-              <h2 className="font-semibold text-zinc-900 text-base">
-                Identificação do Padroeiro(a)
-              </h2>
-            </div>
+            <h2 className="font-semibold text-zinc-900 text-base">
+              Identificação do Padroeiro(a)
+            </h2>
 
             <div className="grid grid-cols-1 sm:grid-cols-12 gap-6 items-start">
               {/* Left: Foto do Padroeiro */}
@@ -174,12 +171,9 @@ export default function EditCommunityPatronPage() {
 
           {/* Card: Biografia e História do Padroeiro */}
           <div className="bg-white border border-zinc-200/80 rounded-2xl p-6 shadow-xs space-y-4">
-            <div className="flex items-center gap-2">
-              <BookOpen className="w-4.5 h-4.5 text-[#B8872E]" />
-              <h2 className="font-semibold text-zinc-900 text-base">
-                História, Vida e Devoção do Padroeiro(a)
-              </h2>
-            </div>
+            <h2 className="font-semibold text-zinc-900 text-base">
+              História, Vida e Devoção do Padroeiro(a)
+            </h2>
             <p className="text-sm text-zinc-500 leading-relaxed">
               Conte a história de vida do padroeiro(a), virtudes, testemunho de fé e a importância da sua devoção para a comunidade.
             </p>

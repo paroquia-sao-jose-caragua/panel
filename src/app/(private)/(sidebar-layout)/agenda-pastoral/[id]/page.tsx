@@ -426,35 +426,27 @@ export default function AppointmentDetailsPage({
               </div>
 
               {/* Responsible Agent */}
-              <div className="pt-4 border-t border-zinc-100 flex items-center gap-3">
-                <div className="w-11 h-11 rounded-xl bg-emerald-50 border border-emerald-100 flex items-center justify-center text-emerald-800 shrink-0">
-                  <HeartHandshake className="w-5 h-5 text-emerald-700" />
-                </div>
-                <div>
-                  <span className="text-[11px] font-bold uppercase tracking-wider text-zinc-400 block">
-                    Agente Pastoral Responsável
-                  </span>
-                  <p className="font-bold text-sm text-zinc-900">
-                    {appointment.agent?.title ? `${appointment.agent.title} ` : ''}
-                    {appointment.agent?.name || 'Agente Pastoral'}
-                  </p>
-                  <p className="text-xs text-zinc-500">
-                    {appointment.agent?.actingRole || 'Pastoral'}
-                    {appointment.agent?.phone ? ` • ${appointment.agent.phone}` : ''}
-                  </p>
-                </div>
+              <div className="pt-4 border-t border-zinc-100">
+                <span className="text-[11px] font-bold uppercase tracking-wider text-zinc-400 block">
+                  Agente Pastoral Responsável
+                </span>
+                <p className="font-bold text-sm text-zinc-900 mt-0.5">
+                  {appointment.agent?.title ? `${appointment.agent.title} ` : ''}
+                  {appointment.agent?.name || 'Agente Pastoral'}
+                </p>
+                <p className="text-xs text-zinc-500">
+                  {appointment.agent?.actingRole || 'Pastoral'}
+                  {appointment.agent?.phone ? ` • ${appointment.agent.phone}` : ''}
+                </p>
               </div>
             </div>
 
             {/* Patient Information if home visit or present */}
             {(isHomeVisit || appointment.patientName) && (
               <div className="bg-white border border-zinc-200/80 rounded-2xl p-6 shadow-2xs space-y-4">
-                <div className="flex items-center gap-2.5">
-                  <Home className="w-5 h-5 text-emerald-700 shrink-0" />
-                  <h3 className="text-lg font-bold text-zinc-900">
-                    Dados da Pessoa a ser Visitada
-                  </h3>
-                </div>
+                <h3 className="text-lg font-bold text-zinc-900">
+                  Dados da Pessoa a ser Visitada
+                </h3>
 
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 text-sm">
                   <div>
@@ -524,10 +516,7 @@ export default function AppointmentDetailsPage({
 
             {/* Notes Section */}
             <div className="bg-white border border-zinc-200/80 rounded-2xl p-6 shadow-2xs space-y-4">
-              <div className="flex items-center gap-2">
-                <FileText className="w-5 h-5 text-zinc-600" />
-                <h3 className="text-lg font-bold text-zinc-900">Observações</h3>
-              </div>
+              <h3 className="text-lg font-bold text-zinc-900">Observações</h3>
 
               <div className="space-y-3 text-sm">
                 <div>
@@ -558,8 +547,7 @@ export default function AppointmentDetailsPage({
           <div className="lg:col-span-4 space-y-6">
             {/* Requester Details Card */}
             <div className="bg-white border border-zinc-200/80 rounded-2xl p-5 sm:p-6 shadow-2xs space-y-4">
-              <div className="flex items-center gap-2.5 pb-3 border-b border-zinc-100">
-                <User className="w-5 h-5 text-zinc-700" />
+              <div className="pb-3 border-b border-zinc-100">
                 <h3 className="font-bold text-base text-zinc-900">
                   Dados do Solicitante
                 </h3>

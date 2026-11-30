@@ -126,12 +126,9 @@ export const SendPushForm = () => {
     <form onSubmit={handleSubmit} className="w-full flex flex-col gap-6">
       {/* Section 1: Target Selection */}
       <div className="bg-white rounded-2xl shadow-sm border border-gray-100 p-6 flex flex-col gap-6">
-        <div className="flex items-center gap-2">
-          <Users className="w-5 h-5 text-amber-600" />
-          <h3 className="text-base font-bold text-zinc-900">
-            Público-Alvo e Destinatários
-          </h3>
-        </div>
+        <h3 className="text-base font-bold text-zinc-900">
+          Público-Alvo e Destinatários
+        </h3>
 
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
           <label
@@ -316,12 +313,9 @@ export const SendPushForm = () => {
 
       {/* Section 2: Notification Content */}
       <div className="bg-white rounded-2xl shadow-sm border border-gray-100 p-6 flex flex-col gap-6">
-        <div className="flex items-center gap-2">
-          <Send className="w-5 h-5 text-amber-600" />
-          <h3 className="text-base font-bold text-zinc-900">
-            Conteúdo da Notificação
-          </h3>
-        </div>
+        <h3 className="text-base font-bold text-zinc-900">
+          Conteúdo da Notificação
+        </h3>
 
         <div className="space-y-4">
           <div>

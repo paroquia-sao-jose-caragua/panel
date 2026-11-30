@@ -233,12 +233,9 @@ export default function MinhaAgendaNovoPage() {
 
           {kind === 'commitment' && (
             <div className="bg-white rounded-2xl p-5 border border-zinc-200/90 shadow-2xs space-y-3">
-              <div className="flex items-center gap-2">
-                <Tag className="w-4 h-4 text-brand-800" />
-                <h2 className="text-sm font-bold text-zinc-900">
-                  Título do compromisso *
-                </h2>
-              </div>
+              <h2 className="text-sm font-bold text-zinc-900">
+                Título do compromisso *
+              </h2>
 
               <div>
                 <Input
@@ -271,12 +268,9 @@ export default function MinhaAgendaNovoPage() {
           )}
           {/* Section 1: Data e Horário */}
           <div className="bg-white rounded-2xl p-5 border border-zinc-200/90 shadow-2xs space-y-4">
-            <div className="flex items-center gap-2">
-              <Calendar className="w-4 h-4 text-brand-800" />
-              <h2 className="text-sm font-bold text-zinc-900">
-                1. Data e horário
-              </h2>
-            </div>
+            <h2 className="text-sm font-bold text-zinc-900">
+              1. Data e horário
+            </h2>
 
             {/* Date Input */}
             <div>
@@ -498,12 +492,9 @@ export default function MinhaAgendaNovoPage() {
           {/* Section 2: Tipo de Atendimento (apenas para Atendimento) */}
           {kind === 'appointment' && (
             <div className="bg-white rounded-2xl p-5 border border-zinc-200/90 shadow-2xs space-y-3">
-            <div className="flex items-center gap-2">
-              <Tag className="w-4 h-4 text-brand-800" />
-              <h2 className="text-sm font-bold text-zinc-900">
-                2. Tipo de atendimento *
-              </h2>
-            </div>
+            <h2 className="text-sm font-bold text-zinc-900">
+              2. Tipo de atendimento *
+            </h2>
 
             {isServicesPending ? (
               <Skeleton className="h-11 rounded-xl" />
@@ -549,12 +540,9 @@ export default function MinhaAgendaNovoPage() {
 
           {/* Section 3: Comunidade (Opcional) */}
           <div className="bg-white rounded-2xl p-5 border border-zinc-200/90 shadow-2xs space-y-3">
-            <div className="flex items-center gap-2">
-              <MapPin className="w-4 h-4 text-brand-800" />
-              <h2 className="text-sm font-bold text-zinc-900">
-                3. Comunidade (opcional)
-              </h2>
-            </div>
+            <h2 className="text-sm font-bold text-zinc-900">
+              3. Comunidade (opcional)
+            </h2>
 
             <select
               value={communityId}
@@ -573,12 +561,9 @@ export default function MinhaAgendaNovoPage() {
           {/* Section 4: Nome do Solicitante (apenas para Atendimento) */}
           {kind === 'appointment' && (
             <div className="bg-white rounded-2xl p-5 border border-zinc-200/90 shadow-2xs space-y-3">
-            <div className="flex items-center gap-2">
-              <User className="w-4 h-4 text-brand-800" />
-              <h2 className="text-sm font-bold text-zinc-900">
-                4. Informações do solicitante
-              </h2>
-            </div>
+            <h2 className="text-sm font-bold text-zinc-900">
+              4. Informações do solicitante
+            </h2>
 
             <div className="space-y-3">
               <div>
@@ -638,12 +623,9 @@ export default function MinhaAgendaNovoPage() {
           {/* Section 5: Observações */}
           <div className="bg-white rounded-2xl p-5 border border-zinc-200/90 shadow-2xs space-y-3">
             <div className="flex items-center justify-between">
-              <div className="flex items-center gap-2">
-                <FileText className="w-4 h-4 text-brand-800" />
-                <h2 className="text-sm font-bold text-zinc-900">
-                  5. Observações (opcional)
-                </h2>
-              </div>
+              <h2 className="text-sm font-bold text-zinc-900">
+                5. Observações (opcional)
+              </h2>
               <span className="text-[10px] text-zinc-400 font-mono">
                 {notes.length}/500
               </span>

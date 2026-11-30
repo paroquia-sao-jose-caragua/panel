@@ -110,7 +110,7 @@ export default function MinhaAgendaPerfilPage() {
               className="flex items-center justify-between p-4 hover:bg-zinc-50 transition active:scale-[0.99] group cursor-pointer"
             >
               <div className="flex items-center gap-3">
-                <div className="w-9 h-9 rounded-xl bg-emerald-50 text-emerald-800 flex items-center justify-center">
+                <div className="size-8 rounded-lg bg-[#fef8ed] text-[#B8872E] flex items-center justify-center shrink-0">
                   <Clock className="w-4 h-4" />
                 </div>
                 <div>
@@ -131,7 +131,7 @@ export default function MinhaAgendaPerfilPage() {
               className="flex items-center justify-between p-4 hover:bg-zinc-50 transition active:scale-[0.99] group cursor-pointer"
             >
               <div className="flex items-center gap-3">
-                <div className="w-9 h-9 rounded-xl bg-amber-50 text-amber-800 flex items-center justify-center">
+                <div className="size-8 rounded-lg bg-[#fef8ed] text-[#B8872E] flex items-center justify-center shrink-0">
                   <CalendarOff className="w-4 h-4" />
                 </div>
                 <div>
