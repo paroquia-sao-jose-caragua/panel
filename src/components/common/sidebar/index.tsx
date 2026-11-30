@@ -108,7 +108,7 @@ export const AppSidebar = () => {
         )}
       >
         {/* Mobile: Compact Round Icon + Area Selector */}
-        <div className="flex items-center gap-2.5 min-w-0 lg:hidden">
+        <div className="flex items-center justify-between gap-2.5 flex-1 min-w-0 lg:hidden">
           <img
             src="/logo-icon-212x212.png"
             alt="Paróquia São José"

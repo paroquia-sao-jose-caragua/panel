@@ -91,10 +91,10 @@ export function AreaSelector({
     return (
       <div
         className={cn(
-          'flex items-center gap-2 px-3 py-1.5 rounded-xl font-semibold text-sm',
+          'flex items-center gap-2 font-semibold text-sm',
           isDark
-            ? 'bg-white/10 text-white'
-            : 'bg-zinc-100/80 border border-zinc-200/80 text-zinc-900'
+            ? 'p-0 text-white'
+            : 'px-3 py-1.5 rounded-xl bg-zinc-100/80 border border-zinc-200/80 text-zinc-900'
         )}
       >
         <CalendarDays
@@ -144,10 +144,10 @@ export function AreaSelector({
         <button
           type="button"
           className={cn(
-            'flex items-center gap-2 rounded-xl focus:outline-none transition-all cursor-pointer font-semibold text-sm group min-w-0',
+            'flex items-center gap-2 focus:outline-none transition-all cursor-pointer font-semibold text-sm group min-w-0',
             isDark
-              ? 'px-2.5 py-1.5 bg-white/10 hover:bg-white/15 text-white border border-white/10 focus:ring-2 focus:ring-brand-400/40'
-              : 'gap-2.5 px-3 py-1.5 hover:bg-zinc-100 focus:ring-2 focus:ring-brand-500/20 border border-transparent hover:border-zinc-200/80 text-zinc-900'
+              ? 'p-0 bg-transparent border-0 text-white hover:text-brand-200 focus:ring-0'
+              : 'gap-2.5 px-3 py-1.5 rounded-xl hover:bg-zinc-100 focus:ring-2 focus:ring-brand-500/20 border border-transparent hover:border-zinc-200/80 text-zinc-900'
           )}
           aria-label="Selecionar módulo de gerenciamento"
         >
@@ -167,7 +167,7 @@ export function AreaSelector({
       </DropdownMenuTrigger>
 
       <DropdownMenuContent
-        align="start"
+        align={isDark ? 'end' : 'start'}
         sideOffset={8}
         className="w-80 p-2 rounded-2xl bg-white border border-zinc-200 shadow-xl space-y-1 z-50"
       >
