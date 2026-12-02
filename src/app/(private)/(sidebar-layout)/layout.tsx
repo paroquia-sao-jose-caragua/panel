@@ -17,7 +17,7 @@ export default function Layout({
 }>) {
   const pathname = usePathname();
   const { isCollapsed } = useSidebarStore();
-  const hideBottomNav = isMobileInternalFormPage(pathname);
+  const hideMobileChrome = isMobileInternalFormPage(pathname);
 
   return (
     <TooltipProvider>
@@ -33,8 +33,8 @@ export default function Layout({
 
         <div
           className={cn(
-            'flex flex-col min-w-0 w-full pt-13 lg:pt-0 lg:col-start-2 print:col-start-1 print:w-full print:m-0 print:p-0',
-            !hideBottomNav && 'pb-20 lg:pb-0'
+            'flex flex-col min-w-0 w-full lg:pt-0 lg:col-start-2 print:col-start-1 print:w-full print:m-0 print:p-0',
+            !hideMobileChrome && 'pt-13 pb-20 lg:pb-0'
           )}
         >
           {children}

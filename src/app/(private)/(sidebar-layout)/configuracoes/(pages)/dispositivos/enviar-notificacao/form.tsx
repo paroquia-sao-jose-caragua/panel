@@ -14,6 +14,7 @@ import {
 } from 'lucide-react';
 import { toast } from 'sonner';
 import { Button } from '@/components/ui/button';
+import { FormFooter } from '@/components/common/form-footer';
 import { Skeleton } from '@/components/ui/skeleton';
 import {
   listPushSubscriptions,
@@ -365,8 +366,7 @@ export const SendPushForm = () => {
         </div>
       </div>
 
-      {/* Footer Action Buttons */}
-      <div className="flex gap-3 pt-4 mt-8 justify-between border-t border-divider">
+      <FormFooter>
         <Link href={ROUTES.SETTINGS.DEVICES}>
           <Button variant="outline" size="lg" type="button" className="cursor-pointer">
             Cancelar
@@ -379,9 +379,9 @@ export const SendPushForm = () => {
           loadingText="Enviando..."
           className="bg-amber-600 hover:bg-amber-700 text-white cursor-pointer"
         >
-          Enviar Notificação
+          Enviar
         </Button>
-      </div>
+      </FormFooter>
     </form>
   );
 };

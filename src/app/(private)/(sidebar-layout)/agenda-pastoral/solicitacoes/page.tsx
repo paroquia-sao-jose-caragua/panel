@@ -38,6 +38,7 @@ import { BackButton } from '@/components/common/back-button';
 import { Select, SelectItem } from '@/components/common/select';
 import {
   Dialog,
+  DialogBody,
   DialogContent,
   DialogDescription,
   DialogFooter,
@@ -73,10 +74,6 @@ export default function AppointmentsRequestsPage() {
     user?.role === 'admin' || user?.role === 'secretary';
 
   const { agent: myAgent } = useMyPastoralAgent(isPastoralAgent);
-  const { agents } = usePastoralAgents();
-
-  const [selectedAgentId, setSelectedAgentId] = useState<string>('all');
-  const [searchTerm, setSearchTerm] = useState('');
 
   // Cancellation and confirmation states
   const [cancellingAppointment, setCancellingAppointment] =
@@ -86,11 +83,7 @@ export default function AppointmentsRequestsPage() {
     string | null
   >(null);
 
-  const effectiveAgentId = isPastoralAgent
-    ? myAgent?.id
-    : selectedAgentId !== 'all'
-    ? selectedAgentId
-    : undefined;
+  const effectiveAgentId = isPastoralAgent ? myAgent?.id : undefined;
 
   // Query ONLY pending appointments
   const { appointments, isPending, updateStatus } = useAppointments({
@@ -98,7 +91,7 @@ export default function AppointmentsRequestsPage() {
     agentId: effectiveAgentId,
   });
 
-  // Filter pending requests by search term and sort by date/time (only future requests)
+  // Filter pending requests and sort by date/time (only future requests)
   const pendingRequests = useMemo(() => {
     if (!appointments) return [];
 
@@ -106,16 +99,6 @@ export default function AppointmentsRequestsPage() {
       .filter((app) => {
         if (app.status !== 'pending') return false;
         if (isAppointmentExpired(app)) return false;
-
-        if (searchTerm.trim()) {
-          const term = searchTerm.toLowerCase();
-          const matchRequester = app.requesterName?.toLowerCase().includes(term);
-          const matchPatient = app.patientName?.toLowerCase().includes(term);
-          const matchAgent = app.agent?.name?.toLowerCase().includes(term);
-          const matchService = app.service?.title?.toLowerCase().includes(term);
-          return matchRequester || matchPatient || matchAgent || matchService;
-        }
-
         return true;
       })
       .sort((a, b) => {
@@ -124,7 +107,7 @@ export default function AppointmentsRequestsPage() {
         }
         return (a.startTime || '').localeCompare(b.startTime || '');
       });
-  }, [appointments, searchTerm]);
+  }, [appointments]);
 
   // Count expired pending requests moved to archive
   const expiredCount = useMemo(() => {
@@ -228,35 +211,6 @@ export default function AppointmentsRequestsPage() {
             </Describe>
           </div>
         </div>
-
-        {/* Filters Bar: Search & Agent Filter */}
-         {!isPastoralAgent && agents && agents.length > 0 && (
-          <div className="bg-white border border-zinc-200/80 rounded-2xl p-4 mb-6 shadow-2xs flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-            <div className="flex items-center gap-2">
-              <Filter className="w-4 h-4 text-zinc-500" />
-              <span className="text-xs font-semibold text-zinc-700 uppercase tracking-wider">
-                Filtrar por agente:
-              </span>
-            </div>
-            <div className="w-full sm:w-72">
-              <Select
-                name="agentId"
-                placeholder="Todos os agentes pastorais"
-                value={selectedAgentId}
-                onValueChange={(val) => setSelectedAgentId(val)}
-              >
-                <SelectItem value="all" text="Todos os agentes pastorais" />
-                {(agents || []).map((agent) => (
-                  <SelectItem
-                    key={agent.id}
-                    value={agent.id}
-                    text={`${agent.title ? `${agent.title} ` : ''}${agent.name}`}
-                  />
-                ))}
-              </Select>
-            </div>
-          </div>
-        )}
 
         {/* Requests List */}
         <section className="space-y-4">
@@ -515,14 +469,16 @@ export default function AppointmentsRequestsPage() {
             </DialogDescription>
           </DialogHeader>
 
-          <FieldGroup className="px-4 pb-2">
-            <Input
-              name="reason"
-              placeholder="Ex: Horário indisponível, sacerdote em compromisso..."
-              value={cancellationReason}
-              onChange={(e) => setCancellationReason(e.target.value)}
-            />
-          </FieldGroup>
+          <DialogBody>
+            <FieldGroup>
+              <Input
+                name="reason"
+                placeholder="Ex: Horário indisponível, sacerdote em compromisso..."
+                value={cancellationReason}
+                onChange={(e) => setCancellationReason(e.target.value)}
+              />
+            </FieldGroup>
+          </DialogBody>
 
           <DialogFooter>
             <Button

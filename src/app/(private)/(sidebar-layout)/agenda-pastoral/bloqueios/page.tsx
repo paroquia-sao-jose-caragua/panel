@@ -1,21 +1,17 @@
 'use client';
 
-import React, { useState, useMemo, useEffect } from 'react';
+import React, { useState, useMemo } from 'react';
 import Link from 'next/link';
-import { useSearchParams } from 'next/navigation';
 import dayjs from 'dayjs';
 import 'dayjs/locale/pt-br';
 import {
   CalendarOff,
   Plus,
   Trash2,
+  Pencil,
   Calendar,
   Clock,
-  Filter,
-  User,
-  AlertCircle,
   CalendarDays,
-  X,
 } from 'lucide-react';
 import { AppHeader } from '@/components/common/header';
 import { TypographyH1 } from '@/components/ui/typography/h1';
@@ -23,9 +19,7 @@ import { Describe } from '@/components/ui/typography/describe';
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
 import { Spinner } from '@/components/ui/spinner';
-import { Select, SelectItem } from '@/components/common/select';
 import { DeleteConfirmationDialog } from '@/components/common/dialog/confirm-dialog';
-import { BackButton } from '@/components/common/back-button';
 import {
   usePastoralAgents,
   useMyPastoralAgent,
@@ -42,26 +36,12 @@ import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { cn } from '@/lib/utils';
 
 export default function BloqueiosPage() {
-  const searchParams = useSearchParams();
-  const queryAgentId = searchParams.get('agentId');
-
   const { user } = useAuthStore();
   const isPastoralAgent = user?.role === 'pastoral_agent';
   const { agent: myAgent } = useMyPastoralAgent(isPastoralAgent);
-  const { agents, isPending: isLoadingAgents } = usePastoralAgents();
+  const { agents } = usePastoralAgents();
 
   const queryClient = useQueryClient();
-
-  const [selectedAgentId, setSelectedAgentId] = useState<string>(
-    queryAgentId || (isPastoralAgent && myAgent ? myAgent.id : 'all')
-  );
-
-  // Sync myAgent if user is pastoral_agent
-  useEffect(() => {
-    if (isPastoralAgent && myAgent?.id) {
-      setSelectedAgentId(myAgent.id);
-    }
-  }, [isPastoralAgent, myAgent]);
 
   // Fetch blocked dates for all agents
   const { data: allBlocks, isPending: isLoadingBlocks } = useQuery({
@@ -95,16 +75,19 @@ export default function BloqueiosPage() {
     enabled: !!agents && agents.length > 0,
   });
 
-  // Filter blocks by selectedAgentId
+  // Restrict to logged-in pastoral agent's blocks when applicable
   const displayedBlocks = useMemo(() => {
     if (!allBlocks) return [];
-    if (selectedAgentId === 'all') return allBlocks;
-    return allBlocks.filter((b) => b.agentId === selectedAgentId);
-  }, [allBlocks, selectedAgentId]);
+    if (isPastoralAgent && myAgent?.id) {
+      return allBlocks.filter((b) => b.agentId === myAgent.id);
+    }
+    return allBlocks;
+  }, [allBlocks, isPastoralAgent, myAgent?.id]);
 
   // Delete State
   const [blockToDelete, setBlockToDelete] = useState<{
     id: string;
+    blockIds: string[];
     agentId: string;
     date: string;
     reason: string;
@@ -176,7 +159,11 @@ export default function BloqueiosPage() {
     if (!blockToDelete) return;
     setIsDeleting(true);
     try {
-      await removeAgentBlockedDate(blockToDelete.agentId, blockToDelete.id);
+      await Promise.all(
+        blockToDelete.blockIds.map((bid) =>
+          removeAgentBlockedDate(blockToDelete.agentId, bid)
+        )
+      );
       await queryClient.invalidateQueries({ queryKey: ['all-blocked-dates'] });
       showAlert('Bloqueio removido com sucesso!');
       setBlockToDelete(null);
@@ -238,36 +225,6 @@ export default function BloqueiosPage() {
             </Link>
           </Button>
         </div>
-
-        {/* Filter bar by Agent */}
-        {!isPastoralAgent && agents && agents.length > 0 && (
-          <div className="bg-white border border-zinc-200/80 rounded-2xl p-4 mb-6 shadow-2xs flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-            <div className="flex items-center gap-2">
-              <Filter className="w-4 h-4 text-zinc-500" />
-              <span className="text-xs font-semibold text-zinc-700 uppercase tracking-wider">
-                Filtrar por agente:
-              </span>
-            </div>
-
-            <div className="w-full sm:w-72">
-              <Select
-                name="filterAgent"
-                value={selectedAgentId}
-                onValueChange={(val) => setSelectedAgentId(val)}
-                placeholder="Todos os agentes"
-              >
-                <SelectItem value="all" text="Todos os agentes pastorais" />
-                {agents.map((agent) => (
-                  <SelectItem
-                    key={agent.id}
-                    value={agent.id}
-                    text={`${agent.title ? `${agent.title} ` : ''}${agent.name}`}
-                  />
-                ))}
-              </Select>
-            </div>
-          </div>
-        )}
 
         {/* Block List Content */}
         {isLoadingBlocks ? (
@@ -354,27 +311,42 @@ export default function BloqueiosPage() {
                   </div>
 
                   {/* Actions */}
-                  <div className="pt-3 border-t border-zinc-100 flex items-center justify-between">
+                  <div className="pt-3 border-t border-zinc-100 flex items-center justify-between gap-2">
                     <span className="text-[11px] text-zinc-400">
                       Indisponível para agendamento
                     </span>
 
-                    <Button
-                      variant="ghost"
-                      size="sm"
-                      onClick={() =>
-                        setBlockToDelete({
-                          id: group.id,
-                          agentId: group.agentId,
-                          date: group.startDate,
-                          reason: group.reason,
-                        })
-                      }
-                      className="text-rose-600 hover:text-rose-700 hover:bg-rose-50 h-8 px-2.5 text-sm font-semibold gap-1.5 cursor-pointer rounded-lg"
-                    >
-                      <Trash2 className="w-3.5 h-3.5" />
-                      <span>Remover</span>
-                    </Button>
+                    <div className="flex items-center gap-1">
+                      <Button
+                        asChild
+                        variant="ghost"
+                        size="sm"
+                        className="text-zinc-700 hover:text-zinc-900 hover:bg-zinc-100 h-8 px-2.5 text-sm font-semibold gap-1.5 rounded-lg"
+                      >
+                        <Link href={ROUTES.APPOINTMENTS.BLOCKS_EDIT(group.id)}>
+                          <Pencil className="w-3.5 h-3.5" />
+                          <span>Editar</span>
+                        </Link>
+                      </Button>
+
+                      <Button
+                        variant="ghost"
+                        size="sm"
+                        onClick={() =>
+                          setBlockToDelete({
+                            id: group.id,
+                            blockIds: group.blockIds,
+                            agentId: group.agentId,
+                            date: group.startDate,
+                            reason: group.reason,
+                          })
+                        }
+                        className="text-rose-600 hover:text-rose-700 hover:bg-rose-50 h-8 px-2.5 text-sm font-semibold gap-1.5 cursor-pointer rounded-lg"
+                      >
+                        <Trash2 className="w-3.5 h-3.5" />
+                        <span>Remover</span>
+                      </Button>
+                    </div>
                   </div>
                 </div>
               );

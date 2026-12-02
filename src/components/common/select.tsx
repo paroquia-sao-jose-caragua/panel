@@ -14,13 +14,13 @@ export interface SelectProps extends SelectPrimitive.SelectProps {
 function Select({ children, placeholder, ...props }: SelectProps) {
   return (
     <SelectPrimitive.Root {...props}>
-      <SelectPrimitive.Trigger className="flex h-11.5 w-full items-center justify-between gap-2 rounded-xl border border-input px-3 py-2 outline-none focus:border-brand-300 focus:ring-4 focus:ring-brand-100 data-placeholder:text-zinc-600 bg-white">
+      <SelectPrimitive.Trigger className="flex h-11.5 w-full items-center justify-between gap-2 rounded-xl border border-input px-3.5 py-2 outline-none focus:border-brand-300 focus:ring-4 focus:ring-brand-100 data-placeholder:text-zinc-600 bg-white">
         <SelectPrimitive.Value
           className="text-zinc-900"
           placeholder={placeholder}
         />
         <SelectPrimitive.Icon>
-          <ChevronDown className="h-5 w-5 text-zinc-400" />
+          <ChevronDown className="h-4 w-4 text-zinc-400 shrink-0" />
         </SelectPrimitive.Icon>
       </SelectPrimitive.Trigger>
 

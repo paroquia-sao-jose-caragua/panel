@@ -4,6 +4,7 @@ import { createMassScheduleException } from '@/api/mass-schedules/create-excepti
 import { Button } from '@/components/ui/button';
 import {
   Dialog,
+  DialogBody,
   DialogClose,
   DialogContent,
   DialogDescription,
@@ -207,7 +208,8 @@ export const MassScheduleItem = ({
                 </DialogDescription>
               </DialogHeader>
 
-              <div className="mx-4 rounded-xl border border-zinc-200 bg-zinc-50 p-3.5 mb-5 space-y-2 text-sm sm:text-sm">
+              <DialogBody className="space-y-4">
+                <div className="rounded-xl border border-zinc-200 bg-zinc-50 p-3.5 space-y-2 text-sm">
                 <div className="flex items-center justify-between">
                   <span className="text-zinc-500 font-medium">Data:</span>
                   <span className="font-mono font-semibold text-zinc-900">
@@ -255,7 +257,7 @@ export const MassScheduleItem = ({
                 </div>
               </div>
 
-              <FieldGroup className="px-4 pb-4 gap-2">
+                <FieldGroup className="gap-2">
                 <span className="block text-zinc-800 text-sm font-semibold">
                   Motivo do cancelamento
                 </span>
@@ -281,7 +283,8 @@ export const MassScheduleItem = ({
                     text={t('mass-schedule-cancel-reason-3')}
                   />
                 </Select>
-              </FieldGroup>
+                </FieldGroup>
+              </DialogBody>
               <DialogFooter>
                 <DialogClose asChild>
                   <Button variant="outline">Cancelar</Button>

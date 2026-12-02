@@ -4,10 +4,9 @@ import React, { useState } from 'react';
 import { useRouter } from 'next/navigation';
 import Link from 'next/link';
 import { useMutation, useQueryClient } from '@tanstack/react-query';
-import { BackButton } from '@/components/common/back-button';
-import { TypographyH1 } from '@/components/ui/typography/h1';
+import { FormHeader } from '@/components/common/form-header';
+import { FormFooter } from '@/components/common/form-footer';
 import { Button } from '@/components/ui/button';
-import { Spinner } from '@/components/ui/spinner';
 import {
   NoticeForm,
   toIsoOrNull,
@@ -92,14 +91,12 @@ export default function AddNoticePage() {
 
   return (
     <div className="w-full lg:col-start-2">
-      <header className="bg-white border-b border-zinc-200/80 relative lg:sticky lg:top-0 z-10 lg:z-40 shadow-2xs">
-        <div className="mx-auto w-full max-w-200 px-4 lg:px-8 py-4">
-          <BackButton href={ROUTES.NOTICES.HOME} />
-          <TypographyH1 size="form">Novo Aviso no Mural</TypographyH1>
-        </div>
-      </header>
+      <FormHeader
+        backHref={ROUTES.NOTICES.HOME}
+        title="Novo Aviso no Mural"
+      />
 
-      <main className="mx-auto w-full max-w-200 px-4 lg:px-8 py-8">
+      <main className="mx-auto w-full max-w-200 px-4 lg:px-8 pt-8 pb-28">
         <form onSubmit={handleSubmit} className="space-y-6">
           <NoticeForm
             values={values}
@@ -107,15 +104,14 @@ export default function AddNoticePage() {
             errors={errors}
           />
 
-          <div className="flex items-center justify-end gap-3 pt-2">
-            <Button type="button" variant="outline" asChild>
+          <FormFooter>
+            <Button type="button" variant="outline" size="lg" asChild>
               <Link href={ROUTES.NOTICES.HOME}>Cancelar</Link>
             </Button>
-            <Button type="submit" disabled={createMutation.isPending}>
-              {createMutation.isPending && <Spinner className="w-4 h-4 mr-2" />}
-              Publicar Aviso
+            <Button type="submit" size="lg" isLoading={createMutation.isPending}>
+              Publicar
             </Button>
-          </div>
+          </FormFooter>
         </form>
       </main>
     </div>

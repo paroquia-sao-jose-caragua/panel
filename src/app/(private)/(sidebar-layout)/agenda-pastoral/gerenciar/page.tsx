@@ -30,6 +30,7 @@ import {
   useMyPastoralAgent,
 } from '@/api/appointments/use-appointments';
 import { ROUTES } from '@/constants/routes';
+import { NewAppointmentTrigger } from '@/components/features/appointments/new-appointment-trigger';
 import useAuthStore from '@/stores/useAuthStore';
 
 export default function AppointmentsManagePage() {
@@ -315,12 +316,11 @@ export default function AppointmentsManagePage() {
                     </p>
                   </div>
 
-                  <Button asChild variant="outline" size="sm" className="w-full justify-between gap-2 border-zinc-200 cursor-pointer">
-                    <Link href={ROUTES.APPOINTMENTS.ADD}>
-                      <span>Agendar Agora</span>
-                      <ChevronRight className="w-4 h-4 text-zinc-400 group-hover:translate-x-0.5 transition" />
-                    </Link>
-                  </Button>
+                  <NewAppointmentTrigger
+                    label="Agendar Agora"
+                    variant="outline"
+                    fullWidth
+                  />
                 </div>
 
                 {/* Card 4: Minha Grade de Horários */}
@@ -461,12 +461,11 @@ export default function AppointmentsManagePage() {
                     </p>
                   </div>
 
-                  <Button asChild variant="outline" size="sm" className="w-full justify-between gap-2 border-zinc-200 cursor-pointer">
-                    <Link href={ROUTES.APPOINTMENTS.ADD}>
-                      <span>Agendar Agora</span>
-                      <ChevronRight className="w-4 h-4 text-zinc-400 group-hover:translate-x-0.5 transition" />
-                    </Link>
-                  </Button>
+                  <NewAppointmentTrigger
+                    label="Agendar Agora"
+                    variant="outline"
+                    fullWidth
+                  />
                 </div>
 
                 {/* Card 4: Relatório & Pauta em PDF */}

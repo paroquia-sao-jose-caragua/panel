@@ -16,19 +16,92 @@ import {
   Plus,
   ArrowRight,
   CheckCircle2,
+  Sparkles,
+  Bell,
 } from 'lucide-react';
 import { AppHeader } from '@/components/common/header';
 import { TypographyH1 } from '@/components/ui/typography/h1';
 import { Describe } from '@/components/ui/typography/describe';
 import { Button } from '@/components/ui/button';
+import { Skeleton } from '@/components/ui/skeleton';
 import { Spinner } from '@/components/ui/spinner';
 import { listCalendarSchedules } from '@/api/calendar/list';
+import { listNotices } from '@/api/notices';
 import { ROUTES } from '@/constants/routes';
 import { formatScheduleTitle } from '@/utils/formatScheduleTitle';
 import { cn } from '@/lib/utils';
 
 export default function EventsAndProgrammingHomePage() {
   const todayStr = useMemo(() => dayjs().format('YYYY-MM-DD'), []);
+  const in30DaysStr = useMemo(
+    () => dayjs().add(30, 'day').format('YYYY-MM-DD'),
+    []
+  );
+  const todayMonthNum = useMemo(() => dayjs().month() + 1, []);
+  const todayYearNum = useMemo(() => dayjs().year(), []);
+
+  // Dedicated stable query for top summary metrics (independent of mini-calendar month navigation)
+  const { data: metricsCalendarData, isPending: isLoadingMetrics } = useQuery({
+    queryKey: ['home-programming-metrics', todayMonthNum, todayYearNum],
+    queryFn: async () => {
+      const resCurr = await listCalendarSchedules({
+        month: todayMonthNum,
+        year: todayYearNum,
+      });
+      const nextM = dayjs().startOf('month').add(1, 'month');
+      const resNext = await listCalendarSchedules({
+        month: nextM.month() + 1,
+        year: nextM.year(),
+      });
+      return {
+        calendar: [...(resCurr.calendar || []), ...(resNext.calendar || [])],
+      };
+    },
+    refetchOnWindowFocus: false,
+  });
+
+  // Active notices for Mural de Avisos summary card
+  const { data: noticesData, isPending: isLoadingNotices } = useQuery({
+    queryKey: ['notices'],
+    queryFn: listNotices,
+    refetchOnWindowFocus: false,
+  });
+
+  const todayMetrics = useMemo(() => {
+    const todayDay = metricsCalendarData?.calendar?.find(
+      (d) => d.date === todayStr
+    );
+    const active = todayDay?.schedules.active || [];
+    const masses = active.filter((s) => s.type === 'mass').length;
+    const events = active.filter((s) => s.type === 'event').length;
+    return {
+      total: active.length,
+      masses,
+      events,
+    };
+  }, [metricsCalendarData, todayStr]);
+
+  const upcomingEventsCount = useMemo(() => {
+    if (!metricsCalendarData?.calendar) return 0;
+    return metricsCalendarData.calendar.reduce((acc, day) => {
+      if (day.date < todayStr || day.date > in30DaysStr) return acc;
+      const dayEvents = day.schedules.active.filter(
+        (s) => s.type === 'event'
+      ).length;
+      return acc + dayEvents;
+    }, 0);
+  }, [metricsCalendarData, todayStr, in30DaysStr]);
+
+  const activeNoticesCount = useMemo(() => {
+    const list = noticesData?.notices || [];
+    return list.filter((notice) => {
+      if (!notice.active) return false;
+      if (notice.endsAt) {
+        return dayjs(notice.endsAt).isAfter(dayjs().subtract(1, 'day'));
+      }
+      return true;
+    }).length;
+  }, [noticesData]);
 
   // Mini-calendar state (month view and selected date)
   const [calendarMonthDate, setCalendarMonthDate] = useState(() =>
@@ -217,6 +290,127 @@ export default function EventsAndProgrammingHomePage() {
           </Describe>
         </div>
 
+        {/* 3 Summary Cards (Mirroring Agenda Pastoral layout) */}
+        <div className="grid grid-cols-1 md:grid-cols-3 gap-5">
+          {/* Card 1: Hoje */}
+          <div className="bg-white border border-zinc-200/80 rounded-2xl p-6 shadow-xs hover:border-zinc-300 transition-all flex flex-col justify-between gap-5 group">
+            <div className="space-y-2">
+              <div className="flex items-center justify-between gap-2">
+                <h3 className="text-2xl font-semibold text-zinc-900">Hoje</h3>
+                <div className="size-8 rounded-lg bg-[#fef8ed] text-[#B8872E] flex items-center justify-center shrink-0">
+                  <CalendarIcon className="w-4 h-4" />
+                </div>
+              </div>
+
+              {isLoadingMetrics ? (
+                <Skeleton className="h-5 w-40 rounded-md" />
+              ) : (
+                <p className="text-sm text-zinc-600">
+                  {todayMetrics.masses > 0 && todayMetrics.events > 0 ? (
+                    <>
+                      <span className="font-semibold text-zinc-900">
+                        {todayMetrics.masses}
+                      </span>{' '}
+                      {todayMetrics.masses === 1 ? 'missa' : 'missas'} ·{' '}
+                      <span className="font-semibold text-zinc-900">
+                        {todayMetrics.events}
+                      </span>{' '}
+                      {todayMetrics.events === 1 ? 'evento' : 'eventos'}
+                    </>
+                  ) : (
+                    <>
+                      <span className="font-semibold text-zinc-900">
+                        {todayMetrics.total}
+                      </span>{' '}
+                      {todayMetrics.total === 1
+                        ? 'celebração hoje'
+                        : 'celebrações hoje'}
+                    </>
+                  )}
+                </p>
+              )}
+            </div>
+
+            <Link
+              href={ROUTES.CALENDAR.VIEW}
+              className="text-sm font-semibold text-zinc-700 group-hover:text-[#11291f] flex items-center gap-1.5 transition-colors pt-2 border-t border-zinc-100"
+            >
+              <span>Ver calendário</span>
+              <ArrowRight className="w-3.5 h-3.5 transition-transform group-hover:translate-x-0.5" />
+            </Link>
+          </div>
+
+          {/* Card 2: Eventos */}
+          <div className="bg-white border border-zinc-200/80 rounded-2xl p-6 shadow-xs hover:border-zinc-300 transition-all flex flex-col justify-between gap-5 group">
+            <div className="space-y-2">
+              <div className="flex items-center justify-between gap-2">
+                <h3 className="text-2xl font-semibold text-zinc-900">
+                  Eventos
+                </h3>
+                <div className="size-8 rounded-lg bg-[#fef8ed] text-[#B8872E] flex items-center justify-center shrink-0">
+                  <Sparkles className="w-4 h-4" />
+                </div>
+              </div>
+
+              {isLoadingMetrics ? (
+                <Skeleton className="h-5 w-44 rounded-md" />
+              ) : (
+                <p className="text-sm text-zinc-600">
+                  <span className="font-semibold text-zinc-900">
+                    {upcomingEventsCount}
+                  </span>{' '}
+                  {upcomingEventsCount === 1
+                    ? 'evento nos próximos 30 dias'
+                    : 'eventos nos próximos 30 dias'}
+                </p>
+              )}
+            </div>
+
+            <Link
+              href={ROUTES.CALENDAR.VIEW}
+              className="text-sm font-semibold text-zinc-700 group-hover:text-[#11291f] flex items-center gap-1.5 transition-colors pt-2 border-t border-zinc-100"
+            >
+              <span>Ver calendário</span>
+              <ArrowRight className="w-3.5 h-3.5 transition-transform group-hover:translate-x-0.5" />
+            </Link>
+          </div>
+
+          {/* Card 3: Mural de Avisos */}
+          <div className="bg-white border border-zinc-200/80 rounded-2xl p-6 shadow-xs hover:border-zinc-300 transition-all flex flex-col justify-between gap-5 group">
+            <div className="space-y-2">
+              <div className="flex items-center justify-between gap-2">
+                <h3 className="text-2xl font-semibold text-zinc-900">
+                  Mural de Avisos
+                </h3>
+                <div className="size-8 rounded-lg bg-[#fef8ed] text-[#B8872E] flex items-center justify-center shrink-0">
+                  <Bell className="w-4 h-4" />
+                </div>
+              </div>
+
+              {isLoadingNotices ? (
+                <Skeleton className="h-5 w-40 rounded-md" />
+              ) : (
+                <p className="text-sm text-zinc-600">
+                  <span className="font-semibold text-zinc-900">
+                    {activeNoticesCount}
+                  </span>{' '}
+                  {activeNoticesCount === 1
+                    ? 'aviso ativo no site'
+                    : 'avisos ativos no site'}
+                </p>
+              )}
+            </div>
+
+            <Link
+              href={ROUTES.NOTICES.HOME}
+              className="text-sm font-semibold text-zinc-700 group-hover:text-[#11291f] flex items-center gap-1.5 transition-colors pt-2 border-t border-zinc-100"
+            >
+              <span>Gerenciar avisos</span>
+              <ArrowRight className="w-3.5 h-3.5 transition-transform group-hover:translate-x-0.5" />
+            </Link>
+          </div>
+        </div>
+
         {/* 2-Column Main Content Grid */}
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
           {/* ======================================================== */}
@@ -225,10 +419,10 @@ export default function EventsAndProgrammingHomePage() {
           <div className="lg:col-span-7 xl:col-span-8 space-y-6">
             <div className="bg-white border border-zinc-200/80 rounded-2xl p-5 sm:p-6 shadow-xs space-y-4">
               {/* Header */}
-              <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-4 border-b border-zinc-100">
+              <div className="flex flex-row items-center justify-between gap-3 pb-4 border-b border-zinc-100">
                 <h3 className="text-xl font-bold text-zinc-900 font-serif">
                   {isViewingToday
-                    ? 'Hoje'
+                    ? 'Agenda de Hoje'
                     : `${dayjs(selectedDate).locale('pt-br').format('D [de] MMMM')}`}
                 </h3>
 

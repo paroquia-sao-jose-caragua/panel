@@ -38,6 +38,7 @@ import { Input } from '@/components/ui/input';
 import { FieldGroup } from '@/components/ui/field';
 import {
   Dialog,
+  DialogBody,
   DialogContent,
   DialogDescription,
   DialogFooter,
@@ -741,14 +742,16 @@ export default function AppointmentDetailsPage({
             </DialogDescription>
           </DialogHeader>
 
-          <FieldGroup className="px-4 pb-2">
-            <Input
-              name="reason"
-              placeholder="Ex: Imprevisto pastoral, horário indisponível..."
-              value={cancellationReason}
-              onChange={(e) => setCancellationReason(e.target.value)}
-            />
-          </FieldGroup>
+          <DialogBody>
+            <FieldGroup>
+              <Input
+                name="reason"
+                placeholder="Ex: Imprevisto pastoral, horário indisponível..."
+                value={cancellationReason}
+                onChange={(e) => setCancellationReason(e.target.value)}
+              />
+            </FieldGroup>
+          </DialogBody>
 
           <DialogFooter>
             <Button

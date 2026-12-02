@@ -10,6 +10,7 @@ import React, {
 import Link from 'next/link';
 import { useSearchParams } from 'next/navigation';
 import {
+  Calendar as CalendarIcon,
   ChevronLeft,
   ChevronRight,
   CalendarPlus,
@@ -20,12 +21,19 @@ import {
 } from 'lucide-react';
 import dayjs from 'dayjs';
 import 'dayjs/locale/pt-br';
+import { ptBR } from 'react-day-picker/locale';
 import { useAppointments } from '@/api/appointments/use-appointments';
 import { ROUTES } from '@/constants/routes';
 import { MinhaAgendaHeader } from '@/components/features/minha-agenda/top-header';
 import { AppointmentCard } from '@/components/features/minha-agenda/appointment-card';
 import { Skeleton } from '@/components/ui/skeleton';
 import { Button } from '@/components/ui/button';
+import {
+  Popover,
+  PopoverContent,
+  PopoverTrigger,
+} from '@/components/ui/popover';
+import { Calendar } from '@/components/ui/calendar';
 import { cn } from '@/lib/utils';
 
 function MinhaAgendaScheduleContent() {
@@ -43,6 +51,8 @@ function MinhaAgendaScheduleContent() {
     }
     return dayjs().format('YYYY-MM-DD');
   });
+
+  const [openCalendarPicker, setOpenCalendarPicker] = useState(false);
 
   const selectedDateRef = useRef(selectedDate);
   useEffect(() => {
@@ -244,6 +254,22 @@ function MinhaAgendaScheduleContent() {
     centerDateInView(nextDate, true);
   }, [centerDateInView]);
 
+  const handlePrevMonth = useCallback(() => {
+    const prevMonthDate = dayjs(selectedDateRef.current)
+      .subtract(1, 'month')
+      .format('YYYY-MM-DD');
+    setSelectedDate(prevMonthDate);
+    requestAnimationFrame(() => centerDateInView(prevMonthDate, true));
+  }, [centerDateInView]);
+
+  const handleNextMonth = useCallback(() => {
+    const nextMonthDate = dayjs(selectedDateRef.current)
+      .add(1, 'month')
+      .format('YYYY-MM-DD');
+    setSelectedDate(nextMonthDate);
+    requestAnimationFrame(() => centerDateInView(nextMonthDate, true));
+  }, [centerDateInView]);
+
   const handleGoToToday = useCallback(() => {
     setSelectedDate(todayStr);
     centerDateInView(todayStr, true);
@@ -349,144 +375,182 @@ function MinhaAgendaScheduleContent() {
         }
       />
 
-      <div className="px-4 pt-4 pb-8 space-y-6">
-        {/* Month Navigator & Rolling Days Strip */}
-        <section className="bg-white rounded-2xl p-4 border border-zinc-200/90 shadow-2xs space-y-3 overflow-hidden">
-          {/* Header with Chevrons and dynamic month title */}
-          <div className="flex items-center justify-between px-1">
+      {/* Sticky Full-Width Month Navigator & Rolling Days Strip */}
+      <section className="sticky top-14 z-20 w-full bg-white/95 backdrop-blur-md border-b border-t-0 border-x-0 rounded-none border-zinc-200/90 shadow-2xs px-4 py-3 space-y-2.5 overflow-x-clip">
+        {/* Top Bar: Left "Hoje" back button, perfectly centered "< [icon month] >" */}
+        <div className="grid grid-cols-[1fr_auto_1fr] items-center gap-2">
+          <div className="justify-self-start">
+            {!isCurrentSelectedToday && (
+              <Button
+                type="button"
+                variant="outline"
+                size="xs"
+                onClick={handleGoToToday}
+                className="text-brand-800 bg-brand-50 hover:bg-brand-100 border-brand-200/80"
+              >
+                <ArrowLeft className="w-3 h-3 text-brand-700" />
+                <span>Hoje</span>
+              </Button>
+            )}
+          </div>
+
+          <div className="justify-self-center flex items-center gap-1 sm:gap-1.5">
             <Button
               type="button"
               variant="ghost"
               size="icon-sm"
-              onClick={handlePrevDay}
-              aria-label="Dia anterior"
-              className="text-zinc-500 hover:text-zinc-800"
+              onClick={handlePrevMonth}
+              aria-label="Mês anterior"
+              className="hidden sm:inline-flex text-zinc-500 hover:text-zinc-900"
             >
               <ChevronLeft className="w-5 h-5" />
             </Button>
 
-            <div className="flex items-center gap-2">
-              <span className="text-base font-bold text-zinc-900 tracking-tight capitalize">
-                {monthTitle}
-              </span>
-              {!isCurrentSelectedToday && (
-                <Button
+            <Popover
+              open={openCalendarPicker}
+              onOpenChange={setOpenCalendarPicker}
+            >
+              <PopoverTrigger asChild>
+                <button
                   type="button"
-                  variant="outline"
-                  size="xs"
-                  onClick={handleGoToToday}
-                  className="text-brand-800 bg-brand-50 hover:bg-brand-100 border-brand-200/80"
+                  title="Escolher uma data específica"
+                  className="inline-flex items-center gap-1.5 sm:gap-2 px-2.5 py-1 rounded-full hover:bg-zinc-100 active:bg-zinc-200/70 transition-colors cursor-pointer"
                 >
-                  <ArrowLeft className="w-2.5 h-2.5 text-brand-700" />
-                  <span>Hoje</span>
-                </Button>
-              )}
-            </div>
+                  <CalendarIcon className="w-4 h-4 text-zinc-500 shrink-0" />
+                  <span className="text-base font-bold text-zinc-900 tracking-tight capitalize font-serif whitespace-nowrap">
+                    {monthTitle}
+                  </span>
+                </button>
+              </PopoverTrigger>
+              <PopoverContent className="w-auto p-0" align="center">
+                <Calendar
+                  mode="single"
+                  selected={dayjs(selectedDate).toDate()}
+                  defaultMonth={dayjs(selectedDate).toDate()}
+                  captionLayout="dropdown"
+                  lang="pt-BR"
+                  locale={ptBR}
+                  onSelect={(date) => {
+                    if (date) {
+                      const dateStr = dayjs(date).format('YYYY-MM-DD');
+                      setSelectedDate(dateStr);
+                      centerDateInView(dateStr, true);
+                      setOpenCalendarPicker(false);
+                    }
+                  }}
+                />
+              </PopoverContent>
+            </Popover>
 
             <Button
               type="button"
               variant="ghost"
               size="icon-sm"
-              onClick={handleNextDay}
-              aria-label="Próximo dia"
-              className="text-zinc-500 hover:text-zinc-800"
+              onClick={handleNextMonth}
+              aria-label="Próximo mês"
+              className="hidden sm:inline-flex text-zinc-500 hover:text-zinc-900"
             >
               <ChevronRight className="w-5 h-5" />
             </Button>
           </div>
 
-          {/* Horizontally Rolling Weekday Strip */}
+          <div aria-hidden="true" />
+        </div>
+
+        {/* Horizontally Rolling Weekday Strip */}
+        <div
+          ref={scrollContainerRef}
+          onScroll={handleScroll}
+          onMouseDown={handleMouseDown}
+          onMouseMove={handleMouseMove}
+          onMouseUp={handleMouseUpOrLeave}
+          onMouseLeave={handleMouseUpOrLeave}
+          className="flex items-center gap-1.5 overflow-x-auto select-none py-1.5 [-ms-overflow-style:none] [scrollbar-width:none] [&::-webkit-scrollbar]:hidden cursor-grab active:cursor-grabbing"
+        >
+          {/* Left spacer so the first day can be perfectly centered */}
           <div
-            ref={scrollContainerRef}
-            onScroll={handleScroll}
-            onMouseDown={handleMouseDown}
-            onMouseMove={handleMouseMove}
-            onMouseUp={handleMouseUpOrLeave}
-            onMouseLeave={handleMouseUpOrLeave}
-            className="flex items-center gap-1.5 overflow-x-auto select-none py-2 [-ms-overflow-style:none] [scrollbar-width:none] [&::-webkit-scrollbar]:hidden cursor-grab active:cursor-grabbing"
-          >
-            {/* Left spacer so the first day can be perfectly centered */}
-            <div
-              className="shrink-0 pointer-events-none"
-              style={{ width: 'calc(50% - 26px)' }}
-              aria-hidden="true"
-            />
+            className="shrink-0 pointer-events-none"
+            style={{ width: 'calc(50% - 26px)' }}
+            aria-hidden="true"
+          />
 
-            {daysList.map((d) => {
-              const dateStr = d.format('YYYY-MM-DD');
-              const isSelected = dateStr === selectedDate;
-              const hasAppointments = (confirmedByDate.get(dateStr) || 0) > 0;
-              const isToday = dateStr === todayStr;
+          {daysList.map((d) => {
+            const dateStr = d.format('YYYY-MM-DD');
+            const isSelected = dateStr === selectedDate;
+            const hasAppointments = (confirmedByDate.get(dateStr) || 0) > 0;
+            const isToday = dateStr === todayStr;
 
-              // Weekday short, e.g. "Seg", "Ter", ...
-              const weekDayName = d.locale('pt-br').format('ddd');
-              const capWeekDay =
-                weekDayName.charAt(0).toUpperCase() +
-                weekDayName.slice(1, 3);
+            // Weekday short, e.g. "Seg", "Ter", ...
+            const weekDayName = d.locale('pt-br').format('ddd');
+            const capWeekDay =
+              weekDayName.charAt(0).toUpperCase() +
+              weekDayName.slice(1, 3);
 
-              return (
-                <button
-                  key={dateStr}
-                  ref={(el) => {
-                    if (el) {
-                      dayRefs.current.set(dateStr, el);
-                    } else {
-                      dayRefs.current.delete(dateStr);
-                    }
-                  }}
-                  type="button"
-                  onClick={() => handleDateClick(dateStr)}
+            return (
+              <button
+                key={dateStr}
+                ref={(el) => {
+                  if (el) {
+                    dayRefs.current.set(dateStr, el);
+                  } else {
+                    dayRefs.current.delete(dateStr);
+                  }
+                }}
+                type="button"
+                onClick={() => handleDateClick(dateStr)}
+                className={cn(
+                  'flex flex-col items-center py-2 px-1.5 rounded-xl transition-all cursor-pointer relative select-none shrink-0 w-[52px]',
+                  isSelected
+                    ? 'bg-brand-900 text-white shadow-xs scale-105 z-10'
+                    : isToday
+                    ? 'bg-brand-50 text-brand-900 font-semibold border border-brand-200/80 hover:bg-brand-100'
+                    : 'hover:bg-zinc-100 text-zinc-600'
+                )}
+              >
+                <span
                   className={cn(
-                    'flex flex-col items-center py-2 px-1.5 rounded-xl transition-all cursor-pointer relative select-none shrink-0 w-[52px]',
-                    isSelected
-                      ? 'bg-brand-900 text-white shadow-xs scale-105 z-10'
-                      : isToday
-                      ? 'bg-brand-50 text-brand-900 font-semibold border border-brand-200/80 hover:bg-brand-100'
-                      : 'hover:bg-zinc-100 text-zinc-600'
+                    'text-[10px] font-semibold mb-0.5 tracking-tight',
+                    isSelected ? 'text-brand-300' : 'text-zinc-400'
                   )}
                 >
-                  <span
-                    className={cn(
-                      'text-[10px] font-semibold mb-0.5 tracking-tight',
-                      isSelected ? 'text-brand-300' : 'text-zinc-400'
-                    )}
-                  >
-                    {capWeekDay}
-                  </span>
+                  {capWeekDay}
+                </span>
 
-                  <span
-                    className={cn(
-                      'text-base font-bold tracking-tight',
-                      isSelected ? 'text-white' : 'text-zinc-800',
-                      isToday && !isSelected && 'text-brand-800 underline'
-                    )}
-                  >
-                    {d.format('DD')}
-                  </span>
+                <span
+                  className={cn(
+                    'text-base font-bold tracking-tight',
+                    isSelected ? 'text-white' : 'text-zinc-800',
+                    isToday && !isSelected && 'text-brand-800 underline'
+                  )}
+                >
+                  {d.format('DD')}
+                </span>
 
-                  {/* Indicator dot */}
-                  <span
-                    className={cn(
-                      'w-1.5 h-1.5 rounded-full mt-1 transition-opacity',
-                      hasAppointments
-                        ? isSelected
-                          ? 'bg-brand-300'
-                          : 'bg-emerald-600'
-                        : 'opacity-0'
-                    )}
-                  />
-                </button>
-              );
-            })}
+                {/* Indicator dot */}
+                <span
+                  className={cn(
+                    'w-1.5 h-1.5 rounded-full mt-1 transition-opacity',
+                    hasAppointments
+                      ? isSelected
+                        ? 'bg-brand-300'
+                        : 'bg-emerald-600'
+                      : 'opacity-0'
+                  )}
+                />
+              </button>
+            );
+          })}
 
-            {/* Right spacer so the last day can be perfectly centered */}
-            <div
-              className="shrink-0 pointer-events-none"
-              style={{ width: 'calc(50% - 26px)' }}
-              aria-hidden="true"
-            />
-          </div>
-        </section>
+          {/* Right spacer so the last day can be perfectly centered */}
+          <div
+            className="shrink-0 pointer-events-none"
+            style={{ width: 'calc(50% - 26px)' }}
+            aria-hidden="true"
+          />
+        </div>
+      </section>
+
+      <div className="px-4 pt-6 pb-8 space-y-6">
 
         {/* Selected Day Schedule Title */}
         <section className="space-y-3">

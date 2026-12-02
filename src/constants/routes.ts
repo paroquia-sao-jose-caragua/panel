@@ -59,7 +59,6 @@ export const ROUTES = {
     HOME: '/programacao-e-eventos',
     VIEW: '/programacao-e-eventos/calendario',
     RECURRING: '/programacao-e-eventos/programacao-recorrente',
-    EVENTS: '/programacao-e-eventos/eventos',
     ADD_EVENT: '/programacao-e-eventos/adicionar-evento',
     ADD_EVENT_WITH_DATE: (date: string) =>
       `/programacao-e-eventos/adicionar-evento?date=${date}`,
@@ -92,6 +91,7 @@ export const ROUTES = {
         : `/agenda-pastoral/${id}/whatsapp`,
     BLOCKS: '/agenda-pastoral/bloqueios',
     BLOCKS_ADD: '/agenda-pastoral/bloqueios/adicionar',
+    BLOCKS_EDIT: (id: string) => `/agenda-pastoral/bloqueios/editar/${id}`,
     ARCHIVE: '/agenda-pastoral/arquivos',
     ARCHIVE_EDIT: (id: string) => `/agenda-pastoral/arquivos/editar/${id}`,
     ONLINE_SETTINGS: '/agenda-pastoral/atendimentos-online',

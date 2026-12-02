@@ -4,10 +4,9 @@ import React, { useState, useEffect } from 'react';
 import { useParams, useRouter } from 'next/navigation';
 import Link from 'next/link';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
-import { BackButton } from '@/components/common/back-button';
-import { TypographyH1 } from '@/components/ui/typography/h1';
+import { FormHeader } from '@/components/common/form-header';
+import { FormFooter } from '@/components/common/form-footer';
 import { Button } from '@/components/ui/button';
-import { Spinner } from '@/components/ui/spinner';
 import { Skeleton } from '@/components/ui/skeleton';
 import {
   NoticeForm,
@@ -123,14 +122,12 @@ export default function EditNoticePage() {
 
   return (
     <div className="w-full lg:col-start-2">
-      <header className="bg-white border-b border-zinc-200/80 relative lg:sticky lg:top-0 z-10 lg:z-40 shadow-2xs">
-        <div className="mx-auto w-full max-w-200 px-4 lg:px-8 py-4">
-          <BackButton href={ROUTES.NOTICES.HOME} />
-          <TypographyH1 size="form">Editar Aviso do Mural</TypographyH1>
-        </div>
-      </header>
+      <FormHeader
+        backHref={ROUTES.NOTICES.HOME}
+        title="Editar Aviso do Mural"
+      />
 
-      <main className="mx-auto w-full max-w-200 px-4 lg:px-8 py-8">
+      <main className="mx-auto w-full max-w-200 px-4 lg:px-8 pt-8 pb-28">
         {isPending ? (
           <div className="space-y-4">
             <Skeleton className="h-32 w-full rounded-xl" />
@@ -144,15 +141,14 @@ export default function EditNoticePage() {
               errors={errors}
             />
 
-            <div className="flex items-center justify-end gap-3 pt-2">
-              <Button type="button" variant="outline" asChild>
+            <FormFooter>
+              <Button type="button" variant="outline" size="lg" asChild>
                 <Link href={ROUTES.NOTICES.HOME}>Cancelar</Link>
               </Button>
-              <Button type="submit" disabled={editMutation.isPending}>
-                {editMutation.isPending && <Spinner className="w-4 h-4 mr-2" />}
-                Salvar Alterações
+              <Button type="submit" size="lg" isLoading={editMutation.isPending}>
+                Salvar
               </Button>
-            </div>
+            </FormFooter>
           </form>
         )}
       </main>

@@ -19,6 +19,8 @@ import {
 } from 'lucide-react';
 import { AppHeader } from '@/components/common/header';
 import { BackButton } from '@/components/common/back-button';
+import { FormHeader } from '@/components/common/form-header';
+import { FormFooter } from '@/components/common/form-footer';
 import { TypographyH1 } from '@/components/ui/typography/h1';
 import { Button } from '@/components/ui/button';
 import { Textarea } from '@/components/ui/textarea';
@@ -174,17 +176,19 @@ export default function AppointmentWhatsAppPage({
         ]}
       />
 
-      <main className="max-w-220 w-full px-4 pt-4 pb-16 lg:px-8 lg:pt-8 mx-auto space-y-6">
-        <div className="space-y-2">
-          <BackButton href={backHref} />
-          <div>
-            <TypographyH1 size="form">Notificar Fiel via WhatsApp</TypographyH1>
-            <p className="text-sm text-zinc-500">
-              Escolha o modelo de mensagem, revise o texto e envie diretamente no WhatsApp de{' '}
-              <strong className="text-zinc-800">{appointment.requesterName}</strong>.
-            </p>
-          </div>
-        </div>
+      <FormHeader
+        backHref={backHref}
+        title="Notificar via WhatsApp"
+        subtitle={
+          <>
+            Escolha o modelo de mensagem, revise o texto e envie diretamente no WhatsApp de{' '}
+            <strong className="text-zinc-800">{appointment.requesterName}</strong>.
+          </>
+        }
+        maxWidthClassName="max-w-220"
+      />
+
+      <main className="max-w-220 w-full px-4 pt-6 pb-28 lg:px-8 lg:pt-8 mx-auto space-y-6">
 
         {/* Summary Card */}
         <div className="p-4 bg-white border border-zinc-200/80 rounded-2xl shadow-2xs space-y-2 text-sm">
@@ -300,7 +304,7 @@ export default function AppointmentWhatsAppPage({
             />
           </div>
 
-          <div className="pt-2 border-t border-zinc-100 flex flex-col sm:flex-row items-center justify-between gap-3">
+          <div className="pt-2 border-t border-zinc-100 flex items-center justify-start">
             <Button
               type="button"
               variant="ghost"
@@ -317,21 +321,22 @@ export default function AppointmentWhatsAppPage({
                 <span>Abrir chat vazio sem texto</span>
               </a>
             </Button>
-
-            <div className="flex items-center gap-2 w-full sm:w-auto justify-end">
-              <Button asChild variant="outline">
-                <Link href={backHref}>Voltar</Link>
-              </Button>
-              <Button
-                type="button"
-                onClick={handleSendWhatsApp}
-                className="bg-emerald-600 hover:bg-emerald-700 text-white shadow-xs gap-1.5"
-              >
-                <MessageCircle className="w-4 h-4" />
-                <span>Enviar no WhatsApp</span>
-              </Button>
-            </div>
           </div>
+
+          <FormFooter innerClassName="max-w-220">
+            <Button asChild variant="outline" size="lg">
+              <Link href={backHref}>Voltar</Link>
+            </Button>
+            <Button
+              type="button"
+              size="lg"
+              onClick={handleSendWhatsApp}
+              className="bg-emerald-600 hover:bg-emerald-700 text-white shadow-xs gap-1.5"
+            >
+              <MessageCircle className="w-4 h-4" />
+              <span>Enviar</span>
+            </Button>
+          </FormFooter>
         </div>
       </main>
     </div>

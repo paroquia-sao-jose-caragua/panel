@@ -4,6 +4,7 @@ import { deleteEventSchedule } from '@/api/event-schedules/delete';
 import { Button } from '@/components/ui/button';
 import {
   Dialog,
+  DialogBody,
   DialogClose,
   DialogContent,
   DialogDescription,
@@ -168,7 +169,8 @@ export const EventScheduleItem = ({ schedule }: ScheduleItemProps) => {
                   </DialogDescription>
                 </DialogHeader>
 
-                <div className="mx-4 rounded-xl border border-zinc-200 bg-zinc-50 p-3.5 mb-5 space-y-2 text-sm sm:text-sm">
+                <DialogBody>
+                  <div className="rounded-xl border border-zinc-200 bg-zinc-50 p-3.5 space-y-2 text-sm">
                   <div className="flex items-center justify-between">
                     <span className="text-zinc-500 font-medium">Horário:</span>
                     <span className="font-mono font-semibold text-zinc-900">
@@ -206,7 +208,8 @@ export const EventScheduleItem = ({ schedule }: ScheduleItemProps) => {
                         : `${schedule.community.type === 'parish_church' ? 'Paróquia ' : 'Capela '} ${schedule.community.name}`}
                     </span>
                   </div>
-                </div>
+                  </div>
+                </DialogBody>
 
                 <DialogFooter>
                   <DialogClose asChild>

@@ -2,9 +2,9 @@
 
 import React from 'react';
 import Link from 'next/link';
-import { BackButton } from '@/components/common/back-button';
+import { FormHeader } from '@/components/common/form-header';
+import { FormFooter } from '@/components/common/form-footer';
 import { CoverImage } from '@/components/common/cover-image';
-import { TypographyH1 } from '@/components/ui/typography/h1';
 import { Button } from '@/components/ui/button';
 import { Textarea } from '@/components/ui/textarea';
 import {
@@ -20,25 +20,16 @@ export default function EditCommunityAboutPage() {
   return (
     <div className="w-full lg:col-start-2 min-h-screen flex flex-col bg-zinc-50/40">
       {/* Header */}
-      <header className="bg-white border-b border-zinc-200/80 relative lg:sticky lg:top-0 z-10 lg:z-40 shadow-2xs">
-        <div className="mx-auto w-full max-w-4xl px-4 lg:px-8 py-4">
-          <BackButton href={ROUTES.COMMUNITIES.DETAILS(community?.slug || '')} />
-
-          <div className="flex flex-row items-center gap-4 mt-2">
-            <CoverImage url={community?.coverUrl} className="h-16 w-20 rounded-xl" />
-
-            <div>
-              <TypographyH1>Textos da Comunidade</TypographyH1>
-              <span className="text-sm font-medium text-zinc-500">
-                {community?.name}
-              </span>
-            </div>
-          </div>
-        </div>
-      </header>
+      <FormHeader
+        backHref={ROUTES.COMMUNITIES.DETAILS(community?.slug || '')}
+        title="Textos da Comunidade"
+        subtitle={community?.name}
+        leading={<CoverImage url={community?.coverUrl} className="h-16 w-20 rounded-xl" />}
+        maxWidthClassName="max-w-4xl"
+      />
 
       {/* Main Content Form */}
-      <main className="w-full max-w-4xl px-4 py-8 mx-auto lg:px-8 flex-1">
+      <main className="w-full max-w-4xl px-4 pt-8 pb-28 mx-auto lg:px-8 flex-1">
         <form onSubmit={formik.handleSubmit} className="flex flex-col gap-8">
           {/* Subtítulo Hero */}
           <div className="bg-white border border-zinc-200/80 rounded-2xl p-6 shadow-xs space-y-3">
@@ -111,8 +102,7 @@ export default function EditCommunityAboutPage() {
             />
           </div>
 
-          {/* Actions Footer */}
-          <div className="flex items-center justify-between pt-4 pb-12 border-t border-zinc-200">
+          <FormFooter innerClassName="max-w-4xl">
             <Button asChild type="button" variant="outline" size="lg">
               <Link href={ROUTES.COMMUNITIES.DETAILS(community?.slug || '')}>
                 Cancelar
@@ -124,11 +114,10 @@ export default function EditCommunityAboutPage() {
               size="lg"
               isLoading={isPending}
               loadingText="Salvando..."
-              className="min-w-36"
             >
-              Salvar Textos
+              Salvar
             </Button>
-          </div>
+          </FormFooter>
         </form>
       </main>
     </div>

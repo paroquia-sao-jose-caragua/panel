@@ -3,8 +3,8 @@
 import React, { useState, use } from 'react';
 import Link from 'next/link';
 import { CalendarOff, PlusCircle, Trash2, Calendar } from 'lucide-react';
-import { BackButton } from '@/components/common/back-button';
-import { TypographyH1 } from '@/components/ui/typography/h1';
+import { FormHeader } from '@/components/common/form-header';
+import { FormFooter } from '@/components/common/form-footer';
 import { Button } from '@/components/ui/button';
 import { Separator } from '@/components/ui/separator';
 import { Input } from '@/components/ui/input';
@@ -58,26 +58,18 @@ export default function AgentBlockedDatesPage({
 
   return (
     <div className="w-full lg:col-start-2">
-      <header className="bg-white border-b border-zinc-200/80 relative lg:sticky lg:top-0 z-10 lg:z-40 shadow-2xs">
-        <div className="mx-auto w-full max-w-220 px-4 lg:px-8 py-4">
-          <BackButton href={ROUTES.PASTORAL_AGENTS.HOME} />
+      <FormHeader
+        backHref={ROUTES.PASTORAL_AGENTS.HOME}
+        title="Bloqueio de Datas"
+        subtitle={
+          agent?.name
+            ? `${agent.title ? `${agent.title} ` : ''}${agent.name} — ${agent.actingRole}`
+            : 'Gerenciamento de datas indisponíveis'
+        }
+        maxWidthClassName="max-w-220"
+      />
 
-          <div className="flex flex-row items-center gap-4 mt-2">
-            <div>
-              <TypographyH1>Bloqueio de Datas</TypographyH1>
-              <span className="text-md font-medium text-zinc-600">
-                {agent?.name
-                  ? `${agent.title ? `${agent.title} ` : ''}${agent.name} — ${agent.actingRole}`
-                  : 'Gerenciamento de datas indisponíveis'}
-              </span>
-            </div>
-          </div>
-        </div>
-
-        <Separator />
-      </header>
-
-      <main className="mx-auto w-full max-w-220 px-4 lg:px-8 py-8 space-y-6">
+      <main className="mx-auto w-full max-w-220 px-4 lg:px-8 pt-8 pb-28 space-y-6">
         {/* Formulário para Novo Bloqueio */}
         <div className="bg-white p-6 rounded-2xl border border-zinc-200 shadow-xs space-y-4">
           <div>
@@ -181,11 +173,11 @@ export default function AgentBlockedDatesPage({
             </div>
           )}
 
-          <div className="pt-4 border-t border-zinc-100 flex justify-start">
+          <FormFooter innerClassName="max-w-220">
             <Link href={ROUTES.PASTORAL_AGENTS.HOME}>
-              <Button variant="outline">Voltar para Agentes</Button>
+              <Button variant="outline" size="lg">Voltar</Button>
             </Link>
-          </div>
+          </FormFooter>
         </div>
 
         {/* Delete Confirmation Dialog */}
