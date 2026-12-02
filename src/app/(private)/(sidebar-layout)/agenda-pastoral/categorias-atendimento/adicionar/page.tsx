@@ -3,8 +3,8 @@
 import React, { useState, useCallback } from 'react';
 import { useRouter } from 'next/navigation';
 import Link from 'next/link';
-import { BackButton } from '@/components/common/back-button';
-import { TypographyH1 } from '@/components/ui/typography/h1';
+import { FormHeader } from '@/components/common/form-header';
+import { FormFooter } from '@/components/common/form-footer';
 import { Button } from '@/components/ui/button';
 import { Separator } from '@/components/ui/separator';
 import { Step } from '@/components/ui/stepper';
@@ -84,53 +84,42 @@ export default function AddAppointmentServicePage() {
 
   return (
     <div className="w-full lg:col-start-2">
-      <header className="bg-white border-b border-zinc-200/80 relative lg:sticky lg:top-0 z-10 lg:z-40 shadow-2xs">
-        <div className="mx-auto w-full max-w-220 px-4 lg:px-8 py-4">
-          <BackButton href={ROUTES.APPOINTMENT_SERVICES.HOME} />
+      <FormHeader
+        backHref={ROUTES.APPOINTMENT_SERVICES.HOME}
+        title="Nova Categoria de Atendimento"
+        subtitle="Cadastrar novo tipo de serviço, sacramento ou acolhimento para agendamentos"
+        maxWidthClassName="max-w-220"
+        stepper={
+          <>
+            <Step
+              variant={activeStep === 1 ? 'active' : activeStep > 1 ? 'completed' : 'pending'}
+              step={1}
+              label="Dados da Categoria"
+            />
+            <Step
+              variant={activeStep === 2 ? 'active' : activeStep > 2 ? 'completed' : 'pending'}
+              step={2}
+              label="Confirmação"
+            />
+          </>
+        }
+      />
 
-          <div className="flex flex-row items-center gap-4 mt-2">
-            <div>
-              <TypographyH1 size="form">Nova Categoria de Atendimento</TypographyH1>
-              <span className="text-md font-medium text-zinc-600">
-                Cadastrar novo tipo de serviço, sacramento ou acolhimento para agendamentos
-              </span>
-            </div>
-          </div>
-        </div>
-
-        <Separator />
-
-        <div className="flex flex-row items-center justify-center sm:justify-start gap-8 mx-auto w-full max-w-220 px-4 lg:px-8 py-4">
-          <Step
-            variant={activeStep === 1 ? 'active' : activeStep > 1 ? 'completed' : 'pending'}
-            step={1}
-            label="Dados da Categoria"
-          />
-          <Step
-            variant={activeStep === 2 ? 'active' : activeStep > 2 ? 'completed' : 'pending'}
-            step={2}
-            label="Confirmação"
-          />
-        </div>
-
-        <Separator />
-      </header>
-
-      <main className="mx-auto w-full max-w-220 px-4 lg:px-8 py-8">
+      <main className="mx-auto w-full max-w-220 px-4 lg:px-8 pt-8 pb-28">
         {activeStep === 1 && (
           <>
             <ServiceInfoStep values={values} onChange={handleChange} errors={errors} />
 
-            <div className="flex gap-3 pt-6 mt-8 justify-between border-t border-divider">
+            <FormFooter innerClassName="max-w-220">
               <Link href={ROUTES.APPOINTMENT_SERVICES.HOME}>
                 <Button variant="outline" size="lg">
                   Cancelar
                 </Button>
               </Link>
               <Button size="lg" onClick={handleNextStep}>
-                Continuar para Confirmação
+                Continuar
               </Button>
-            </div>
+            </FormFooter>
           </>
         )}
 
@@ -138,7 +127,7 @@ export default function AddAppointmentServicePage() {
           <>
             <ServiceConfirmStep mode="create" values={values} />
 
-            <div className="flex gap-3 pt-6 mt-8 justify-between border-t border-divider">
+            <FormFooter innerClassName="max-w-220">
               <Button variant="outline" size="lg" onClick={handlePrevStep}>
                 Voltar
               </Button>
@@ -148,9 +137,9 @@ export default function AddAppointmentServicePage() {
                 loadingText="Cadastrando..."
                 onClick={handleSubmit}
               >
-                Cadastrar Categoria
+                Cadastrar
               </Button>
-            </div>
+            </FormFooter>
           </>
         )}
       </main>

@@ -8,6 +8,7 @@ import { updateUserRole } from '@/api/users/update-user-role';
 import { User, UserRole } from '@/entities/user';
 import useTranslator from '@/hooks/use-translator';
 import { Button } from '@/components/ui/button';
+import { FormFooter } from '@/components/common/form-footer';
 import { Select, SelectItem } from '@/components/common/select';
 import { showAlert } from '@/utils/showAlert';
 import { ROUTES } from '@/constants/routes';
@@ -94,16 +95,16 @@ export const EditRoleForm = ({ user }: EditRoleFormProps) => {
         </div>
       </div>
 
-      <div className="flex gap-3 pt-4 mt-8 justify-between border-t border-divider">
+      <FormFooter>
         <Link href={ROUTES.SETTINGS.HOME}>
           <Button variant="outline" size="lg" type="button">
             {t('cancel')}
           </Button>
         </Link>
         <Button size="lg" type="submit" isLoading={isPending}>
-          {t('save-changes')}
+          Salvar
         </Button>
-      </div>
+      </FormFooter>
     </form>
   );
 };

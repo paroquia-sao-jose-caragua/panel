@@ -70,7 +70,7 @@ export const ConfirmDialog = ({
       )}
 
       <DialogContent className="sm:max-w-md p-6 flex flex-col gap-4">
-        <DialogHeader className="p-0 text-left space-y-1.5">
+        <DialogHeader className="p-0 border-b-0 text-left space-y-1.5">
           <DialogTitle>{title}</DialogTitle>
           {description && <DialogDescription>{description}</DialogDescription>}
         </DialogHeader>

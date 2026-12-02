@@ -10,6 +10,7 @@ import { resendUserInvite } from '@/api/users/resend-user-invite';
 import { User } from '@/entities/user';
 import useTranslator from '@/hooks/use-translator';
 import { Button } from '@/components/ui/button';
+import { FormFooter } from '@/components/common/form-footer';
 import * as Input from '@/components/common/input';
 import { showAlert } from '@/utils/showAlert';
 import { ROUTES } from '@/constants/routes';
@@ -181,7 +182,7 @@ export const ResetUserPasswordForm = ({ user }: ResetUserPasswordFormProps) => {
         </div>
       </div>
 
-      <div className="flex gap-3 pt-4 mt-8 justify-between border-t border-divider">
+      <FormFooter>
         <Link href={ROUTES.SETTINGS.HOME}>
           <Button variant="outline" size="lg" type="button">
             {t('cancel')}
@@ -190,7 +191,7 @@ export const ResetUserPasswordForm = ({ user }: ResetUserPasswordFormProps) => {
         <Button size="lg" type="submit" isLoading={isPending}>
           {t('confirm')}
         </Button>
-      </div>
+      </FormFooter>
     </form>
   );
 };

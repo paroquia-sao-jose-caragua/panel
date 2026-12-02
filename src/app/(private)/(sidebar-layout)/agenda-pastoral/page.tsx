@@ -36,6 +36,7 @@ import {
 } from '@/components/ui/dropdown-menu';
 import {
   Dialog,
+  DialogBody,
   DialogContent,
   DialogDescription,
   DialogFooter,
@@ -350,17 +351,9 @@ export default function AppointmentsDashboardPage() {
             <div className="bg-white border border-zinc-200/80 rounded-2xl shadow-xs overflow-hidden">
               <div className="p-5 sm:p-6 border-b border-zinc-100 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
                 <div className="flex items-center gap-3">
-                  <Calendar className="w-5 h-5 text-zinc-700 shrink-0" />
                   <h2 className="text-xl font-bold text-zinc-900 font-serif">
-                    Agendamentos de hoje
+                    Agendamentos de Hoje
                   </h2>
-                  <Badge
-                    variant="secondary"
-                    className="bg-zinc-100 text-zinc-600 text-sm px-2.5 py-0.5 rounded-full font-medium"
-                  >
-                    {todayAppointments.length}{' '}
-                    {todayAppointments.length === 1 ? 'agendamento' : 'agendamentos'}
-                  </Badge>
                 </div>
 
                 <Button
@@ -620,14 +613,16 @@ export default function AppointmentsDashboardPage() {
             </DialogDescription>
           </DialogHeader>
 
-          <FieldGroup className="px-4 pb-2">
-            <Input
-              name="cancelReason"
-              placeholder="Ex: Imprevisto com o sacerdote, recesso paroquial..."
-              value={cancellationReason}
-              onChange={(e) => setCancellationReason(e.target.value)}
-            />
-          </FieldGroup>
+          <DialogBody>
+            <FieldGroup>
+              <Input
+                name="cancelReason"
+                placeholder="Ex: Imprevisto com o sacerdote, recesso paroquial..."
+                value={cancellationReason}
+                onChange={(e) => setCancellationReason(e.target.value)}
+              />
+            </FieldGroup>
+          </DialogBody>
 
           <DialogFooter>
             <Button

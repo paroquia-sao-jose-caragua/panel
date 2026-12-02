@@ -6,7 +6,7 @@ import { ptBR } from 'date-fns/locale';
 import {
   BarChart3,
   Calendar as CalendarIcon,
-  Globe,
+  FileText,
   Monitor,
   RefreshCw,
   Settings,
@@ -178,6 +178,70 @@ export default function SiteVisitsPage() {
     );
   }, [stats]);
 
+  const periodMetrics = useMemo(() => {
+    const series = stats?.dailySeries || [];
+    const uniqueCount =
+      stats?.periodUniqueCount ??
+      series.reduce((acc, item) => acc + (item.uniqueCount ?? item.count), 0);
+    const accessCount =
+      stats?.periodAccessCount ??
+      series.reduce((acc, item) => acc + (item.totalCount ?? item.count), 0);
+    const pageViews =
+      stats?.periodPageViews ??
+      series.reduce((acc, item) => acc + (item.pageViews ?? item.count), 0);
+
+    const periodDays = Math.max(stats?.periodDays || series.length || 1, 1);
+    const avgDailyUnique = Math.round(uniqueCount / periodDays);
+    const pagesPerAccess =
+      accessCount > 0 ? (pageViews / accessCount).toFixed(1).replace('.', ',') : '0';
+
+    const calcDelta = (current: number, previous?: number) => {
+      if (previous === undefined || previous === 0) return null;
+      return Math.round(((current - previous) / previous) * 100);
+    };
+
+    const uniqueDelta = calcDelta(uniqueCount, stats?.previousUniqueCount);
+    const pageViewsDelta = calcDelta(pageViews, stats?.previousPageViews);
+
+    const mobile = stats?.deviceBreakdown.mobile ?? 0;
+    const desktop = stats?.deviceBreakdown.desktop ?? 0;
+    const tablet = stats?.deviceBreakdown.tablet ?? 0;
+    const totalDevices = mobile + desktop + tablet;
+
+    const mobilePct = totalDevices > 0 ? Math.round((mobile / totalDevices) * 100) : 0;
+    const desktopPct = totalDevices > 0 ? Math.round((desktop / totalDevices) * 100) : 0;
+    const tabletPct = totalDevices > 0 ? Math.round((tablet / totalDevices) * 100) : 0;
+
+    const deviceCandidates = [
+      { key: 'mobile' as const, label: 'Celular', count: mobile, pct: mobilePct },
+      { key: 'desktop' as const, label: 'Computador', count: desktop, pct: desktopPct },
+      { key: 'tablet' as const, label: 'Tablet', count: tablet, pct: tabletPct },
+    ].sort((a, b) => b.count - a.count);
+
+    const dominantDevice = totalDevices > 0 ? deviceCandidates[0] : null;
+
+    const topPath = stats?.topPaths?.[0] ?? null;
+    const topPathPct =
+      topPath && pageViews > 0 ? Math.round((topPath.count / pageViews) * 100) : 0;
+
+    return {
+      uniqueCount,
+      accessCount,
+      pageViews,
+      periodDays,
+      avgDailyUnique,
+      pagesPerAccess,
+      uniqueDelta,
+      pageViewsDelta,
+      mobilePct,
+      desktopPct,
+      tabletPct,
+      dominantDevice,
+      topPath,
+      topPathPct,
+    };
+  }, [stats]);
+
   const maxPathCount = useMemo(() => {
     if (!stats?.topPaths?.length) return 1;
     return Math.max(...stats.topPaths.map((p) => p.count), 1);
@@ -334,7 +398,7 @@ export default function SiteVisitsPage() {
           </Button>
         </div>
 
-        {/* Summary KPI Cards */}
+        {/* Summary KPI Cards (reactive to selected filter) */}
         <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-4">
           {isPending ? (
             Array.from({ length: 4 }).map((_, i) => (
@@ -342,88 +406,157 @@ export default function SiteVisitsPage() {
             ))
           ) : (
             <>
+              {/* 1. Acessos únicos */}
               <div className="bg-white border border-zinc-200/80 rounded-2xl p-5 shadow-2xs space-y-2">
                 <div className="flex items-center justify-between gap-2">
                   <span className="text-xs font-semibold uppercase tracking-wider text-zinc-500">
-                    Hoje (Acessos)
+                    Acessos únicos
                   </span>
                   <div className="size-8 rounded-lg bg-[#fef8ed] text-[#B8872E] flex items-center justify-center shrink-0">
                     <Users className="w-4 h-4" />
                   </div>
                 </div>
                 <div>
-                  <p className="text-2xl font-bold text-zinc-900 leading-tight">
-                    {stats?.todayAccessCount ?? 0}
-                  </p>
+                  <div className="flex items-baseline gap-2 flex-wrap">
+                    <p className="text-2xl font-bold text-zinc-900 leading-tight">
+                      {periodMetrics.uniqueCount}
+                    </p>
+                    {periodMetrics.uniqueDelta !== null && (
+                      <span
+                        className={`text-xs font-semibold px-1.5 py-0.5 rounded-md ${
+                          periodMetrics.uniqueDelta >= 0
+                            ? 'bg-emerald-50 text-emerald-700'
+                            : 'bg-rose-50 text-rose-700'
+                        }`}
+                      >
+                        {periodMetrics.uniqueDelta >= 0 ? '+' : ''}
+                        {periodMetrics.uniqueDelta}%
+                      </span>
+                    )}
+                  </div>
                   <p className="text-xs text-zinc-500 mt-1 truncate">
-                    {stats?.todayCount ?? 0} únicos · {stats?.todayPageViews ?? 0}{' '}
-                    páginas
+                    {periodMetrics.periodDays > 1
+                      ? `${periodMetrics.accessCount} acessos totais · ${periodMetrics.avgDailyUnique}/dia`
+                      : `${periodMetrics.accessCount} acessos totais ${selectedPeriod.inPeriodLabel}`}
                   </p>
                 </div>
               </div>
 
+              {/* 2. Total de páginas acessadas */}
               <div className="bg-white border border-zinc-200/80 rounded-2xl p-5 shadow-2xs space-y-2">
                 <div className="flex items-center justify-between gap-2">
                   <span className="text-xs font-semibold uppercase tracking-wider text-zinc-500">
-                    Últimos 7 dias
+                    Páginas acessadas
+                  </span>
+                  <div className="size-8 rounded-lg bg-[#fef8ed] text-[#B8872E] flex items-center justify-center shrink-0">
+                    <FileText className="w-4 h-4" />
+                  </div>
+                </div>
+                <div>
+                  <div className="flex items-baseline gap-2 flex-wrap">
+                    <p className="text-2xl font-bold text-zinc-900 leading-tight">
+                      {periodMetrics.pageViews}
+                    </p>
+                    {periodMetrics.pageViewsDelta !== null && (
+                      <span
+                        className={`text-xs font-semibold px-1.5 py-0.5 rounded-md ${
+                          periodMetrics.pageViewsDelta >= 0
+                            ? 'bg-emerald-50 text-emerald-700'
+                            : 'bg-rose-50 text-rose-700'
+                        }`}
+                      >
+                        {periodMetrics.pageViewsDelta >= 0 ? '+' : ''}
+                        {periodMetrics.pageViewsDelta}%
+                      </span>
+                    )}
+                  </div>
+                  <p className="text-xs text-zinc-500 mt-1 truncate">
+                    {periodMetrics.pagesPerAccess} páginas por acesso
+                  </p>
+                </div>
+              </div>
+
+              {/* 3. Acessos por dispositivo */}
+              <div className="bg-white border border-zinc-200/80 rounded-2xl p-5 shadow-2xs space-y-2">
+                <div className="flex items-center justify-between gap-2">
+                  <span className="text-xs font-semibold uppercase tracking-wider text-zinc-500">
+                    Por dispositivo
+                  </span>
+                  <div className="size-8 rounded-lg bg-[#fef8ed] text-[#B8872E] flex items-center justify-center shrink-0">
+                    {periodMetrics.dominantDevice?.key === 'desktop' ? (
+                      <Monitor className="w-4 h-4" />
+                    ) : periodMetrics.dominantDevice?.key === 'tablet' ? (
+                      <Tablet className="w-4 h-4" />
+                    ) : (
+                      <Smartphone className="w-4 h-4" />
+                    )}
+                  </div>
+                </div>
+                <div>
+                  <p className="text-2xl font-bold text-zinc-900 leading-tight truncate">
+                    {periodMetrics.dominantDevice
+                      ? `${periodMetrics.dominantDevice.label} · ${periodMetrics.dominantDevice.pct}%`
+                      : 'Sem dados'}
+                  </p>
+                  <p className="text-xs text-zinc-500 mt-1 truncate">
+                    {periodMetrics.mobilePct}% celular · {periodMetrics.desktopPct}% PC ·{' '}
+                    {periodMetrics.tabletPct}% tablet
+                  </p>
+                </div>
+              </div>
+
+              {/* 4. Página mais acessada */}
+              <div className="bg-white border border-zinc-200/80 rounded-2xl p-5 shadow-2xs space-y-2">
+                <div className="flex items-center justify-between gap-2">
+                  <span className="text-xs font-semibold uppercase tracking-wider text-zinc-500">
+                    Página mais acessada
                   </span>
                   <div className="size-8 rounded-lg bg-[#fef8ed] text-[#B8872E] flex items-center justify-center shrink-0">
                     <TrendingUp className="w-4 h-4" />
                   </div>
                 </div>
                 <div>
-                  <p className="text-2xl font-bold text-zinc-900 leading-tight">
-                    {stats?.last7DaysAccessCount ?? 0}
+                  <p
+                    className="text-xl font-bold text-zinc-900 leading-tight truncate"
+                    title={
+                      periodMetrics.topPath
+                        ? getFriendlyPathLabel(periodMetrics.topPath.path)
+                        : undefined
+                    }
+                  >
+                    {periodMetrics.topPath
+                      ? getFriendlyPathLabel(periodMetrics.topPath.path)
+                      : '—'}
                   </p>
                   <p className="text-xs text-zinc-500 mt-1 truncate">
-                    {stats?.last7DaysCount ?? 0} únicos ·{' '}
-                    {stats?.last7DaysPageViews ?? 0} páginas
-                  </p>
-                </div>
-              </div>
-
-              <div className="bg-white border border-zinc-200/80 rounded-2xl p-5 shadow-2xs space-y-2">
-                <div className="flex items-center justify-between gap-2">
-                  <span className="text-xs font-semibold uppercase tracking-wider text-zinc-500">
-                    Neste mês
-                  </span>
-                  <div className="size-8 rounded-lg bg-[#fef8ed] text-[#B8872E] flex items-center justify-center shrink-0">
-                    <CalendarIcon className="w-4 h-4" />
-                  </div>
-                </div>
-                <div>
-                  <p className="text-2xl font-bold text-zinc-900 leading-tight">
-                    {stats?.currentMonthAccessCount ?? 0}
-                  </p>
-                  <p className="text-xs text-zinc-500 mt-1 truncate">
-                    {stats?.currentMonthCount ?? 0} únicos ·{' '}
-                    {stats?.currentMonthPageViews ?? 0} páginas
-                  </p>
-                </div>
-              </div>
-
-              <div className="bg-white border border-zinc-200/80 rounded-2xl p-5 shadow-2xs space-y-2">
-                <div className="flex items-center justify-between gap-2">
-                  <span className="text-xs font-semibold uppercase tracking-wider text-zinc-500">
-                    Total acumulado
-                  </span>
-                  <div className="size-8 rounded-lg bg-[#fef8ed] text-[#B8872E] flex items-center justify-center shrink-0">
-                    <Globe className="w-4 h-4" />
-                  </div>
-                </div>
-                <div>
-                  <p className="text-2xl font-bold text-zinc-900 leading-tight">
-                    {stats?.totalAccessCount ?? 0}
-                  </p>
-                  <p className="text-xs text-zinc-500 mt-1 truncate">
-                    {stats?.totalCount ?? 0} únicos · {stats?.totalPageViews ?? 0}{' '}
-                    páginas
+                    {periodMetrics.topPath
+                      ? `${periodMetrics.topPath.count} visualizações (${periodMetrics.topPathPct}%)`
+                      : `Nenhuma página ${selectedPeriod.inPeriodLabel}`}
                   </p>
                 </div>
               </div>
             </>
           )}
         </div>
+
+        {/* Discrete Historical Reference */}
+        {!isPending && stats && (
+          <p className="text-xs text-zinc-500 px-1">
+            Acumulado geral desde o início:{' '}
+            <strong className="font-semibold text-zinc-700">
+              {stats.totalCount}
+            </strong>{' '}
+            acessos únicos ·{' '}
+            <strong className="font-semibold text-zinc-700">
+              {stats.totalAccessCount}
+            </strong>{' '}
+            acessos totais ·{' '}
+            <strong className="font-semibold text-zinc-700">
+              {stats.totalPageViews}
+            </strong>{' '}
+            páginas vistas
+          </p>
+        )}
 
         {/* Daily Visits Chart */}
         <div className="bg-white border border-zinc-200/80 rounded-2xl p-5 sm:p-6 shadow-2xs space-y-4">

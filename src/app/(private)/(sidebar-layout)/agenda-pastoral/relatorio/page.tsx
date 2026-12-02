@@ -14,11 +14,10 @@ import {
   Check,
   Filter,
   CalendarDays,
-  Sparkles,
+  ChevronDown,
 } from 'lucide-react';
 
 import { AppHeader } from '@/components/common/header';
-import { BackButton } from '@/components/common/back-button';
 import { TypographyH1 } from '@/components/ui/typography/h1';
 import { Describe } from '@/components/ui/typography/describe';
 import { Button } from '@/components/ui/button';
@@ -26,6 +25,21 @@ import { Badge } from '@/components/ui/badge';
 import { Switch } from '@/components/ui/switch';
 import { Input } from '@/components/ui/input';
 import { Skeleton } from '@/components/ui/skeleton';
+import {
+  Dialog,
+  DialogBody,
+  DialogContent,
+  DialogDescription,
+  DialogFooter,
+  DialogHeader,
+  DialogTitle,
+} from '@/components/ui/dialog';
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuTrigger,
+} from '@/components/ui/dropdown-menu';
 import { useAppointments, usePastoralAgents, useMyPastoralAgent } from '@/api/appointments/use-appointments';
 import type { Appointment } from '@/entities/appointment';
 import { ROUTES } from '@/constants/routes';
@@ -145,6 +159,7 @@ export default function AppointmentsReportPage() {
   const [includeFaithfulNotes, setIncludeFaithfulNotes] = useState(true);
 
   const [copied, setCopied] = useState(false);
+  const [filtersOpen, setFiltersOpen] = useState(false);
 
   const effectiveAgentId = isPastoralAgent
     ? myAgent?.id
@@ -365,187 +380,215 @@ export default function AppointmentsReportPage() {
                 type="button"
                 variant="outline"
                 className="cursor-pointer"
-                onClick={handleCopyWhatsApp}
+                onClick={() => setFiltersOpen(true)}
               >
-                {copied ? (
-                  <>
-                    <Check className="w-4 h-4 mr-1.5 text-emerald-600" />
-                    Copiado!
-                  </>
-                ) : (
-                  <>
-                    <Copy className="w-4 h-4 mr-1.5 text-zinc-600" />
-                    Copiar p/ WhatsApp
-                  </>
-                )}
+                <Filter className="w-4 h-4 mr-1.5 text-zinc-600" />
+                Filtros
               </Button>
 
-              <Button
-                type="button"
-                className="bg-brand-700 hover:bg-brand-800 text-white cursor-pointer shadow-sm"
-                onClick={handlePrint}
-              >
-                <Printer className="w-4 h-4 mr-1.5" />
-                Imprimir / Salvar em PDF
-              </Button>
-            </div>
-          </div>
-
-          {/* Interactive Filters Panel */}
-          <div className="bg-white rounded-2xl border border-zinc-200/80 p-5 shadow-2xs space-y-5">
-            <div className="flex items-center gap-2 text-zinc-900 font-semibold text-sm border-b border-zinc-100 pb-3">
-              <Filter className="w-4 h-4 text-brand-600" />
-              <span>Configuração dos Filtros e Opções de Impressão</span>
-            </div>
-
-            {/* Presets and Dates */}
-            <div className="space-y-3">
-              <label className="text-sm font-semibold text-zinc-700 uppercase tracking-wider block">
-                Período da Pauta
-              </label>
-
-              <div className="flex flex-wrap items-center gap-2">
-                {[
-                  { id: 'today', label: 'Hoje' },
-                  { id: 'tomorrow', label: 'Amanhã' },
-                  { id: 'this_week', label: 'Esta Semana' },
-                  { id: 'next_week', label: 'Próxima Semana' },
-                  { id: 'this_month', label: 'Este Mês' },
-                  { id: 'custom', label: 'Personalizado' },
-                ].map((item) => (
+              <DropdownMenu>
+                <DropdownMenuTrigger asChild>
                   <Button
-                    key={item.id}
                     type="button"
-                    size="sm"
-                    variant={preset === item.id ? 'default' : 'secondary'}
-                    onClick={() => handlePresetChange(item.id as PeriodPreset)}
+                    className="bg-brand-700 hover:bg-brand-800 text-white cursor-pointer shadow-sm"
                   >
-                    {item.label}
+                    <span>Ações</span>
+                    <ChevronDown className="w-4 h-4 ml-1.5" />
                   </Button>
-                ))}
-              </div>
-
-              {/* Date pickers */}
-              <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 pt-1">
-                <div>
-                  <label className="text-sm text-zinc-500 font-medium block mb-1">
-                    Data Inicial
-                  </label>
-                  <Input
-                    type="date"
-                    value={dates.startDate}
-                    onChange={(e) => {
-                      setDates((prev) => ({ ...prev, startDate: e.target.value }));
-                      setPreset('custom');
-                    }}
-                    className="h-9 text-sm"
-                  />
-                </div>
-
-                <div>
-                  <label className="text-sm text-zinc-500 font-medium block mb-1">
-                    Data Final
-                  </label>
-                  <Input
-                    type="date"
-                    value={dates.endDate}
-                    onChange={(e) => {
-                      setDates((prev) => ({ ...prev, endDate: e.target.value }));
-                      setPreset('custom');
-                    }}
-                    className="h-9 text-sm"
-                  />
-                </div>
-
-                {/* Agent Selector */}
-                <div>
-                  <label className="text-sm text-zinc-500 font-medium block mb-1">
-                    Padre / Agente Pastoral
-                  </label>
-                  {isPastoralAgent ? (
-                    <div className="h-9 px-3 flex items-center bg-zinc-50 border border-zinc-200 rounded-md text-sm font-medium text-zinc-800">
-                      {myAgent ? `${myAgent.title ? `${myAgent.title} ` : ''}${myAgent.name}` : 'Meu Perfil'}
-                    </div>
-                  ) : (
-                    <select
-                      value={selectedAgentId}
-                      onChange={(e) => setSelectedAgentId(e.target.value)}
-                      className="w-full h-9 px-2.5 bg-white border border-zinc-200 rounded-md text-sm text-zinc-800 focus:outline-none focus:ring-2 focus:ring-brand-500"
-                    >
-                      <option value="all">Todos os Padres e Agentes</option>
-                      {agents.map((ag) => (
-                        <option key={ag.id} value={ag.id}>
-                          {ag.title ? `${ag.title} ` : ''}{ag.name} ({ag.actingRole})
-                        </option>
-                      ))}
-                    </select>
-                  )}
-                </div>
-
-                {/* Status Selector */}
-                <div>
-                  <label className="text-sm text-zinc-500 font-medium block mb-1">
-                    Status dos Atendimentos
-                  </label>
-                  <select
-                    value={statusFilter}
-                    onChange={(e) => setStatusFilter(e.target.value as any)}
-                    className="w-full h-9 px-2.5 bg-white border border-zinc-200 rounded-md text-sm text-zinc-800 focus:outline-none focus:ring-2 focus:ring-brand-500"
+                </DropdownMenuTrigger>
+                <DropdownMenuContent align="end" className="w-56">
+                  <DropdownMenuItem
+                    onSelect={handleCopyWhatsApp}
+                    className="cursor-pointer gap-2 py-2.5"
                   >
-                    <option value="active">Confirmados & Pendentes (Recomendado)</option>
-                    <option value="confirmed">Apenas Confirmados</option>
-                    <option value="pending">Apenas Pendentes</option>
-                    <option value="all">Todos os Status (inclusive cancelados)</option>
-                  </select>
-                </div>
-              </div>
-            </div>
-
-            {/* Customization switches */}
-            <div className="pt-2 border-t border-zinc-100 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 text-sm">
-              <label className="flex items-center gap-2 cursor-pointer text-zinc-700">
-                <Switch
-                  checked={includeControlSection}
-                  onCheckedChange={setIncludeControlSection}
-                />
-                <span>Checklist de Presença do Padre</span>
-              </label>
-
-              <label className="flex items-center gap-2 cursor-pointer text-zinc-700">
-                <Switch
-                  checked={includeNotesLines}
-                  onCheckedChange={setIncludeNotesLines}
-                  disabled={!includeControlSection}
-                />
-                <span>Linhas de Anotações do Sacerdote</span>
-              </label>
-
-              <label className="flex items-center gap-2 cursor-pointer text-zinc-700">
-                <Switch
-                  checked={includeAddressDetails}
-                  onCheckedChange={setIncludeAddressDetails}
-                />
-                <span>Endereço de Visitas Domiciliares</span>
-              </label>
-
-              <label className="flex items-center gap-2 cursor-pointer text-zinc-700">
-                <Switch
-                  checked={includeFaithfulNotes}
-                  onCheckedChange={setIncludeFaithfulNotes}
-                />
-                <span>Observações do Fiel</span>
-              </label>
-            </div>
-          </div>
-
-          <div className="p-3 bg-amber-50/60 border border-amber-200/80 rounded-xl text-sm text-amber-900 flex items-start gap-2.5">
-            <Sparkles className="w-4 h-4 text-amber-700 shrink-0 mt-0.5" />
-            <div>
-              <span className="font-semibold block">Dica para salvar em PDF:</span>
-              Ao clicar no botão <strong>"Imprimir / Salvar em PDF"</strong>, na janela de impressão do seu navegador, escolha o destino <strong>"Salvar como PDF"</strong>. O arquivo gerado estará pronto para ser enviado pelo WhatsApp ou e-mail ao Padre.
+                    {copied ? (
+                      <Check className="w-4 h-4 text-emerald-600" />
+                    ) : (
+                      <Copy className="w-4 h-4 text-zinc-600" />
+                    )}
+                    <span>
+                      {copied ? 'Copiado!' : 'Copiar para WhatsApp'}
+                    </span>
+                  </DropdownMenuItem>
+                  <DropdownMenuItem
+                    onSelect={handlePrint}
+                    className="cursor-pointer gap-2 py-2.5"
+                  >
+                    <Printer className="w-4 h-4 text-zinc-600" />
+                    <span>Imprimir / Salvar em PDF</span>
+                  </DropdownMenuItem>
+                </DropdownMenuContent>
+              </DropdownMenu>
             </div>
           </div>
         </div>
+
+        {/* Filters & Print Options Modal */}
+        <Dialog open={filtersOpen} onOpenChange={setFiltersOpen}>
+          <DialogContent className="sm:max-w-2xl max-h-[90vh] overflow-y-auto print-hidden">
+            <DialogHeader>
+              <DialogTitle className="flex items-center gap-2">
+                <Filter className="w-4 h-4 text-brand-600" />
+                <span>Filtros e Opções de Impressão</span>
+              </DialogTitle>
+              <DialogDescription>
+                Escolha o período, o agente pastoral, o status dos agendamentos e os campos exibidos na pauta.
+              </DialogDescription>
+            </DialogHeader>
+
+            <DialogBody className="space-y-5">
+              {/* Presets and Dates */}
+              <div className="space-y-3">
+                <label className="text-xs font-semibold text-zinc-700 uppercase tracking-wider block">
+                  Período da Pauta
+                </label>
+
+                <div className="flex flex-wrap items-center gap-2">
+                  {[
+                    { id: 'today', label: 'Hoje' },
+                    { id: 'tomorrow', label: 'Amanhã' },
+                    { id: 'this_week', label: 'Esta Semana' },
+                    { id: 'next_week', label: 'Próxima Semana' },
+                    { id: 'this_month', label: 'Este Mês' },
+                    { id: 'custom', label: 'Personalizado' },
+                  ].map((item) => (
+                    <Button
+                      key={item.id}
+                      type="button"
+                      size="sm"
+                      variant={preset === item.id ? 'default' : 'secondary'}
+                      onClick={() => handlePresetChange(item.id as PeriodPreset)}
+                    >
+                      {item.label}
+                    </Button>
+                  ))}
+                </div>
+
+                {/* Date pickers & selectors */}
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 pt-1">
+                  <div>
+                    <label className="text-sm text-zinc-600 font-medium block mb-1">
+                      Data Inicial
+                    </label>
+                    <Input
+                      type="date"
+                      value={dates.startDate}
+                      onChange={(e) => {
+                        setDates((prev) => ({ ...prev, startDate: e.target.value }));
+                        setPreset('custom');
+                      }}
+                      className="h-9 text-sm"
+                    />
+                  </div>
+
+                  <div>
+                    <label className="text-sm text-zinc-600 font-medium block mb-1">
+                      Data Final
+                    </label>
+                    <Input
+                      type="date"
+                      value={dates.endDate}
+                      onChange={(e) => {
+                        setDates((prev) => ({ ...prev, endDate: e.target.value }));
+                        setPreset('custom');
+                      }}
+                      className="h-9 text-sm"
+                    />
+                  </div>
+
+                  {/* Agent Selector */}
+                  <div>
+                    <label className="text-sm text-zinc-600 font-medium block mb-1">
+                      Padre / Agente Pastoral
+                    </label>
+                    {isPastoralAgent ? (
+                      <div className="h-9 px-3 flex items-center bg-zinc-50 border border-zinc-200 rounded-md text-sm font-medium text-zinc-800">
+                        {myAgent ? `${myAgent.title ? `${myAgent.title} ` : ''}${myAgent.name}` : 'Meu Perfil'}
+                      </div>
+                    ) : (
+                      <select
+                        value={selectedAgentId}
+                        onChange={(e) => setSelectedAgentId(e.target.value)}
+                        className="w-full h-9 px-2.5 bg-white border border-zinc-200 rounded-md text-sm text-zinc-800 focus:outline-none focus:ring-2 focus:ring-brand-500"
+                      >
+                        <option value="all">Todos os Padres e Agentes</option>
+                        {agents.map((ag) => (
+                          <option key={ag.id} value={ag.id}>
+                            {ag.title ? `${ag.title} ` : ''}{ag.name} ({ag.actingRole})
+                          </option>
+                        ))}
+                      </select>
+                    )}
+                  </div>
+
+                  {/* Status Selector */}
+                  <div>
+                    <label className="text-sm text-zinc-600 font-medium block mb-1">
+                      Status dos Atendimentos
+                    </label>
+                    <select
+                      value={statusFilter}
+                      onChange={(e) => setStatusFilter(e.target.value as any)}
+                      className="w-full h-9 px-2.5 bg-white border border-zinc-200 rounded-md text-sm text-zinc-800 focus:outline-none focus:ring-2 focus:ring-brand-500"
+                    >
+                      <option value="active">Confirmados & Pendentes (Recomendado)</option>
+                      <option value="confirmed">Apenas Confirmados</option>
+                      <option value="pending">Apenas Pendentes</option>
+                      <option value="all">Todos os Status (inclusive cancelados)</option>
+                    </select>
+                  </div>
+                </div>
+              </div>
+
+              {/* Customization switches */}
+              <div className="pt-4 border-t border-zinc-100 space-y-3">
+                <span className="text-xs font-semibold text-zinc-700 uppercase tracking-wider block">
+                  Opções de Impressão
+                </span>
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 text-sm">
+                  <label className="flex items-center gap-2.5 cursor-pointer text-zinc-700">
+                    <Switch
+                      checked={includeControlSection}
+                      onCheckedChange={setIncludeControlSection}
+                    />
+                    <span>Checklist de Presença do Padre</span>
+                  </label>
+
+                  <label className="flex items-center gap-2.5 cursor-pointer text-zinc-700">
+                    <Switch
+                      checked={includeNotesLines}
+                      onCheckedChange={setIncludeNotesLines}
+                      disabled={!includeControlSection}
+                    />
+                    <span>Linhas de Anotações do Sacerdote</span>
+                  </label>
+
+                  <label className="flex items-center gap-2.5 cursor-pointer text-zinc-700">
+                    <Switch
+                      checked={includeAddressDetails}
+                      onCheckedChange={setIncludeAddressDetails}
+                    />
+                    <span>Endereço de Visitas Domiciliares</span>
+                  </label>
+
+                  <label className="flex items-center gap-2.5 cursor-pointer text-zinc-700">
+                    <Switch
+                      checked={includeFaithfulNotes}
+                      onCheckedChange={setIncludeFaithfulNotes}
+                    />
+                    <span>Observações do Fiel</span>
+                  </label>
+                </div>
+              </div>
+            </DialogBody>
+
+            <DialogFooter>
+              <Button type="button" onClick={() => setFiltersOpen(false)}>
+                Aplicar Filtros
+              </Button>
+            </DialogFooter>
+          </DialogContent>
+        </Dialog>
 
         {/* PRINTABLE REPORT SHEET (Preview on screen, full page on Print) */}
         <div className="printable-report bg-white rounded-2xl border border-zinc-200 shadow-sm p-6 sm:p-10 max-w-4xl mx-auto space-y-6 text-zinc-900">

@@ -3,8 +3,8 @@
 import React, { useState, useCallback } from 'react';
 import { useRouter } from 'next/navigation';
 import { useMutation, useQueryClient } from '@tanstack/react-query';
-import { BackButton } from '@/components/common/back-button';
-import { TypographyH1 } from '@/components/ui/typography/h1';
+import { FormHeader } from '@/components/common/form-header';
+import { FormFooter } from '@/components/common/form-footer';
 import { Button } from '@/components/ui/button';
 import { Separator } from '@/components/ui/separator';
 import { Step } from '@/components/ui/stepper';
@@ -97,55 +97,48 @@ export default function AddClergyPage() {
 
   return (
     <div className="w-full lg:col-start-2">
-      <header className="bg-white border-b border-zinc-200/80 relative lg:sticky lg:top-0 z-10 lg:z-40 shadow-2xs">
-        <div className="mx-auto w-full max-w-220 px-4 lg:px-8 py-4">
-          <BackButton href={ROUTES.CLERGY.HOME} />
+      <FormHeader
+        backHref={ROUTES.CLERGY.HOME}
+        title="Adicionar Membro do Clero"
+        maxWidthClassName="max-w-220"
+        stepper={
+          <>
+            <Step
+              variant={activeStep === 1 ? 'default' : activeStep > 1 ? 'completed' : 'pending'}
+              step={1}
+              label="Informações"
+            />
+            <Separator className="flex-1 max-w-16 sm:max-w-20" />
+            <Step
+              variant={activeStep === 2 ? 'default' : activeStep > 2 ? 'completed' : 'pending'}
+              step={2}
+              label="Biografia"
+            />
+            <Separator className="flex-1 max-w-16 sm:max-w-20" />
+            <Step
+              variant={activeStep === 3 ? 'default' : 'pending'}
+              step={3}
+              label="Confirmação"
+            />
+          </>
+        }
+      />
 
-          <div className="flex flex-row items-center gap-4">
-            <div>
-              <TypographyH1 size="form">Adicionar Membro do Clero</TypographyH1>
-            </div>
-          </div>
-        </div>
-
-        <Separator />
-
-        <div className="flex flex-row items-center justify-center sm:justify-start gap-4 sm:gap-8 mx-auto w-full max-w-220 px-4 lg:px-8 py-4">
-          <Step
-            variant={activeStep === 1 ? 'default' : activeStep > 1 ? 'completed' : 'pending'}
-            step={1}
-            label="Informações"
-          />
-          <Separator className="flex-1 max-w-16 sm:max-w-20" />
-          <Step
-            variant={activeStep === 2 ? 'default' : activeStep > 2 ? 'completed' : 'pending'}
-            step={2}
-            label="Biografia"
-          />
-          <Separator className="flex-1 max-w-16 sm:max-w-20" />
-          <Step
-            variant={activeStep === 3 ? 'default' : 'pending'}
-            step={3}
-            label="Confirmação"
-          />
-        </div>
-      </header>
-
-      <main className="w-full max-w-220 px-4 pt-8 pb-16 mx-auto lg:px-8">
+      <main className="w-full max-w-220 px-4 pt-8 pb-28 mx-auto lg:px-8">
         {activeStep === 1 && (
           <>
             <ClergyInfoStep values={values} onChange={handleChange} errors={errors} />
 
-            <div className="flex gap-3 pt-6 mt-8 justify-between border-t border-divider">
+            <FormFooter innerClassName="max-w-220">
               <Link href={ROUTES.CLERGY.HOME}>
                 <Button variant="outline" size="lg">
                   Cancelar
                 </Button>
               </Link>
               <Button size="lg" onClick={handleNextStep}>
-                Continuar para Biografia
+                Continuar
               </Button>
-            </div>
+            </FormFooter>
           </>
         )}
 
@@ -153,14 +146,14 @@ export default function AddClergyPage() {
           <>
             <ClergyBioStep values={values} onChange={handleChange} errors={errors} />
 
-            <div className="flex gap-3 pt-6 mt-8 justify-between border-t border-divider">
+            <FormFooter innerClassName="max-w-220">
               <Button variant="outline" size="lg" onClick={handlePrevStep}>
                 Voltar
               </Button>
               <Button size="lg" onClick={handleNextStep}>
-                Continuar para Confirmação
+                Continuar
               </Button>
-            </div>
+            </FormFooter>
           </>
         )}
 
@@ -168,7 +161,7 @@ export default function AddClergyPage() {
           <>
             <ClergyConfirmStep mode="add" {...values} />
 
-            <div className="flex gap-3 pt-6 mt-8 justify-between border-t border-divider">
+            <FormFooter innerClassName="max-w-220">
               <Button variant="outline" size="lg" onClick={handlePrevStep}>
                 Voltar
               </Button>
@@ -178,9 +171,9 @@ export default function AddClergyPage() {
                 loadingText="Cadastrando..."
                 onClick={handleSubmit}
               >
-                Cadastrar Clérigo
+                Cadastrar
               </Button>
-            </div>
+            </FormFooter>
           </>
         )}
       </main>

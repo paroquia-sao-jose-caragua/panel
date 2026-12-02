@@ -33,6 +33,12 @@ export interface SiteVisitStats {
   currentMonthPageViews: number;
   totalPageViews: number;
   periodDays: number;
+  periodUniqueCount?: number;
+  periodAccessCount?: number;
+  periodPageViews?: number;
+  previousUniqueCount?: number;
+  previousAccessCount?: number;
+  previousPageViews?: number;
   dailySeries: DailyVisitCount[];
   deviceBreakdown: DeviceBreakdown;
   topPaths: TopEntryPath[];

@@ -148,39 +148,12 @@ export const AppointmentInfoStep = ({
 
   return (
     <div className="space-y-8">
-      {/* Seletor de Tipo (Atendimento vs Compromisso) */}
-      {!isEdit && (
-        <div className="grid grid-cols-2 gap-2">
-          <Button
-            type="button"
-            size="lg"
-            variant={!isCommitment ? 'default' : 'outline'}
-            onClick={() => onChange('kind', 'appointment')}
-            className="w-full"
-          >
-            Atendimento de Fiel
-          </Button>
-          <Button
-            type="button"
-            size="lg"
-            variant={isCommitment ? 'default' : 'outline'}
-            onClick={() => onChange('kind', 'commitment')}
-            className="w-full"
-          >
-            Compromisso (Reunião, Missa, Formação)
-          </Button>
-        </div>
-      )}
-
       {/* 1. Atendimento e Agente Pastoral */}
       <div className="bg-white p-6 rounded-2xl border border-zinc-200 shadow-xs space-y-6">
         <div className="border-b border-zinc-100 pb-3 flex items-center justify-between">
           <h2 className="text-base font-bold text-zinc-900">
             {isCommitment ? 'Compromisso e Agente Pastoral' : 'Atendimento e Agente Pastoral'}
           </h2>
-          <Badge variant="outline" className="bg-brand-50 text-brand-800 border-brand-200 text-sm">
-            Etapa 1
-          </Badge>
         </div>
 
         <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
@@ -751,33 +724,6 @@ export const AppointmentInfoStep = ({
           </div>
         </div>
       )}
-
-      {/* 4. Anotações Pastorais Internas (Confidencial da Paróquia) */}
-      <div className="bg-white p-6 rounded-2xl border border-zinc-200 shadow-xs space-y-4">
-        <div className="border-b border-zinc-100 pb-3 flex items-center justify-between">
-          <h2 className="text-base font-bold text-zinc-900">
-            Anotações Internas da Secretaria e Agente Pastoral
-          </h2>
-          <Badge variant="outline" className="bg-amber-50 text-amber-800 border-amber-200 text-sm">
-            Sigiloso / Não visível ao fiel
-          </Badge>
-        </div>
-
-        <div>
-          <label className="text-sm font-semibold text-zinc-800 block mb-1.5">
-            Anotações Pastorais Privadas
-          </label>
-          <Textarea
-            value={values.privatePastoralNotes}
-            onChange={(e) => onChange('privatePastoralNotes', e.target.value)}
-            placeholder="Ex: Agendado presencialmente pela secretaria paroquial. Fiel solicitou atenção especial para unção dos enfermos."
-            className="min-h-24 bg-amber-50/20 border-amber-200/80 text-sm"
-          />
-          <p className="text-sm text-zinc-500 mt-1">
-            Estas anotações são visíveis unicamente para a equipe da secretaria e para o clérigo/agente responsável.
-          </p>
-        </div>
-      </div>
     </div>
   );
 };

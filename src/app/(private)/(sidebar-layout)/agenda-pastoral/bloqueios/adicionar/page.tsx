@@ -7,8 +7,8 @@ import dayjs from 'dayjs';
 import { CalendarCheck } from 'lucide-react';
 import { useQueryClient } from '@tanstack/react-query';
 import { AppHeader } from '@/components/common/header';
-import { BackButton } from '@/components/common/back-button';
-import { TypographyH1 } from '@/components/ui/typography/h1';
+import { FormHeader } from '@/components/common/form-header';
+import { FormFooter } from '@/components/common/form-footer';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Select, SelectItem } from '@/components/common/select';
@@ -129,16 +129,14 @@ export default function AdicionarBloqueioPage() {
         ]}
       />
 
-      <main className="max-w-220 w-full px-4 pt-4 pb-16 lg:px-8 lg:pt-8 mx-auto space-y-6">
-        <div className="space-y-2">
-          <BackButton href={ROUTES.APPOINTMENTS.BLOCKS} />
-          <div>
-            <TypographyH1 size="form">Bloquear Disponibilidade</TypographyH1>
-            <p className="text-sm text-zinc-500">
-              Selecione o agente pastoral, o intervalo de datas e o motivo para suspender a disponibilidade online na agenda.
-            </p>
-          </div>
-        </div>
+      <FormHeader
+        backHref={ROUTES.APPOINTMENTS.BLOCKS}
+        title="Bloquear Disponibilidade"
+        subtitle="Selecione o agente pastoral, o intervalo de datas e o motivo para suspender a disponibilidade online na agenda."
+        maxWidthClassName="max-w-220"
+      />
+
+      <main className="max-w-220 w-full px-4 pt-6 pb-28 lg:px-8 lg:pt-8 mx-auto space-y-6">
 
         <form
           onSubmit={handleCreateBlock}
@@ -287,18 +285,19 @@ export default function AdicionarBloqueioPage() {
             </div>
           )}
 
-          <div className="flex items-center justify-end gap-3 pt-4 border-t border-zinc-100">
-            <Button asChild variant="outline" disabled={isSubmitting}>
+          <FormFooter innerClassName="max-w-220">
+            <Button asChild variant="outline" size="lg" disabled={isSubmitting}>
               <Link href={ROUTES.APPOINTMENTS.BLOCKS}>Cancelar</Link>
             </Button>
             <Button
               type="submit"
+              size="lg"
               isLoading={isSubmitting}
               loadingText="Salvando..."
             >
-              Salvar Bloqueio
+              Salvar
             </Button>
-          </div>
+          </FormFooter>
         </form>
       </main>
     </div>

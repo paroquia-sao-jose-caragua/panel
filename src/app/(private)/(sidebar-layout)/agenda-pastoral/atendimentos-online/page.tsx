@@ -1,25 +1,16 @@
 'use client';
 
-import React, { useState, useEffect } from 'react';
+import React from 'react';
 import {
   CalendarCheck,
-  Globe,
-  Save,
   AlertTriangle,
   Info,
-  CheckCircle2,
-  XCircle,
 } from 'lucide-react';
 import { AppHeader } from '@/components/common/header';
 import { TypographyH1 } from '@/components/ui/typography/h1';
 import { Describe } from '@/components/ui/typography/describe';
-import { Button } from '@/components/ui/button';
-import { Badge } from '@/components/ui/badge';
 import { Switch } from '@/components/ui/switch';
-import { Input } from '@/components/ui/input';
-import { Textarea } from '@/components/ui/textarea';
 import { Skeleton } from '@/components/ui/skeleton';
-import { BackButton } from '@/components/common/back-button';
 import { useAppointmentSettings } from '@/api/appointments/use-appointments';
 import { ROUTES } from '@/constants/routes';
 
@@ -31,33 +22,12 @@ export default function OnlineAppointmentsSettingsPage() {
     isUpdatingSettings,
   } = useAppointmentSettings();
 
-  const [customTitle, setCustomTitle] = useState('');
-  const [customMessage, setCustomMessage] = useState('');
-  const [hasChanges, setHasChanges] = useState(false);
-
-  useEffect(() => {
-    if (settings) {
-      setCustomTitle(settings.suspendedTitle || '');
-      setCustomMessage(settings.suspendedMessage || '');
-    }
-  }, [settings]);
-
   const handleToggleEnabled = async (checked: boolean) => {
     await updateSettings({
       enabled: checked,
-      suspendedTitle: customTitle || settings?.suspendedTitle,
-      suspendedMessage: customMessage || settings?.suspendedMessage,
+      suspendedTitle: settings?.suspendedTitle,
+      suspendedMessage: settings?.suspendedMessage,
     });
-  };
-
-  const handleSaveNotice = async (e: React.FormEvent) => {
-    e.preventDefault();
-    await updateSettings({
-      enabled: settings?.enabled ?? false,
-      suspendedTitle: customTitle.trim() || undefined,
-      suspendedMessage: customMessage.trim() || undefined,
-    });
-    setHasChanges(false);
   };
 
   const isEnabled = settings?.enabled ?? false;
@@ -86,7 +56,7 @@ export default function OnlineAppointmentsSettingsPage() {
           <div>
             <TypographyH1>Atendimentos Online</TypographyH1>
             <Describe className="mt-1">
-              Controle a disponibilidade do agendamento público pelo site da paróquia e personalize avisos aos fiéis.
+              Controle a disponibilidade do agendamento público pelo site da paróquia.
             </Describe>
           </div>
         </div>
@@ -98,49 +68,15 @@ export default function OnlineAppointmentsSettingsPage() {
           ) : (
             <div className="bg-white rounded-2xl border border-zinc-200/90 p-5 sm:p-6 shadow-2xs space-y-4">
               <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-                <div className="flex items-start gap-4">
-                  <div
-                    className={`w-12 h-12 rounded-xl flex items-center justify-center shrink-0 ${
-                      isEnabled
-                        ? 'bg-emerald-50 text-emerald-700 border border-emerald-200/80'
-                        : 'bg-amber-50 text-amber-700 border border-amber-200/80'
-                    }`}
-                  >
-                    <Globe className="w-6 h-6" />
-                  </div>
-
-                  <div>
-                    <div className="flex items-center gap-2.5 flex-wrap">
-                      <h2 className="text-lg font-bold text-zinc-900 tracking-tight">
-                        Agendamentos Públicos no Site
-                      </h2>
-                      <Badge
-                        variant="outline"
-                        className={`text-sm px-2.5 py-0.5 font-semibold rounded-full ${
-                          isEnabled
-                            ? 'bg-emerald-50 text-emerald-800 border-emerald-200'
-                            : 'bg-amber-50 text-amber-800 border-amber-200'
-                        }`}
-                      >
-                        {isEnabled ? (
-                          <>
-                            <CheckCircle2 className="w-3.5 h-3.5 mr-1 text-emerald-600 inline" />
-                            Habilitado no Site
-                          </>
-                        ) : (
-                          <>
-                            <XCircle className="w-3.5 h-3.5 mr-1 text-amber-600 inline" />
-                            Desabilitado / Suspenso
-                          </>
-                        )}
-                      </Badge>
-                    </div>
-                    <p className="text-sm sm:text-sm text-zinc-500 mt-1 max-w-2xl leading-relaxed">
-                      {isEnabled
-                        ? 'Os fiéis podem acessar o site e solicitar agendamentos com os sacerdotes e ministros nos horários disponíveis.'
-                        : 'O formulário público de agendamento está bloqueado no site. Os fiéis verão a mensagem de aviso configurada abaixo.'}
-                    </p>
-                  </div>
+                <div>
+                  <h2 className="text-lg font-bold text-zinc-900 tracking-tight">
+                    Agendamentos Públicos no Site
+                  </h2>
+                  <p className="text-sm text-zinc-500 mt-1 max-w-2xl leading-relaxed">
+                    {isEnabled
+                      ? 'Os fiéis podem acessar o site e solicitar agendamentos com os sacerdotes e ministros nos horários disponíveis.'
+                      : 'O formulário público de agendamento está temporariamente desabilitado no site.'}
+                  </p>
                 </div>
 
                 <div className="flex items-center gap-3 shrink-0 self-end sm:self-center">
@@ -166,73 +102,6 @@ export default function OnlineAppointmentsSettingsPage() {
               )}
             </div>
           )}
-
-          {/* Suspended Notice Customization Card */}
-          <form
-            onSubmit={handleSaveNotice}
-            className="bg-white rounded-2xl border border-zinc-200/90 p-5 sm:p-6 shadow-2xs space-y-5"
-          >
-            <div>
-              <h3 className="text-base font-bold text-zinc-900 tracking-tight">
-                Aviso de Suspensão / Recesso
-              </h3>
-              <p className="text-sm sm:text-sm text-zinc-500 mt-0.5">
-                Esta mensagem é apresentada aos fiéis no site quando os agendamentos online estão desabilitados.
-              </p>
-            </div>
-
-            <div className="space-y-4">
-              <div>
-                <label className="text-sm font-semibold text-zinc-700 block mb-1.5">
-                  Título do Aviso
-                </label>
-                <Input
-                  placeholder="Ex: Agendamentos Temporariamente Suspensos"
-                  value={customTitle}
-                  onChange={(e) => {
-                    setCustomTitle(e.target.value);
-                    setHasChanges(true);
-                  }}
-                  disabled={isPending || isUpdatingSettings}
-                  className="max-w-xl text-sm"
-                />
-              </div>
-
-              <div>
-                <label className="text-sm font-semibold text-zinc-700 block mb-1.5">
-                  Mensagem Explicativa aos Fiéis
-                </label>
-                <Textarea
-                  rows={4}
-                  placeholder="Ex: Informamos que os agendamentos pastorais online estão temporariamente suspensos em razão do recesso pastoral. Para casos urgentes, entre em contato diretamente com a secretaria paroquial."
-                  value={customMessage}
-                  onChange={(e) => {
-                    setCustomMessage(e.target.value);
-                    setHasChanges(true);
-                  }}
-                  disabled={isPending || isUpdatingSettings}
-                  className="max-w-2xl text-sm"
-                />
-                <span className="text-[11px] text-zinc-400 mt-1 block">
-                  Deixe claro o motivo e como o fiel deve proceder em caso de urgência.
-                </span>
-              </div>
-            </div>
-
-            <div className="pt-2 flex items-center justify-end">
-              <Button
-                type="submit"
-                size="sm"
-                className="gap-1.5 h-9 text-sm cursor-pointer shadow-2xs bg-[#11291f] text-white hover:bg-[#1a3d2e]"
-                disabled={isPending || isUpdatingSettings || !hasChanges}
-                isLoading={isUpdatingSettings}
-                loadingText="Salvando..."
-              >
-                <Save className="w-3.5 h-3.5" />
-                <span>Salvar Mensagem de Aviso</span>
-              </Button>
-            </div>
-          </form>
 
           {/* Informational Guidance */}
           <div className="p-4 bg-zinc-50 border border-zinc-200/80 rounded-2xl flex items-start gap-3">

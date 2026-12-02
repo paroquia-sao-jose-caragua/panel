@@ -3,8 +3,8 @@
 import React, { useState, useEffect, useCallback } from 'react';
 import { useRouter } from 'next/navigation';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
-import { BackButton } from '@/components/common/back-button';
-import { TypographyH1 } from '@/components/ui/typography/h1';
+import { FormHeader } from '@/components/common/form-header';
+import { FormFooter } from '@/components/common/form-footer';
 import { Button } from '@/components/ui/button';
 import { Separator } from '@/components/ui/separator';
 import { Step } from '@/components/ui/stepper';
@@ -147,38 +147,29 @@ export default function EditUrgentAlertPage() {
 
   return (
     <div className="w-full lg:col-start-2">
-      <header className="bg-white border-b border-zinc-200/80 relative lg:sticky lg:top-0 z-10 lg:z-40 shadow-2xs">
-        <div className="mx-auto w-full max-w-220 px-4 lg:px-8 py-4">
-          <BackButton href={ROUTES.ANNOUNCEMENTS.ALERT} />
+      <FormHeader
+        backHref={ROUTES.ANNOUNCEMENTS.ALERT}
+        title="Editar Faixa de Alerta"
+        subtitle="Configure a mensagem em destaque e a janela de detalhes para avisos importantes."
+        maxWidthClassName="max-w-220"
+        stepper={
+          <>
+            <Step
+              variant={activeStep === 1 ? 'default' : 'completed'}
+              step={1}
+              label="Informações"
+            />
+            <Separator className="flex-1 max-w-16 sm:max-w-20" />
+            <Step
+              variant={activeStep === 2 ? 'default' : 'pending'}
+              step={2}
+              label="Confirmação"
+            />
+          </>
+        }
+      />
 
-          <div className="flex flex-row items-center gap-4">
-            <div>
-              <TypographyH1 size="form">Editar Faixa de Alerta</TypographyH1>
-              <span className="text-sm sm:text-sm text-zinc-500 font-medium">
-                Configure a mensagem em destaque e a janela de detalhes para avisos importantes.
-              </span>
-            </div>
-          </div>
-        </div>
-
-        <Separator />
-
-        <div className="flex flex-row items-center justify-center sm:justify-start gap-4 sm:gap-8 mx-auto w-full max-w-220 px-4 lg:px-8 py-4">
-          <Step
-            variant={activeStep === 1 ? 'default' : 'completed'}
-            step={1}
-            label="Informações"
-          />
-          <Separator className="flex-1 max-w-16 sm:max-w-20" />
-          <Step
-            variant={activeStep === 2 ? 'default' : 'pending'}
-            step={2}
-            label="Confirmação"
-          />
-        </div>
-      </header>
-
-      <main className="mx-auto w-full max-w-220 px-4 lg:px-8 py-8">
+      <main className="mx-auto w-full max-w-220 px-4 lg:px-8 pt-8 pb-28">
         {isLoadingData ? (
           <div className="flex justify-center items-center py-12">
             <Spinner className="w-8 h-8 text-brand-600" />
@@ -193,17 +184,17 @@ export default function EditUrgentAlertPage() {
                   errors={errors}
                 />
 
-                <div className="flex flex-row justify-between items-center pt-4">
+                <FormFooter innerClassName="max-w-220">
                   <Link href={ROUTES.ANNOUNCEMENTS.ALERT}>
-                    <Button variant="outline" type="button">
+                    <Button variant="outline" size="lg" type="button">
                       Cancelar
                     </Button>
                   </Link>
 
-                  <Button type="button" onClick={handleNextStep}>
-                    Próximo Passo
+                  <Button size="lg" type="button" onClick={handleNextStep}>
+                    Continuar
                   </Button>
-                </div>
+                </FormFooter>
               </div>
             )}
 
@@ -211,9 +202,10 @@ export default function EditUrgentAlertPage() {
               <div className="space-y-6">
                 <UrgentAlertConfirmStep values={values} />
 
-                <div className="flex flex-row justify-between items-center pt-4">
+                <FormFooter innerClassName="max-w-220">
                   <Button
                     variant="outline"
+                    size="lg"
                     type="button"
                     onClick={handlePrevStep}
                     disabled={editMutation.isPending}
@@ -222,13 +214,14 @@ export default function EditUrgentAlertPage() {
                   </Button>
 
                   <Button
+                    size="lg"
                     type="button"
                     onClick={handleSubmit}
                     isLoading={editMutation.isPending}
                   >
-                    Salvar Alterações
+                    Salvar
                   </Button>
-                </div>
+                </FormFooter>
               </div>
             )}
 

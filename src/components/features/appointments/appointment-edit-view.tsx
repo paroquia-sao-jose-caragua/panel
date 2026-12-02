@@ -5,8 +5,8 @@ import { useRouter } from 'next/navigation';
 import Link from 'next/link';
 import { CalendarCheck, CalendarX, Trash2 } from 'lucide-react';
 import { AppHeader, type BreadcrumbLinkItem } from '@/components/common/header';
-import { BackButton } from '@/components/common/back-button';
-import { TypographyH1 } from '@/components/ui/typography/h1';
+import { FormHeader } from '@/components/common/form-header';
+import { FormFooter } from '@/components/common/form-footer';
 import { Button } from '@/components/ui/button';
 import { Separator } from '@/components/ui/separator';
 import { Step } from '@/components/ui/stepper';
@@ -264,47 +264,40 @@ export const AppointmentEditView = ({
     <div className="w-full lg:col-start-2">
       <AppHeader links={headerLinks} />
 
-      <header className="bg-white border-b border-zinc-200/80 relative lg:sticky lg:top-0 z-10 lg:z-40 shadow-2xs">
-        <div className="mx-auto w-full max-w-220 px-4 lg:px-8 py-4">
-          <BackButton href={backHref} />
+      <FormHeader
+        backHref={backHref}
+        title={
+          appointment?.kind === 'commitment'
+            ? 'Editar Compromisso'
+            : appointment
+              ? 'Editar Atendimento'
+              : 'Editar Agendamento'
+        }
+        subtitle={
+          isLoadingAppointment
+            ? 'Carregando dados do agendamento...'
+            : appointment
+              ? `${appointment.kind === 'commitment' ? appointment.title || 'Compromisso' : appointment.requesterName} • ${appointment.appointmentDate} às ${appointment.startTime}`
+              : 'Agendamento não encontrado'
+        }
+        maxWidthClassName="max-w-220"
+        stepper={
+          <>
+            <Step
+              variant={activeStep === 1 ? 'active' : activeStep > 1 ? 'completed' : 'pending'}
+              step={1}
+              label="Dados do Agendamento"
+            />
+            <Step
+              variant={activeStep === 2 ? 'active' : activeStep > 2 ? 'completed' : 'pending'}
+              step={2}
+              label="Confirmação"
+            />
+          </>
+        }
+      />
 
-          <div className="flex flex-row items-center gap-4 mt-2">
-            <div>
-              <TypographyH1 size="form">
-                {appointment?.kind === 'commitment'
-                  ? 'Editar Compromisso'
-                  : appointment
-                    ? 'Editar Atendimento'
-                    : 'Editar Agendamento'}
-              </TypographyH1>
-              <span className="text-md font-medium text-zinc-600">
-                {isLoadingAppointment
-                  ? 'Carregando dados do agendamento...'
-                  : appointment
-                  ? `${appointment.kind === 'commitment' ? appointment.title || 'Compromisso' : appointment.requesterName} • ${appointment.appointmentDate} às ${appointment.startTime}`
-                  : 'Agendamento não encontrado'}
-              </span>
-            </div>
-          </div>
-        </div>
-
-        <Separator />
-
-        <div className="flex flex-row items-center justify-center sm:justify-start gap-8 mx-auto w-full max-w-220 px-4 lg:px-8 py-4">
-          <Step
-            variant={activeStep === 1 ? 'active' : activeStep > 1 ? 'completed' : 'pending'}
-            step={1}
-            label="Dados do Agendamento"
-          />
-          <Step
-            variant={activeStep === 2 ? 'active' : activeStep > 2 ? 'completed' : 'pending'}
-            step={2}
-            label="Confirmação"
-          />
-        </div>
-      </header>
-
-      <main className="mx-auto w-full max-w-220 px-4 lg:px-8 py-8">
+      <main className="mx-auto w-full max-w-220 px-4 lg:px-8 pt-8 pb-28">
         {isLoadingAppointment ? (
           <div className="space-y-4">
             <Skeleton className="h-64 w-full rounded-2xl" />
@@ -334,7 +327,7 @@ export const AppointmentEditView = ({
                   isEdit
                 />
 
-                <div className="flex gap-3 pt-6 mt-8 justify-between border-t border-divider">
+                <FormFooter innerClassName="max-w-220">
                   <Button asChild variant="outline" size="lg" className="cursor-pointer">
                     <Link href={backHref}>Cancelar</Link>
                   </Button>
@@ -344,9 +337,9 @@ export const AppointmentEditView = ({
                     onClick={handleNextStep}
                     className="bg-brand-900 text-white hover:bg-brand-800 cursor-pointer"
                   >
-                    Continuar para Confirmação
+                    Continuar
                   </Button>
-                </div>
+                </FormFooter>
               </>
             )}
 
@@ -354,7 +347,7 @@ export const AppointmentEditView = ({
               <>
                 <AppointmentConfirmStep values={values} isEdit />
 
-                <div className="flex gap-3 pt-6 mt-8 justify-between border-t border-divider">
+                <FormFooter innerClassName="max-w-220">
                   <Button
                     variant="outline"
                     size="lg"
@@ -370,9 +363,9 @@ export const AppointmentEditView = ({
                     onClick={handleSubmit}
                     className="cursor-pointer bg-brand-900 text-white hover:bg-brand-800"
                   >
-                    Salvar Alterações
+                    Salvar
                   </Button>
-                </div>
+                </FormFooter>
               </>
             )}
 

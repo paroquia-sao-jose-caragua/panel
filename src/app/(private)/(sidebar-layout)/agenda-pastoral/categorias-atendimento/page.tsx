@@ -8,11 +8,7 @@ import {
   Pencil,
   Clock,
   MapPin,
-  CheckCircle2,
-  XCircle,
   CalendarCheck,
-  Users,
-  Search,
   Cross,
   Home,
   HeartHandshake,
@@ -21,39 +17,52 @@ import { AppHeader } from '@/components/common/header';
 import { TypographyH1 } from '@/components/ui/typography/h1';
 import { Describe } from '@/components/ui/typography/describe';
 import { Button } from '@/components/ui/button';
-import { Badge } from '@/components/ui/badge';
 import { Skeleton } from '@/components/ui/skeleton';
-import { Input } from '@/components/ui/input';
+import { Switch } from '@/components/ui/switch';
 import { useAppointmentServices } from '@/api/appointments/use-appointments';
 import { ROUTES } from '@/constants/routes';
-import type { AppointmentServiceCategory } from '@/entities/appointment-service';
-
-import { BackButton } from '@/components/common/back-button';
+import { showAlert } from '@/utils/showAlert';
+import type {
+  AppointmentService,
+  AppointmentServiceCategory,
+} from '@/entities/appointment-service';
 
 export default function AppointmentServicesPage() {
-  const { services, isPending } = useAppointmentServices({ all: true });
-
-  const [searchTerm, setSearchTerm] = useState('');
-  const [selectedCategory, setSelectedCategory] = useState<string>('all');
-  const [selectedStatus, setSelectedStatus] = useState<string>('all');
-
-  const filteredServices = (services || []).filter((svc) => {
-    if (searchTerm.trim()) {
-      const term = searchTerm.toLowerCase();
-      const matchTitle = svc.title.toLowerCase().includes(term);
-      const matchDesc = svc.description?.toLowerCase().includes(term);
-      if (!matchTitle && !matchDesc) return false;
-    }
-
-    if (selectedCategory !== 'all' && svc.category !== selectedCategory) {
-      return false;
-    }
-
-    if (selectedStatus === 'active' && !svc.active) return false;
-    if (selectedStatus === 'inactive' && svc.active) return false;
-
-    return true;
+  const { services, isPending, saveService } = useAppointmentServices({
+    all: true,
   });
+  const [togglingId, setTogglingId] = useState<string | null>(null);
+
+  const serviceList = services || [];
+
+  const handleToggleActive = async (
+    service: AppointmentService,
+    checked: boolean
+  ) => {
+    setTogglingId(service.id);
+    try {
+      await saveService({
+        id: service.id,
+        title: service.title,
+        category: service.category,
+        description: service.description,
+        defaultDurationMinutes: service.defaultDurationMinutes,
+        requiresAddress: service.requiresAddress,
+        active: checked,
+      });
+      showAlert(
+        checked
+          ? `Categoria "${service.title}" ativada.`
+          : `Categoria "${service.title}" desativada.`
+      );
+    } catch (err: unknown) {
+      const msg =
+        err instanceof Error ? err.message : 'Falha ao atualizar status';
+      showAlert(`Erro ao atualizar categoria: ${msg}`);
+    } finally {
+      setTogglingId(null);
+    }
+  };
 
   const getCategoryMeta = (category: AppointmentServiceCategory) => {
     switch (category) {
@@ -61,14 +70,12 @@ export default function AppointmentServicesPage() {
         return {
           label: 'Sacramental',
           sub: 'Exclusivo Padres',
-          badgeColor: 'bg-purple-100 text-purple-800 border-purple-200',
           icon: Cross,
         };
       case 'home_visit':
         return {
           label: 'Visita Domiciliar',
           sub: 'Em Residência',
-          badgeColor: 'bg-amber-100 text-amber-800 border-amber-200',
           icon: Home,
         };
       case 'pastoral':
@@ -76,7 +83,6 @@ export default function AppointmentServicesPage() {
         return {
           label: 'Pastoral & Escuta',
           sub: 'Aberto / Geral',
-          badgeColor: 'bg-sky-100 text-sky-800 border-sky-200',
           icon: HeartHandshake,
         };
     }
@@ -119,42 +125,6 @@ export default function AppointmentServicesPage() {
         </Describe>
       </div>
 
-      {/* Filter and Search Bar */}
-      <div className="bg-white p-4 rounded-2xl border border-zinc-200 shadow-2xs flex flex-col md:flex-row items-center justify-between gap-3">
-        <div className="relative w-full md:w-80">
-          <Search className="w-4 h-4 absolute left-3 top-1/2 -translate-y-1/2 text-zinc-400" />
-          <Input
-            value={searchTerm}
-            onChange={(e) => setSearchTerm(e.target.value)}
-            placeholder="Buscar por nome ou descrição..."
-            className="pl-9 h-9 text-sm"
-          />
-        </div>
-
-        <div className="flex items-center gap-3 w-full md:w-auto flex-wrap">
-          <select
-            value={selectedCategory}
-            onChange={(e) => setSelectedCategory(e.target.value)}
-            className="h-9 px-3 rounded-lg border border-zinc-200 text-sm bg-white text-zinc-700"
-          >
-            <option value="all">Todas as naturezas</option>
-            <option value="clergy_sacramental">Sacramental (Exclusivo Padres)</option>
-            <option value="home_visit">Visita Domiciliar</option>
-            <option value="pastoral">Pastoral & Acolhimento</option>
-          </select>
-
-          <select
-            value={selectedStatus}
-            onChange={(e) => setSelectedStatus(e.target.value)}
-            className="h-9 px-3 rounded-lg border border-zinc-200 text-sm bg-white text-zinc-700"
-          >
-            <option value="all">Todos os status</option>
-            <option value="active">Apenas ativas</option>
-            <option value="inactive">Apenas inativas</option>
-          </select>
-        </div>
-      </div>
-
       {/* Services List / Cards */}
       {isPending ? (
         <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-4">
@@ -170,16 +140,14 @@ export default function AppointmentServicesPage() {
             </div>
           ))}
         </div>
-      ) : filteredServices.length === 0 ? (
+      ) : serviceList.length === 0 ? (
         <div className="bg-white rounded-2xl border border-zinc-200 p-12 text-center space-y-3">
           <Tag className="w-12 h-12 text-zinc-300 mx-auto" />
           <h3 className="text-base font-bold text-zinc-900">
             Nenhuma categoria de atendimento encontrada
           </h3>
           <p className="text-sm text-zinc-500 max-w-md mx-auto">
-            {searchTerm || selectedCategory !== 'all' || selectedStatus !== 'all'
-              ? 'Tente ajustar os filtros de busca para encontrar o atendimento desejado.'
-              : 'Comece criando a primeira categoria de atendimento pastoral para permitir agendamentos.'}
+            Comece criando a primeira categoria de atendimento pastoral para permitir agendamentos.
           </p>
           <div className="pt-2">
             <Link href={ROUTES.APPOINTMENT_SERVICES.ADD}>
@@ -192,9 +160,10 @@ export default function AppointmentServicesPage() {
         </div>
       ) : (
         <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-4">
-          {filteredServices.map((service) => {
+          {serviceList.map((service) => {
             const meta = getCategoryMeta(service.category);
             const Icon = meta.icon;
+            const isToggling = togglingId === service.id;
 
             return (
               <div
@@ -202,24 +171,6 @@ export default function AppointmentServicesPage() {
                 className="bg-white rounded-2xl border border-zinc-200 shadow-2xs hover:shadow-xs transition-all p-5 flex flex-col justify-between gap-4"
               >
                 <div className="space-y-3">
-                  {/* Top Bar: Badges */}
-                  <div className="flex items-center justify-between gap-2">
-                    <Badge variant="outline" className={meta.badgeColor}>
-                      <Icon className="w-3 h-3 mr-1" />
-                      {meta.label}
-                    </Badge>
-
-                    {service.active ? (
-                      <span className="flex items-center gap-1 text-[11px] font-semibold text-emerald-700 bg-emerald-50 px-2 py-0.5 rounded-full border border-emerald-200">
-                        <CheckCircle2 className="w-3 h-3" /> Ativa
-                      </span>
-                    ) : (
-                      <span className="flex items-center gap-1 text-[11px] font-semibold text-zinc-500 bg-zinc-100 px-2 py-0.5 rounded-full border border-zinc-200">
-                        <XCircle className="w-3 h-3" /> Inativa
-                      </span>
-                    )}
-                  </div>
-
                   {/* Title */}
                   <div>
                     <h3 className="text-lg font-bold text-zinc-900 leading-snug">
@@ -240,13 +191,18 @@ export default function AppointmentServicesPage() {
                   {/* Details Badges */}
                   <div className="flex flex-wrap items-center gap-2 pt-1">
                     <span className="flex items-center gap-1 text-[11px] text-zinc-600 bg-zinc-50 px-2.5 py-1 rounded-lg border border-zinc-200 font-medium">
+                      <Icon className="w-3.5 h-3.5 text-zinc-400" />
+                      {meta.label}
+                    </span>
+
+                    <span className="flex items-center gap-1 text-[11px] text-zinc-600 bg-zinc-50 px-2.5 py-1 rounded-lg border border-zinc-200 font-medium">
                       <Clock className="w-3.5 h-3.5 text-zinc-400" />
                       {service.defaultDurationMinutes} min
                     </span>
 
                     {service.requiresAddress ? (
-                      <span className="flex items-center gap-1 text-[11px] text-amber-700 bg-amber-50 px-2.5 py-1 rounded-lg border border-amber-200 font-medium">
-                        <MapPin className="w-3.5 h-3.5" />
+                      <span className="flex items-center gap-1 text-[11px] text-zinc-600 bg-zinc-50 px-2.5 py-1 rounded-lg border border-zinc-200 font-medium">
+                        <MapPin className="w-3.5 h-3.5 text-zinc-400" />
                         Requer Endereço
                       </span>
                     ) : (
@@ -258,7 +214,21 @@ export default function AppointmentServicesPage() {
                 </div>
 
                 {/* Footer Action */}
-                <div className="pt-3 border-t border-zinc-100 flex items-center justify-end">
+                <div className="pt-3 border-t border-zinc-100 flex items-center justify-between gap-3">
+                  <label className="flex items-center gap-2 cursor-pointer select-none">
+                    <Switch
+                      checked={service.active}
+                      disabled={isToggling}
+                      onCheckedChange={(checked) =>
+                        handleToggleActive(service, checked)
+                      }
+                      aria-label={`Ativar ou desativar categoria ${service.title}`}
+                    />
+                    <span className="text-xs font-medium text-zinc-600">
+                      {service.active ? 'Ativa' : 'Inativa'}
+                    </span>
+                  </label>
+
                   <Link href={ROUTES.APPOINTMENT_SERVICES.EDIT(service.id)}>
                     <Button variant="outline" size="sm">
                       <Pencil className="w-3.5 h-3.5 mr-1.5" />

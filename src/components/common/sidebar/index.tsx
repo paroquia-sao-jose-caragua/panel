@@ -38,6 +38,7 @@ import { ROUTES } from '@/constants/routes';
 import { cn } from '@/lib/utils';
 import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip';
 import { isAppointmentExpired } from '@/utils/appointment';
+import { isMobileInternalFormPage } from '@/utils/is-mobile-internal-form-page';
 
 export const AppSidebar = () => {
   const pathname = usePathname();
@@ -89,12 +90,15 @@ export const AppSidebar = () => {
     ).length;
   }, [pendingAppointments]);
 
+  const hideMobileHeader = isMobileInternalFormPage(pathname);
+
   return (
     <Collapsible.Root
       open={isMobileOpen}
       onOpenChange={setMobileOpen}
       className={cn(
-        'print:hidden fixed top-0 right-0 left-0 z-30 flex flex-col border-b border-brand-700/30 bg-brand-gradient transition-all duration-300',
+        'print:hidden fixed top-0 right-0 left-0 z-30 flex-col border-b border-brand-700/30 bg-brand-gradient transition-all duration-300',
+        hideMobileHeader ? 'hidden lg:flex' : 'flex',
         'h-13 data-[state=open]:h-auto data-[state=open]:bottom-0 data-[state=open]:z-50 data-[state=open]:pb-4',
         'lg:h-auto lg:right-auto lg:bottom-0 lg:z-20 lg:gap-3 lg:border-b-0 lg:border-r lg:pt-4 lg:pb-5',
         isCollapsed ? 'lg:w-20' : 'lg:w-72'

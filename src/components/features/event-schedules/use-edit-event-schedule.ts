@@ -27,7 +27,10 @@ export const useEditEventSchedule = () => {
       massType: eventSchedule?.massType,
       eventDate: eventSchedule?.eventDate,
       startTime: eventSchedule?.startTime,
-      isPrecept: eventSchedule?.isPrecept,
+      isPrecept:
+        eventSchedule?.isPrecept !== undefined
+          ? Boolean(eventSchedule.isPrecept)
+          : undefined,
       endTime: eventSchedule?.endTime,
       ...parseFullAddress(eventSchedule?.customLocation),
     } as {
@@ -59,7 +62,10 @@ export const useEditEventSchedule = () => {
           massType: values.massType,
           eventDate: values.eventDate,
           startTime: values.startTime,
-          isPrecept: values.isPrecept,
+          isPrecept:
+            values.isPrecept !== undefined
+              ? Boolean(values.isPrecept)
+              : undefined,
           endTime: values.endTime,
           customLocation: formatFullAddress(values),
           orientations: values.orientations,

@@ -13,8 +13,8 @@ import {
   Upload,
   Sparkles,
 } from 'lucide-react';
-import { BackButton } from '@/components/common/back-button';
-import { TypographyH1 } from '@/components/ui/typography/h1';
+import { FormHeader } from '@/components/common/form-header';
+import { FormFooter } from '@/components/common/form-footer';
 import { Button } from '@/components/ui/button';
 import { ROUTES } from '@/constants/routes';
 import { Spinner } from '@/components/ui/spinner';
@@ -175,41 +175,50 @@ export default function ChurchGalleryPage() {
 
   return (
     <div className="w-full lg:col-start-2">
-      <header className="bg-white border-b border-zinc-200/80 relative lg:sticky lg:top-0 z-10 lg:z-40 shadow-2xs sticky top-0 z-40 border-b border-divider">
-        <div className="mx-auto w-full max-w-225 px-4 lg:px-8 py-5">
-          <BackButton href={ROUTES.COMMUNITIES.DETAILS(community?.slug || '')} />
+      <FormHeader
+        backHref={ROUTES.COMMUNITIES.DETAILS(community?.slug || '')}
+        title="Galeria de Fotos"
+        subtitle={community?.name}
+        maxWidthClassName="max-w-225"
+        mobileRightAction={
+          <Button
+            type="button"
+            variant="ghost"
+            size="icon-sm"
+            disabled={isUploading}
+            onClick={() => fileInputRef.current?.click()}
+            aria-label="Adicionar Fotos"
+          >
+            {isUploading ? (
+              <Spinner className="w-4 h-4" />
+            ) : (
+              <Plus className="w-5 h-5" />
+            )}
+          </Button>
+        }
+        rightAction={
+          <Button
+            type="button"
+            disabled={isUploading}
+            onClick={() => fileInputRef.current?.click()}
+            className="gap-2 shrink-0"
+          >
+            {isUploading ? (
+              <>
+                <Spinner className="w-4 h-4 mr-1" />
+                Enviando {uploadProgress}%
+              </>
+            ) : (
+              <>
+                <Plus className="w-4 h-4" />
+                <span>Adicionar Fotos</span>
+              </>
+            )}
+          </Button>
+        }
+      />
 
-          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mt-2">
-            <div>
-              <TypographyH1 size="form">Galeria de Fotos</TypographyH1>
-              <span className="text-sm font-medium text-zinc-500">
-                {community?.name}
-              </span>
-            </div>
-
-            <Button
-              type="button"
-              disabled={isUploading}
-              onClick={() => fileInputRef.current?.click()}
-              className="gap-2 shrink-0"
-            >
-              {isUploading ? (
-                <>
-                  <Spinner className="w-4 h-4 mr-1" />
-                  Enviando {uploadProgress}%
-                </>
-              ) : (
-                <>
-                  <Plus className="w-4 h-4" />
-                  <span>Adicionar Fotos</span>
-                </>
-              )}
-            </Button>
-          </div>
-        </div>
-      </header>
-
-      <main className="w-full max-w-225 px-4 pt-8 pb-16 mx-auto lg:px-8">
+      <main className="w-full max-w-225 px-4 pt-8 pb-28 mx-auto lg:px-8">
         <input
           type="file"
           ref={fileInputRef}
@@ -329,7 +338,7 @@ export default function ChurchGalleryPage() {
           </div>
         )}
 
-        <div className="flex gap-3 pt-6 mt-8 justify-between border-t border-divider">
+        <FormFooter innerClassName="max-w-225">
           <Link href={ROUTES.COMMUNITIES.DETAILS(community?.slug || '')}>
             <Button variant="outline" size="lg">
               Cancelar
@@ -337,19 +346,14 @@ export default function ChurchGalleryPage() {
           </Link>
           <Button
             size="lg"
-            disabled={isSaving || isUploading}
+            isLoading={isSaving}
+            loadingText="Salvando..."
+            disabled={isUploading}
             onClick={handleSaveGallery}
           >
-            {isSaving ? (
-              <>
-                <Spinner className="w-4 h-4 mr-2" />
-                Salvando...
-              </>
-            ) : (
-              'Salvar Galeria'
-            )}
+            Salvar
           </Button>
-        </div>
+        </FormFooter>
       </main>
 
       <DeleteConfirmationDialog

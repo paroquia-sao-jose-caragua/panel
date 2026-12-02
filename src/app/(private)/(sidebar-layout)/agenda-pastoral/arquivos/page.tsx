@@ -63,23 +63,14 @@ export default function AppointmentsArchivePage() {
   const isPastoralAgent = user?.role === 'pastoral_agent';
 
   const { agent: myAgent } = useMyPastoralAgent(isPastoralAgent);
-  const { agents } = usePastoralAgents();
 
   const [statusFilter, setStatusFilter] = useState<ArchiveFilterType>('all');
-  const [selectedAgentId, setSelectedAgentId] = useState<string>('all');
-  const [searchTerm, setSearchTerm] = useState('');
 
   const [revertingAppointment, setRevertingAppointment] =
     useState<Appointment | null>(null);
   const [isReverting, setIsReverting] = useState(false);
-  const [selectedAppointmentForDetails, setSelectedAppointmentForDetails] =
-    useState<Appointment | null>(null);
 
-  const effectiveAgentId = isPastoralAgent
-    ? myAgent?.id
-    : selectedAgentId !== 'all'
-    ? selectedAgentId
-    : undefined;
+  const effectiveAgentId = isPastoralAgent ? myAgent?.id : undefined;
 
   // Query appointments
   const { appointments, isPending, updateStatus } = useAppointments({
@@ -109,15 +100,6 @@ export default function AppointmentsArchivePage() {
           return false;
         }
 
-        if (searchTerm.trim()) {
-          const term = searchTerm.toLowerCase();
-          const matchRequester = app.requesterName?.toLowerCase().includes(term);
-          const matchPatient = app.patientName?.toLowerCase().includes(term);
-          const matchAgent = app.agent?.name?.toLowerCase().includes(term);
-          const matchService = app.service?.title?.toLowerCase().includes(term);
-          return matchRequester || matchPatient || matchAgent || matchService;
-        }
-
         return true;
       })
       .sort((a, b) => {
@@ -127,7 +109,7 @@ export default function AppointmentsArchivePage() {
         }
         return (b.startTime || '').localeCompare(a.startTime || '');
       });
-  }, [appointments, statusFilter, searchTerm]);
+  }, [appointments, statusFilter]);
 
   // Counts
   const counts = useMemo(() => {
@@ -310,35 +292,6 @@ export default function AppointmentsArchivePage() {
               </span>
             </Button>
           </div>
-
-          {/* Search & Agent Filter Bar */}
-          {!isPastoralAgent && agents && agents.length > 0 && (
-            <div className="bg-white border border-zinc-200/80 rounded-2xl p-4 mb-6 shadow-2xs flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-              <div className="flex items-center gap-2">
-                <Filter className="w-4 h-4 text-zinc-500" />
-                <span className="text-xs font-semibold text-zinc-700 uppercase tracking-wider">
-                  Filtrar por agente:
-                </span>
-              </div>
-              <div className="w-full sm:w-72">
-                <Select
-                  name="agentId"
-                  placeholder="Todos os agentes pastorais"
-                  value={selectedAgentId}
-                  onValueChange={(val) => setSelectedAgentId(val)}
-                >
-                  <SelectItem value="all" text="Todos os agentes pastorais" />
-                  {(agents || []).map((agent) => (
-                    <SelectItem
-                      key={agent.id}
-                      value={agent.id}
-                      text={`${agent.title ? `${agent.title} ` : ''}${agent.name}`}
-                    />
-                  ))}
-                </Select>
-              </div>
-            </div>
-          )}
         </div>
 
         {/* Archived Items List */}

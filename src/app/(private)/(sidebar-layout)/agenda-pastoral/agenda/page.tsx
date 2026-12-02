@@ -25,13 +25,12 @@ import {
   ArrowLeft,
 } from 'lucide-react';
 import { AppHeader } from '@/components/common/header';
-import { TypographyH1 } from '@/components/ui/typography/h1';
-import { Describe } from '@/components/ui/typography/describe';
 import { Button } from '@/components/ui/button';
 import { Skeleton } from '@/components/ui/skeleton';
 import { Badge } from '@/components/ui/badge';
 import {
   Dialog,
+  DialogBody,
   DialogContent,
   DialogDescription,
   DialogFooter,
@@ -55,6 +54,7 @@ import {
   useMyPastoralAgent,
 } from '@/api/appointments/use-appointments';
 import { AppointmentCalendarItem } from '@/components/features/appointments/appointment-calendar-item';
+import { NewAppointmentTrigger } from '@/components/features/appointments/new-appointment-trigger';
 import type { Appointment } from '@/entities/appointment';
 import { ROUTES } from '@/constants/routes';
 import useAuthStore from '@/stores/useAuthStore';
@@ -315,6 +315,22 @@ function AppointmentsAgendaContent() {
     centerDateInView(nextDate, true);
   }, [centerDateInView]);
 
+  const handlePrevMonth = useCallback(() => {
+    const prevMonthDate = dayjs(selectedDateRef.current)
+      .subtract(1, 'month')
+      .format('YYYY-MM-DD');
+    setSelectedDate(prevMonthDate);
+    requestAnimationFrame(() => centerDateInView(prevMonthDate, true));
+  }, [centerDateInView]);
+
+  const handleNextMonth = useCallback(() => {
+    const nextMonthDate = dayjs(selectedDateRef.current)
+      .add(1, 'month')
+      .format('YYYY-MM-DD');
+    setSelectedDate(nextMonthDate);
+    requestAnimationFrame(() => centerDateInView(nextMonthDate, true));
+  }, [centerDateInView]);
+
   const handleGoToToday = useCallback(() => {
     setSelectedDate(todayStr);
     centerDateInView(todayStr, true);
@@ -447,250 +463,210 @@ function AppointmentsAgendaContent() {
         ]}
       />
 
-      <main className="max-w-325 w-full px-4 pt-4 pb-16 lg:col-start-2 lg:px-8 lg:pt-8 mx-auto">
-        {/* 1. Header: Title, Subtitle, and "+ Novo agendamento" on the right */}
-        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-6">
-          <div>
-            <TypographyH1>Agendamentos</TypographyH1>
-            <Describe className="mt-1">
-              Visualização cronológica dos agendamentos confirmados distribuídos por dia e horário.
-            </Describe>
-          </div>
-
-          <Button
-            asChild
-            size="sm"
-            className="gap-1.5 h-9 text-sm cursor-pointer shadow-2xs bg-[#11291f] text-white hover:bg-[#1a3d2e] shrink-0 self-start sm:self-center"
-          >
-            <Link href={ROUTES.APPOINTMENTS.ADD}>
-              <Plus className="w-3.5 h-3.5" />
-              <span>Novo agendamento</span>
-            </Link>
-          </Button>
-        </div>
-
-        {/* 2. Horizontal Date Strip Navigation */}
-        <section className="bg-white rounded-2xl p-4 sm:p-5 border border-zinc-200/90 shadow-2xs space-y-3 overflow-hidden">
-          {/* Top Bar of Date Strip: Month title, chevrons, today button, calendar popover, and secondary filters */}
-          <div className="flex items-center justify-between px-1">
-            <div className="flex items-center gap-1.5 sm:gap-2">
+      {/* 1. Sticky Full-Width Horizontal Date Strip Navigation */}
+      <section className="sticky top-13 lg:top-16 z-20 w-full bg-white/95 backdrop-blur-md border-b border-t-0 border-x-0 rounded-none border-zinc-200/90 shadow-2xs px-4 py-3 sm:px-6 sm:py-3.5 lg:px-8 space-y-2.5 overflow-x-clip">
+        {/* Top Bar of Date Strip: Left "Hoje" back button, perfectly centered "< [icon month] >" */}
+        <div className="grid grid-cols-[1fr_auto_1fr] items-center gap-2">
+          <div className="justify-self-start">
+            {!isCurrentSelectedToday && (
               <Button
                 type="button"
-                variant="ghost"
-                size="icon-sm"
-                onClick={handlePrevDay}
-                aria-label="Dia anterior"
-                className="text-zinc-500 hover:text-zinc-900"
-              >
-                <ChevronLeft className="w-5 h-5" />
-              </Button>
-
-              <span className="text-base sm:text-lg font-bold text-zinc-900 tracking-tight capitalize font-serif">
-                {monthTitle}
-              </span>
-
-              <Button
-                type="button"
-                variant="ghost"
-                size="icon-sm"
-                onClick={handleNextDay}
-                aria-label="Próximo dia"
-                className="text-zinc-500 hover:text-zinc-900"
-              >
-                <ChevronRight className="w-5 h-5" />
-              </Button>
-
-              {!isCurrentSelectedToday && (
-                <Button
-                  type="button"
-                  variant="outline"
-                  size="xs"
-                  onClick={handleGoToToday}
-                  className="text-brand-800 bg-brand-50 hover:bg-brand-100 border-brand-200/80 ml-1"
-                >
-                  <ArrowLeft className="w-2.5 h-2.5 text-brand-700" />
-                  <span>Hoje</span>
-                </Button>
-              )}
-
-              {/* Popover to jump directly to any date */}
-              <Popover
-                open={openCalendarPicker}
-                onOpenChange={setOpenCalendarPicker}
-              >
-                <PopoverTrigger asChild>
-                  <Button
-                    type="button"
-                    variant="ghost"
-                    size="icon-sm"
-                    className="text-zinc-400 hover:text-zinc-800"
-                    title="Escolher uma data específica"
-                  >
-                    <CalendarIcon className="w-4 h-4" />
-                  </Button>
-                </PopoverTrigger>
-                <PopoverContent className="w-auto p-0" align="start">
-                  <Calendar
-                    mode="single"
-                    selected={dayjs(selectedDate).toDate()}
-                    defaultMonth={dayjs(selectedDate).toDate()}
-                    captionLayout="dropdown"
-                    lang="pt-BR"
-                    locale={ptBR}
-                    onSelect={(date) => {
-                      if (date) {
-                        const dateStr = dayjs(date).format('YYYY-MM-DD');
-                        setSelectedDate(dateStr);
-                        centerDateInView(dateStr, true);
-                        setOpenCalendarPicker(false);
-                      }
-                    }}
-                  />
-                </PopoverContent>
-              </Popover>
-            </div>
-
-            {/* Secondary Filters Button */}
-            {isStaffSecretaryOrAdmin && (
-              <Button
                 variant="outline"
-                size="sm"
-                onClick={() => setOpenFilter(true)}
-                className={cn(
-                  'gap-1.5 h-8 text-sm cursor-pointer shadow-2xs',
-                  hasActiveFilters
-                    ? 'border-[#11291f] text-[#11291f] bg-brand-50/50'
-                    : 'text-zinc-600'
-                )}
+                size="xs"
+                onClick={handleGoToToday}
+                className="text-brand-800 bg-brand-50 hover:bg-brand-100 border-brand-200/80"
               >
-                <Filter className="w-3.5 h-3.5 text-zinc-500" />
-                <span>Filtros</span>
-                {hasActiveFilters && (
-                  <span className="w-2 h-2 rounded-full bg-[#11291f]" />
-                )}
+                <ArrowLeft className="w-3 h-3 text-brand-700" />
+                <span>Hoje</span>
               </Button>
             )}
           </div>
 
-          {/* Rolling Days Strip */}
-          <div className="relative flex items-center gap-1.5">
+          <div className="justify-self-center flex items-center gap-1 sm:gap-1.5">
             <Button
               type="button"
-              variant="outline"
+              variant="ghost"
               size="icon-sm"
-              onClick={handlePrevDay}
-              aria-label="Dia anterior"
-              className="hidden sm:flex shrink-0 text-zinc-500 hover:text-zinc-900 shadow-2xs"
+              onClick={handlePrevMonth}
+              aria-label="Mês anterior"
+              className="hidden sm:inline-flex text-zinc-500 hover:text-zinc-900"
             >
-              <ChevronLeft className="w-4 h-4" />
+              <ChevronLeft className="w-5 h-5" />
             </Button>
 
-            <div
-              ref={scrollContainerRef}
-              onScroll={handleScroll}
-              onMouseDown={handleMouseDown}
-              onMouseMove={handleMouseMove}
-              onMouseUp={handleMouseUpOrLeave}
-              onMouseLeave={handleMouseUpOrLeave}
-              className="flex items-center gap-1.5 overflow-x-auto select-none py-2 [-ms-overflow-style:none] [scrollbar-width:none] [&::-webkit-scrollbar]:hidden cursor-grab active:cursor-grabbing flex-1"
+            {/* Popover triggered by clicking icon + month title */}
+            <Popover
+              open={openCalendarPicker}
+              onOpenChange={setOpenCalendarPicker}
             >
-              {/* Left spacer so the active day centers accurately */}
-              <div
-                className="shrink-0 pointer-events-none"
-                style={{ width: 'calc(50% - 36px)' }}
-                aria-hidden="true"
-              />
-
-              {daysList.map((d) => {
-                const dateStr = d.format('YYYY-MM-DD');
-                const isSelected = dateStr === selectedDate;
-                const hasAppointments = (confirmedByDate.get(dateStr) || 0) > 0;
-                const isToday = dateStr === todayStr;
-
-                const weekDayName = d.locale('pt-br').format('ddd');
-                const capWeekDay =
-                  weekDayName.charAt(0).toUpperCase() +
-                  weekDayName.slice(1, 3);
-
-                return (
-                  <button
-                    key={dateStr}
-                    ref={(el) => {
-                      if (el) {
-                        dayRefs.current.set(dateStr, el);
-                      } else {
-                        dayRefs.current.delete(dateStr);
-                      }
-                    }}
-                    type="button"
-                    onClick={() => handleDateClick(dateStr)}
-                    className={cn(
-                      'flex flex-col items-center py-2 px-2.5 rounded-xl transition-all cursor-pointer relative select-none shrink-0 box-content min-w-[52px]',
-                      isSelected
-                        ? 'bg-[#11291f] text-white shadow-xs scale-105 z-10'
-                        : isToday
-                        ? 'bg-brand-50 text-brand-900 font-semibold border border-brand-200/80 hover:bg-brand-100'
-                        : 'hover:bg-zinc-100 text-zinc-600'
-                    )}
-                  >
-                    <span
-                      className={cn(
-                        'text-[10px] font-semibold mb-0.5 tracking-tight',
-                        isSelected ? 'text-[#D6A64A]' : 'text-zinc-400'
-                      )}
-                    >
-                      {capWeekDay}
-                    </span>
-
-                    <span
-                      className={cn(
-                        'text-base font-bold tracking-tight',
-                        isSelected ? 'text-white' : 'text-zinc-800',
-                        isToday && !isSelected && 'text-brand-800 underline'
-                      )}
-                    >
-                      {d.format('DD')}
-                    </span>
-
-                    {/* Indicator dot */}
-                    <span
-                      className={cn(
-                        'w-1.5 h-1.5 rounded-full mt-1 transition-opacity',
-                        isSelected
-                          ? 'bg-[#D6A64A]'
-                          : hasAppointments
-                          ? 'bg-emerald-600'
-                          : 'opacity-0'
-                      )}
-                    />
-                  </button>
-                );
-              })}
-
-              {/* Right spacer so the active day centers accurately */}
-              <div
-                className="shrink-0 pointer-events-none"
-                style={{ width: 'calc(50% - 36px)' }}
-                aria-hidden="true"
-              />
-            </div>
+              <PopoverTrigger asChild>
+                <button
+                  type="button"
+                  title="Escolher uma data específica"
+                  className="inline-flex items-center gap-1.5 sm:gap-2 px-2.5 py-1 rounded-full hover:bg-zinc-100 active:bg-zinc-200/70 transition-colors cursor-pointer"
+                >
+                  <CalendarIcon className="w-4 h-4 text-zinc-500 shrink-0" />
+                  <span className="text-base sm:text-lg font-bold text-zinc-900 tracking-tight capitalize font-serif whitespace-nowrap">
+                    {monthTitle}
+                  </span>
+                </button>
+              </PopoverTrigger>
+              <PopoverContent className="w-auto p-0" align="center">
+                <Calendar
+                  mode="single"
+                  selected={dayjs(selectedDate).toDate()}
+                  defaultMonth={dayjs(selectedDate).toDate()}
+                  captionLayout="dropdown"
+                  lang="pt-BR"
+                  locale={ptBR}
+                  onSelect={(date) => {
+                    if (date) {
+                      const dateStr = dayjs(date).format('YYYY-MM-DD');
+                      setSelectedDate(dateStr);
+                      centerDateInView(dateStr, true);
+                      setOpenCalendarPicker(false);
+                    }
+                  }}
+                />
+              </PopoverContent>
+            </Popover>
 
             <Button
               type="button"
-              variant="outline"
+              variant="ghost"
               size="icon-sm"
-              onClick={handleNextDay}
-              aria-label="Próximo dia"
-              className="hidden sm:flex shrink-0 text-zinc-500 hover:text-zinc-900 shadow-2xs"
+              onClick={handleNextMonth}
+              aria-label="Próximo mês"
+              className="hidden sm:inline-flex text-zinc-500 hover:text-zinc-900"
             >
-              <ChevronRight className="w-4 h-4" />
+              <ChevronRight className="w-5 h-5" />
             </Button>
           </div>
-        </section>
+
+          <div aria-hidden="true" />
+        </div>
+
+        {/* Rolling Days Strip */}
+        <div className="relative flex items-center gap-1.5">
+          <Button
+            type="button"
+            variant="outline"
+            size="icon-sm"
+            onClick={handlePrevDay}
+            aria-label="Dia anterior"
+            className="hidden sm:flex shrink-0 text-zinc-500 hover:text-zinc-900 shadow-2xs"
+          >
+            <ChevronLeft className="w-4 h-4" />
+          </Button>
+
+          <div
+            ref={scrollContainerRef}
+            onScroll={handleScroll}
+            onMouseDown={handleMouseDown}
+            onMouseMove={handleMouseMove}
+            onMouseUp={handleMouseUpOrLeave}
+            onMouseLeave={handleMouseUpOrLeave}
+            className="flex items-center gap-1.5 overflow-x-auto select-none py-1.5 [-ms-overflow-style:none] [scrollbar-width:none] [&::-webkit-scrollbar]:hidden cursor-grab active:cursor-grabbing flex-1"
+          >
+            {/* Left spacer so the active day centers accurately */}
+            <div
+              className="shrink-0 pointer-events-none"
+              style={{ width: 'calc(50% - 36px)' }}
+              aria-hidden="true"
+            />
+
+            {daysList.map((d) => {
+              const dateStr = d.format('YYYY-MM-DD');
+              const isSelected = dateStr === selectedDate;
+              const hasAppointments = (confirmedByDate.get(dateStr) || 0) > 0;
+              const isToday = dateStr === todayStr;
+
+              const weekDayName = d.locale('pt-br').format('ddd');
+              const capWeekDay =
+                weekDayName.charAt(0).toUpperCase() +
+                weekDayName.slice(1, 3);
+
+              return (
+                <button
+                  key={dateStr}
+                  ref={(el) => {
+                    if (el) {
+                      dayRefs.current.set(dateStr, el);
+                    } else {
+                      dayRefs.current.delete(dateStr);
+                    }
+                  }}
+                  type="button"
+                  onClick={() => handleDateClick(dateStr)}
+                  className={cn(
+                    'flex flex-col items-center py-2 px-2.5 rounded-xl transition-all cursor-pointer relative select-none shrink-0 box-content min-w-[52px]',
+                    isSelected
+                      ? 'bg-[#11291f] text-white shadow-xs scale-105 z-10'
+                      : isToday
+                      ? 'bg-brand-50 text-brand-900 font-semibold border border-brand-200/80 hover:bg-brand-100'
+                      : 'hover:bg-zinc-100 text-zinc-600'
+                  )}
+                >
+                  <span
+                    className={cn(
+                      'text-[10px] font-semibold mb-0.5 tracking-tight',
+                      isSelected ? 'text-[#D6A64A]' : 'text-zinc-400'
+                    )}
+                  >
+                    {capWeekDay}
+                  </span>
+
+                  <span
+                    className={cn(
+                      'text-base font-bold tracking-tight',
+                      isSelected ? 'text-white' : 'text-zinc-800',
+                      isToday && !isSelected && 'text-brand-800 underline'
+                    )}
+                  >
+                    {d.format('DD')}
+                  </span>
+
+                  {/* Indicator dot */}
+                  <span
+                    className={cn(
+                      'w-1.5 h-1.5 rounded-full mt-1 transition-opacity',
+                      isSelected
+                        ? 'bg-[#D6A64A]'
+                        : hasAppointments
+                        ? 'bg-emerald-600'
+                        : 'opacity-0'
+                    )}
+                  />
+                </button>
+              );
+            })}
+
+            {/* Right spacer so the active day centers accurately */}
+            <div
+              className="shrink-0 pointer-events-none"
+              style={{ width: 'calc(50% - 36px)' }}
+              aria-hidden="true"
+            />
+          </div>
+
+          <Button
+            type="button"
+            variant="outline"
+            size="icon-sm"
+            onClick={handleNextDay}
+            aria-label="Próximo dia"
+            className="hidden sm:flex shrink-0 text-zinc-500 hover:text-zinc-900 shadow-2xs"
+          >
+            <ChevronRight className="w-4 h-4" />
+          </Button>
+        </div>
+      </section>
+
+      <main className="max-w-325 w-full px-4 pt-6 sm:pt-7 pb-16 lg:col-start-2 lg:px-8 lg:pt-8 mx-auto">
 
         {/* Active Filters Tag (Discrete) */}
         {hasActiveFilters && (
-          <div className="flex items-center flex-wrap gap-2 mt-4">
+          <div className="flex items-center flex-wrap gap-2 mb-5">
             <span className="text-sm font-semibold text-zinc-500 uppercase tracking-wider">
               Filtro ativo:
             </span>
@@ -749,23 +725,23 @@ function AppointmentsAgendaContent() {
           </div>
         )}
 
-        {/* 5. Conteúdo do Dia: Header outside cards with title and count */}
-        <section className="mt-8 space-y-4">
-          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-3 border-b border-zinc-200/80">
-            <div>
-              <div className="flex items-center gap-2.5 flex-wrap">
-                <h2 className="text-xl sm:text-2xl font-semibold text-zinc-900 capitalize font-serif">
+        {/* Conteúdo do Dia: Header outside cards with title, count, and primary action */}
+        <section className="space-y-5">
+          <div className="flex items-center justify-between gap-3 pb-3 border-b border-zinc-200/80">
+            <div className="min-w-0">
+              <div className="flex items-center gap-2 flex-wrap">
+                <h2 className="text-lg sm:text-2xl font-semibold text-zinc-900 capitalize font-serif">
                   {selectedDateLabel}
                 </h2>
                 {isCurrentSelectedToday && (
                   <Badge
-                    className="bg-[#11291f] text-white border-transparent font-sans text-sm px-2.5 py-0.5 font-semibold rounded-full shadow-xs"
+                    className="bg-[#11291f] text-white border-transparent font-sans text-xs sm:text-sm px-2.5 py-0.5 font-semibold rounded-full shadow-xs"
                   >
                     Hoje
                   </Badge>
                 )}
               </div>
-              <p className="text-sm sm:text-sm text-zinc-500 font-medium mt-0.5">
+              <p className="text-sm text-zinc-500 font-medium mt-0.5">
                 {dayAppointments.length === 0
                   ? '0 agendamentos confirmados'
                   : `${dayAppointments.length} ${
@@ -774,6 +750,10 @@ function AppointmentsAgendaContent() {
                         : 'agendamentos confirmados'
                     }`}
               </p>
+            </div>
+
+            <div className="shrink-0">
+              <NewAppointmentTrigger date={selectedDate} />
             </div>
           </div>
 
@@ -835,7 +815,8 @@ function AppointmentsAgendaContent() {
             </DialogDescription>
           </DialogHeader>
 
-          <FieldGroup className="px-4 pb-2 gap-4">
+          <DialogBody>
+            <FieldGroup className="gap-4">
             <div>
               <label className="text-sm font-semibold text-zinc-700 block mb-1.5">
                 Agente Pastoral
@@ -885,7 +866,8 @@ function AppointmentsAgendaContent() {
                   ))}
               </Select>
             </div>
-          </FieldGroup>
+            </FieldGroup>
+          </DialogBody>
 
           <DialogFooter>
             <Button variant="outline" type="button" onClick={handleClearFilter}>
@@ -941,14 +923,16 @@ function AppointmentsAgendaContent() {
             </DialogDescription>
           </DialogHeader>
 
-          <FieldGroup className="px-4 pb-2">
-            <Input
-              name="reason"
-              placeholder="Ex: Imprevisto com o sacerdote, recesso paroquial..."
-              value={cancellationReason}
-              onChange={(e) => setCancellationReason(e.target.value)}
-            />
-          </FieldGroup>
+          <DialogBody>
+            <FieldGroup>
+              <Input
+                name="reason"
+                placeholder="Ex: Imprevisto com o sacerdote, recesso paroquial..."
+                value={cancellationReason}
+                onChange={(e) => setCancellationReason(e.target.value)}
+              />
+            </FieldGroup>
+          </DialogBody>
 
           <DialogFooter>
             <Button

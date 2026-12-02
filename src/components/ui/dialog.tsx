@@ -71,7 +71,7 @@ function DialogContent({
           <DialogPrimitive.Close data-slot="dialog-close" asChild>
             <Button
               variant="secondary"
-              className="absolute top-2 right-2"
+              className="absolute top-3 right-3"
               size="icon-sm"
             >
               <XIcon />
@@ -88,7 +88,20 @@ function DialogHeader({ className, ...props }: React.ComponentProps<'div'>) {
   return (
     <div
       data-slot="dialog-header"
-      className={cn('flex flex-col gap-2 p-4', className)}
+      className={cn(
+        'flex flex-col gap-1.5 border-b border-zinc-100 px-5 pt-5 pb-3 pr-12 sm:px-6 sm:pt-6 sm:pb-4',
+        className
+      )}
+      {...props}
+    />
+  );
+}
+
+function DialogBody({ className, ...props }: React.ComponentProps<'div'>) {
+  return (
+    <div
+      data-slot="dialog-body"
+      className={cn('px-5 py-4 sm:px-6', className)}
       {...props}
     />
   );
@@ -106,7 +119,7 @@ function DialogFooter({
     <div
       data-slot="dialog-footer"
       className={cn(
-        'flex flex-col-reverse p-4 gap-2 border-t border-input sm:flex-row sm:justify-end',
+        'flex flex-col-reverse gap-2 border-t border-input px-5 py-4 sm:flex-row sm:justify-end sm:px-6',
         className
       )}
       {...props}
@@ -155,6 +168,7 @@ function DialogDescription({
 
 export {
   Dialog,
+  DialogBody,
   DialogClose,
   DialogContent,
   DialogDescription,

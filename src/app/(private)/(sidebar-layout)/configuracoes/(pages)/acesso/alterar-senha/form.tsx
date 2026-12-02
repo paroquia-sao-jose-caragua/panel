@@ -10,6 +10,7 @@ import { useFormik } from 'formik';
 import * as Input from '@/components/common/input';
 import { showAlert } from '@/utils/showAlert';
 import { Button } from '@/components/ui/button';
+import { FormFooter } from '@/components/common/form-footer';
 import { ROUTES } from '@/constants/routes';
 
 export const ChangePasswordForm = () => {
@@ -125,16 +126,16 @@ export const ChangePasswordForm = () => {
         </div>
       </div>
 
-      <div className="flex gap-3 pt-4 mt-8 justify-between border-t border-divider">
+      <FormFooter>
         <Link href={ROUTES.SETTINGS.HOME}>
           <Button variant="outline" size="lg" type="button">
             {t('cancel')}
           </Button>
         </Link>
         <Button size="lg" type="submit" isLoading={isPending}>
-          {t('save-changes')}
+          Salvar
         </Button>
-      </div>
+      </FormFooter>
     </form>
   );
 };

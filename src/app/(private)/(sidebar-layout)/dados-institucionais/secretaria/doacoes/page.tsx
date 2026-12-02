@@ -6,8 +6,8 @@ import { useFormik } from 'formik';
 import * as Yup from 'yup';
 import Link from 'next/link';
 import { ROUTES } from '@/constants/routes';
-import { BackButton } from '@/components/common/back-button';
-import { TypographyH1 } from '@/components/ui/typography/h1';
+import { FormHeader } from '@/components/common/form-header';
+import { FormFooter } from '@/components/common/form-footer';
 import { Button } from '@/components/ui/button';
 import { Spinner } from '@/components/ui/spinner';
 import { Separator } from '@/components/ui/separator';
@@ -133,41 +133,30 @@ export default function EditDonationsPage() {
 
   return (
     <div className="w-full lg:col-start-2 min-h-screen flex flex-col bg-zinc-50/40">
-      {/* Header */}
-      <header className="bg-white border-b border-zinc-200/80 sticky top-0 z-20 shadow-2xs">
-        <div className="mx-auto w-full max-w-4xl px-4 lg:px-8 py-4">
-          <BackButton href={ROUTES.SECRETARIAT.HOME} />
-
-          <div className="flex flex-row items-center gap-4 mt-1">
-            <div>
-              <TypographyH1>Editar Quero Contribuir</TypographyH1>
-              <span className="text-sm sm:text-sm text-zinc-500 font-medium">
-                Atualize os dados de PIX, contas bancárias, envio de comprovantes e textos informativos
-              </span>
-            </div>
-          </div>
-        </div>
-
-        <Separator />
-
-        {/* Stepper Bar */}
-        <div className="flex flex-row items-center justify-center sm:justify-start gap-4 sm:gap-8 mx-auto w-full max-w-4xl px-4 lg:px-8 py-3.5">
-          <Step
-            variant={activeStep === 1 ? 'default' : 'completed'}
-            step={1}
-            label="Informações"
-          />
-          <Separator className="flex-1 max-w-16 sm:max-w-20" />
-          <Step
-            variant={activeStep === 1 ? 'pending' : 'default'}
-            step={2}
-            label="Confirmação"
-          />
-        </div>
-      </header>
+      <FormHeader
+        backHref={ROUTES.SECRETARIAT.HOME}
+        title="Editar Quero Contribuir"
+        subtitle="Atualize os dados de PIX, contas bancárias, envio de comprovantes e textos informativos"
+        maxWidthClassName="max-w-4xl"
+        stepper={
+          <>
+            <Step
+              variant={activeStep === 1 ? 'default' : 'completed'}
+              step={1}
+              label="Informações"
+            />
+            <Separator className="flex-1 max-w-16 sm:max-w-20" />
+            <Step
+              variant={activeStep === 1 ? 'pending' : 'default'}
+              step={2}
+              label="Confirmação"
+            />
+          </>
+        }
+      />
 
       {/* Main Content */}
-      <main className="w-full max-w-4xl px-4 py-8 mx-auto lg:px-8 flex-1">
+      <main className="w-full max-w-4xl px-4 pt-8 pb-28 mx-auto lg:px-8 flex-1">
         {isPending ? (
           <div className="flex flex-col items-center justify-center py-20 gap-3">
             <Spinner className="w-8 h-8 text-[#B8872E]" />
@@ -181,8 +170,7 @@ export default function EditDonationsPage() {
               <>
                 <DonationsFormStep formik={formik} />
 
-                {/* Bottom Navigation */}
-                <div className="flex items-center justify-between pt-6 mt-8 border-t border-zinc-200">
+                <FormFooter innerClassName="max-w-4xl">
                   <Link href={ROUTES.SECRETARIAT.HOME}>
                     <Button variant="outline" size="lg">
                       Cancelar
@@ -190,9 +178,9 @@ export default function EditDonationsPage() {
                   </Link>
 
                   <Button size="lg" onClick={handleNextStep}>
-                    Continuar para Confirmação
+                    Continuar
                   </Button>
-                </div>
+                </FormFooter>
               </>
             )}
 
@@ -200,8 +188,7 @@ export default function EditDonationsPage() {
               <>
                 <DonationsConfirmStep values={formik.values} />
 
-                {/* Bottom Navigation */}
-                <div className="flex items-center justify-between pt-6 mt-8 border-t border-zinc-200">
+                <FormFooter innerClassName="max-w-4xl">
                   <Button variant="outline" size="lg" onClick={handlePrevStep}>
                     Voltar
                   </Button>
@@ -212,12 +199,12 @@ export default function EditDonationsPage() {
                     loadingText="Salvando..."
                     disabled={isPending}
                     onClick={() => formik.handleSubmit()}
-                    className="min-w-44 shadow-md"
+                    className="shadow-md"
                   >
                     <Save className="w-4 h-4 mr-2" />
-                    <span>Salvar Alterações</span>
+                    <span>Salvar</span>
                   </Button>
-                </div>
+                </FormFooter>
               </>
             )}
           </>
