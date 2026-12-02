@@ -28,6 +28,38 @@ export interface AreaSelectorProps {
   onAreaChange?: () => void;
 }
 
+const AREA_OPTIONS: Array<{
+  id: PanelArea;
+  label: string;
+  description: string;
+  icon: React.ElementType;
+}> = [
+  {
+    id: 'agenda',
+    label: 'Agenda Pastoral',
+    description: 'Atendimentos e agentes',
+    icon: CalendarDays,
+  },
+  {
+    id: 'events',
+    label: 'Programação & Eventos',
+    description: 'Calendário e comunicação',
+    icon: CalendarRange,
+  },
+  {
+    id: 'parish',
+    label: 'Dados da Paróquia',
+    description: 'Informações institucionais',
+    icon: Church,
+  },
+  {
+    id: 'settings',
+    label: 'Configurações',
+    description: 'Gerenciar conta',
+    icon: Settings,
+  },
+];
+
 export function AreaSelector({
   variant = 'default',
   onAreaChange,
@@ -80,7 +112,7 @@ export function AreaSelector({
       navigate.push(ROUTES.APPOINTMENTS.HOME);
     } else if (area === 'events') {
       navigate.push(ROUTES.CALENDAR.HOME);
-    } else if(area === 'settings') {
+    } else if (area === 'settings') {
       navigate.push(ROUTES.SETTINGS.HOME);
     } else {
       navigate.push(ROUTES.COMMUNITIES.HOME);
@@ -100,7 +132,7 @@ export function AreaSelector({
         <CalendarDays
           className={cn(
             'w-4 h-4 shrink-0',
-            isDark ? 'text-brand-300' : 'text-emerald-700'
+            isDark ? 'text-brand-300' : 'text-brand-800'
           )}
         />
         <span className="truncate">Agenda Pastoral</span>
@@ -108,35 +140,10 @@ export function AreaSelector({
     );
   }
 
-  const getAreaLabel = () => {
-    switch (effectiveArea) {
-      case 'events':
-        return 'Programação & Eventos';
-      case 'agenda':
-        return 'Agenda Pastoral';
-      case 'settings':
-        return 'Configurações'
-      default:
-        return 'Dados da Paróquia';
-    }
-  };
-
-  const getAreaIcon = () => {
-    const iconClass = cn(
-      'w-4 h-4 shrink-0',
-      isDark ? 'text-brand-300' : 'text-zinc-500'
-    );
-    switch (effectiveArea) {
-      case 'events':
-        return <CalendarRange className={iconClass} />;
-      case 'agenda':
-        return <CalendarDays className={iconClass} />;
-      case 'settings':
-        return <Settings className={iconClass} />;
-      default:
-        return <Church className={iconClass} />;
-    }
-  };
+  const activeOption =
+    AREA_OPTIONS.find((option) => option.id === effectiveArea) ??
+    AREA_OPTIONS[2];
+  const ActiveIcon = activeOption.icon;
 
   return (
     <DropdownMenu>
@@ -151,9 +158,14 @@ export function AreaSelector({
           )}
           aria-label="Selecionar módulo de gerenciamento"
         >
-          {getAreaIcon()}
+          <ActiveIcon
+            className={cn(
+              'w-4 h-4 shrink-0 transition-colors',
+              isDark ? 'text-brand-300' : 'text-brand-800'
+            )}
+          />
 
-          <span className="truncate">{getAreaLabel()}</span>
+          <span className="truncate">{activeOption.label}</span>
 
           <ChevronDown
             className={cn(
@@ -175,186 +187,56 @@ export function AreaSelector({
           Módulo
         </DropdownMenuLabel>
 
-        {/* Option 1: Agenda Pastoral */}
-        <DropdownMenuItem
-          onClick={() => handleSelectArea('agenda')}
-          className={cn(
-            'flex items-start gap-3 p-2.5 rounded-xl transition-colors cursor-pointer',
-            effectiveArea === 'agenda'
-              ? 'bg-emerald-50/70 text-emerald-950 hover:bg-emerald-50'
-              : 'hover:bg-zinc-100 text-zinc-700'
-          )}
-        >
-          <div
-            className={cn(
-              'w-8 h-8 rounded-lg flex items-center justify-center shrink-0 mt-0.5',
-              effectiveArea === 'agenda'
-                ? 'bg-emerald-700 text-white'
-                : 'bg-zinc-100 text-zinc-600'
-            )}
-          >
-            <CalendarDays className="w-4 h-4" />
-          </div>
+        {AREA_OPTIONS.map((option) => {
+          const Icon = option.icon;
+          const isSelected = effectiveArea === option.id;
 
-          <div className="flex-1 min-w-0">
-            <div className="flex items-center justify-between">
-              <span className="text-sm font-semibold leading-tight">
-                Agenda Pastoral
-              </span>
-              {effectiveArea === 'agenda' && (
-                <Check className="w-4 h-4 text-emerald-700" />
+          return (
+            <DropdownMenuItem
+              key={option.id}
+              onClick={() => handleSelectArea(option.id)}
+              className={cn(
+                'flex items-start gap-3 p-2.5 rounded-xl transition-colors cursor-pointer',
+                isSelected
+                  ? 'bg-brand-700/10 text-brand-900 hover:bg-brand-700/10 focus:bg-brand-700/10 focus:text-brand-900'
+                  : 'text-zinc-700 hover:bg-brand-700/10 focus:bg-brand-700/10 focus:text-brand-900'
               )}
-            </div>
-            <p className="text-sm text-zinc-500 mt-0.5 line-clamp-2">
-              Atendimentos e agentes
-            </p>
-          </div>
-        </DropdownMenuItem>
-
-        {/* Option 2: Programação & Eventos */}
-        <DropdownMenuItem
-          onClick={() => handleSelectArea('events')}
-          className={cn(
-            'flex items-start gap-3 p-2.5 rounded-xl transition-colors cursor-pointer',
-            effectiveArea === 'events'
-              ? 'bg-amber-50/70 text-amber-950 hover:bg-amber-50'
-              : 'hover:bg-zinc-100 text-zinc-700'
-          )}
-        >
-          <div
-            className={cn(
-              'w-8 h-8 rounded-lg flex items-center justify-center shrink-0 mt-0.5',
-              effectiveArea === 'events'
-                ? 'bg-[#B8872E] text-white'
-                : 'bg-zinc-100 text-zinc-600'
-            )}
-          >
-            <CalendarRange className="w-4 h-4" />
-          </div>
-
-          <div className="flex-1 min-w-0">
-            <div className="flex items-center justify-between">
-              <span className="text-sm font-semibold leading-tight">
-                Programação & Eventos
-              </span>
-              {effectiveArea === 'events' && (
-                <Check className="w-4 h-4 text-[#B8872E]" />
-              )}
-            </div>
-            <p className="text-sm text-zinc-500 mt-0.5 line-clamp-2">
-              Calendário e comunicação
-            </p>
-          </div>
-        </DropdownMenuItem>
-
-        {/* Option 3: Dados da Paróquia */}
-        <DropdownMenuItem
-          onClick={() => handleSelectArea('parish')}
-          className={cn(
-            'flex items-start gap-3 p-2.5 rounded-xl transition-colors cursor-pointer',
-            effectiveArea === 'parish'
-              ? 'bg-brand-50/70 text-brand-950 hover:bg-brand-50'
-              : 'hover:bg-zinc-100 text-zinc-700'
-          )}
-        >
-          <div
-            className={cn(
-              'w-8 h-8 rounded-lg flex items-center justify-center shrink-0 mt-0.5',
-              effectiveArea === 'parish'
-                ? 'bg-brand-800 text-white'
-                : 'bg-zinc-100 text-zinc-600'
-            )}
-          >
-            <Church className="w-4 h-4" />
-          </div>
-
-          <div className="flex-1 min-w-0">
-            <div className="flex items-center justify-between">
-              <span className="text-sm font-semibold leading-tight">
-                Dados da Paróquia
-              </span>
-              {effectiveArea === 'parish' && (
-                <Check className="w-4 h-4 text-brand-800" />
-              )}
-            </div>
-            <p className="text-sm text-zinc-500 mt-0.5 line-clamp-2">
-              Informações institucionais
-            </p>
-          </div>
-        </DropdownMenuItem>
-
-        {/* Option 4: Comunicação / Pascom (Futuro) */}
-        {/* <div
-          className="flex items-start gap-3 p-2.5 rounded-xl opacity-60 cursor-not-allowed select-none"
-          title="Módulo de blog e publicações da Pascom (em breve)"
-        >
-          <div className="w-8 h-8 rounded-lg flex items-center justify-center shrink-0 mt-0.5 bg-zinc-100 text-zinc-500">
-            <svg
-              className="w-4 h-4"
-              viewBox="0 0 24 24"
-              fill="none"
-              stroke="currentColor"
-              strokeWidth="2"
-              strokeLinecap="round"
-              strokeLinejoin="round"
             >
-              <path d="M4 22h16a2 2 0 0 0 2-2V4a2 2 0 0 0-2-2H8a2 2 0 0 0-2 2v16a2 2 0 0 1-2 2Zm0 0a2 2 0 0 1-2-2v-9c0-1.1.9-2 2-2h2" />
-              <path d="M18 14h-8" />
-              <path d="M15 18h-5" />
-              <path d="M10 6h8v4h-8V6Z" />
-            </svg>
-          </div>
+              <div
+                className={cn(
+                  'w-8 h-8 rounded-lg flex items-center justify-center shrink-0 mt-0.5 transition-colors',
+                  isSelected
+                    ? 'bg-emerald-700 text-white! group-hover/dropdown-menu-item:text-white! group-focus/dropdown-menu-item:text-white!'
+                    : 'bg-zinc-100 text-zinc-600 group-hover/dropdown-menu-item:bg-brand-700/15 group-focus/dropdown-menu-item:bg-brand-700/15 group-hover/dropdown-menu-item:text-brand-800! group-focus/dropdown-menu-item:text-brand-800!'
+                )}
+              >
+                <Icon
+                  style={isSelected ? { color: '#ffffff' } : undefined}
+                  className={cn(
+                    'w-4 h-4 transition-colors',
+                    isSelected
+                      ? 'text-white! group-hover/dropdown-menu-item:text-white! group-focus/dropdown-menu-item:text-white!'
+                      : 'text-zinc-600 group-hover/dropdown-menu-item:text-brand-800! group-focus/dropdown-menu-item:text-brand-800!'
+                  )}
+                />
+              </div>
 
-          <div className="flex-1 min-w-0">
-            <div className="flex items-center justify-between">
-              <span className="text-sm font-semibold leading-tight text-zinc-600">
-                Comunicação / Pascom
-              </span>
-              <span className="text-[10px] font-bold uppercase tracking-wider px-1.5 py-0.5 rounded-md bg-zinc-200/80 text-zinc-600">
-                Em breve
-              </span>
-            </div>
-            <p className="text-sm text-zinc-400 mt-0.5 line-clamp-2">
-              Blog e publicações
-            </p>
-          </div>
-        </div> */}
-
-        {/* Option 5: Configurações */}
-        <DropdownMenuItem
-          onClick={() => handleSelectArea('settings')}
-          className={cn(
-            'flex items-start gap-3 p-2.5 rounded-xl transition-colors cursor-pointer',
-            effectiveArea === 'settings'
-              ? 'bg-brand-50/70 text-brand-950 hover:bg-brand-50'
-              : 'hover:bg-zinc-100 text-zinc-700'
-          )}
-        >
-          <div
-            className={cn(
-              'w-8 h-8 rounded-lg flex items-center justify-center shrink-0 mt-0.5',
-              effectiveArea === 'settings'
-                ? 'bg-zinc-800 text-white'
-                : 'bg-zinc-100 text-zinc-600'
-            )}
-          >
-            <Settings className="w-4 h-4" />
-          </div>
-
-          <div className="flex-1 min-w-0">
-            <div className="flex items-center justify-between">
-              <span className="text-sm font-semibold leading-tight">
-                Configurações
-              </span>
-              {effectiveArea === 'settings' && (
-                <Check className="w-4 h-4 text-brand-800" />
-              )}
-            </div>
-            <p className="text-sm text-zinc-500 mt-0.5 line-clamp-2">
-              Gerenciar conta
-            </p>
-          </div>
-        </DropdownMenuItem>
+              <div className="flex-1 min-w-0">
+                <div className="flex items-center justify-between">
+                  <span className="text-sm font-semibold leading-tight text-brand-900!">
+                    {option.label}
+                  </span>
+                  {isSelected && (
+                    <Check className="w-4 h-4 text-brand-800! shrink-0" />
+                  )}
+                </div>
+                <p className="text-sm text-zinc-500! group-focus/dropdown-menu-item:text-zinc-600! mt-0.5 line-clamp-2">
+                  {option.description}
+                </p>
+              </div>
+            </DropdownMenuItem>
+          );
+        })}
       </DropdownMenuContent>
     </DropdownMenu>
   );
