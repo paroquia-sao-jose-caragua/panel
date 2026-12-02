@@ -361,23 +361,6 @@ export function getBreadcrumbsForPath(pathname: string): BreadcrumbLinkItem[] {
     ];
   }
 
-  // Eventos
-  if (cleanPath === ROUTES.CALENDAR.EVENTS) {
-    return [
-      {
-        key: 'programacao-e-eventos',
-        href: ROUTES.CALENDAR.HOME,
-        title: 'Programação & Eventos',
-        icon: 'calendar',
-      },
-      {
-        key: 'eventos',
-        href: ROUTES.CALENDAR.EVENTS,
-        title: 'Eventos',
-      },
-    ];
-  }
-
   // Novo Evento
   if (
     cleanPath === ROUTES.CALENDAR.ADD_EVENT ||
@@ -391,9 +374,9 @@ export function getBreadcrumbsForPath(pathname: string): BreadcrumbLinkItem[] {
         icon: 'calendar',
       },
       {
-        key: 'eventos',
-        href: ROUTES.CALENDAR.EVENTS,
-        title: 'Eventos',
+        key: 'calendario',
+        href: ROUTES.CALENDAR.VIEW,
+        title: 'Calendário',
       },
       {
         key: 'adicionar-evento',
@@ -413,9 +396,9 @@ export function getBreadcrumbsForPath(pathname: string): BreadcrumbLinkItem[] {
         icon: 'calendar',
       },
       {
-        key: 'eventos',
-        href: ROUTES.CALENDAR.EVENTS,
-        title: 'Eventos',
+        key: 'calendario',
+        href: ROUTES.CALENDAR.VIEW,
+        title: 'Calendário',
       },
       { key: 'editar', href: '#', title: 'Editar Evento' },
     ];
