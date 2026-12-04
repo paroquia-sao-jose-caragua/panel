@@ -1,6 +1,7 @@
 'use client';
 
-import React from 'react';
+import React, { useEffect, useState } from 'react';
+import { createPortal } from 'react-dom';
 import { usePathname } from 'next/navigation';
 import {
   CalendarDays,
@@ -14,6 +15,7 @@ import { useNavigate } from '@/hooks/use-navigate';
 import useAuthStore from '@/stores/useAuthStore';
 import { useAreaStore, type PanelArea } from '@/stores/useAreaStore';
 import { ROUTES } from '@/constants/routes';
+import { Button } from '@/components/ui/button';
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -24,7 +26,8 @@ import {
 import { cn } from '@/lib/utils';
 
 export interface AreaSelectorProps {
-  variant?: 'default' | 'header-dark';
+  variant?: 'default' | 'header-dark' | 'mobile-title';
+  compact?: boolean;
   onAreaChange?: () => void;
 }
 
@@ -37,19 +40,19 @@ const AREA_OPTIONS: Array<{
   {
     id: 'agenda',
     label: 'Agenda Pastoral',
-    description: 'Atendimentos e agentes',
+    description: 'Interna · Atendimentos e compromissos',
     icon: CalendarDays,
   },
   {
     id: 'events',
-    label: 'Programação & Eventos',
-    description: 'Calendário e comunicação',
+    label: 'Agenda Paroquial',
+    description: 'Pública · Missas, eventos e avisos',
     icon: CalendarRange,
   },
   {
     id: 'parish',
-    label: 'Dados da Paróquia',
-    description: 'Informações institucionais',
+    label: 'Dados Institucionais',
+    description: 'Comunidades, clérigos e secretaria',
     icon: Church,
   },
   {
@@ -62,6 +65,7 @@ const AREA_OPTIONS: Array<{
 
 export function AreaSelector({
   variant = 'default',
+  compact = false,
   onAreaChange,
 }: AreaSelectorProps = {}) {
   const pathname = usePathname();
@@ -70,8 +74,24 @@ export function AreaSelector({
   const { currentArea, setArea } = useAreaStore();
 
   const isDark = variant === 'header-dark';
+  const isMobileTitle = variant === 'mobile-title';
+  const [sheetOpen, setSheetOpen] = useState(false);
 
   const isPastoralAgent = user?.role === 'pastoral_agent';
+
+  useEffect(() => {
+    if (!sheetOpen) return;
+    const prevOverflow = document.body.style.overflow;
+    document.body.style.overflow = 'hidden';
+    const handleKeyDown = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') setSheetOpen(false);
+    };
+    window.addEventListener('keydown', handleKeyDown);
+    return () => {
+      document.body.style.overflow = prevOverflow;
+      window.removeEventListener('keydown', handleKeyDown);
+    };
+  }, [sheetOpen]);
 
   // Derive current effective area from pathname
   const effectiveArea: PanelArea = React.useMemo(() => {
@@ -120,6 +140,21 @@ export function AreaSelector({
   };
 
   if (isPastoralAgent) {
+    if (isMobileTitle) {
+      return (
+        <span
+          className={cn(
+            'truncate',
+            compact
+              ? 'text-sm font-medium text-brand-200'
+              : 'text-lg font-bold font-serif tracking-tight text-white'
+          )}
+        >
+          Agenda Pastoral
+        </span>
+      );
+    }
+
     return (
       <div
         className={cn(
@@ -144,6 +179,132 @@ export function AreaSelector({
     AREA_OPTIONS.find((option) => option.id === effectiveArea) ??
     AREA_OPTIONS[2];
   const ActiveIcon = activeOption.icon;
+
+  if (isMobileTitle) {
+    return (
+      <>
+        <button
+          type="button"
+          onClick={() => setSheetOpen(true)}
+          aria-label="Selecionar módulo de gerenciamento"
+          aria-expanded={sheetOpen}
+          className={cn(
+            'inline-flex items-center justify-center rounded-full hover:bg-white/10 active:bg-white/15 transition-colors cursor-pointer min-w-0 shrink-0',
+            compact ? 'gap-1 px-2 py-1 max-w-[52%]' : 'gap-1.5 px-3 py-1 max-w-full'
+          )}
+        >
+          <span
+            className={cn(
+              'truncate',
+              compact
+                ? 'text-sm font-medium text-brand-200'
+                : 'text-lg font-bold font-serif tracking-tight text-white'
+            )}
+          >
+            {activeOption.label}
+          </span>
+          <ChevronDown
+            className={cn(
+              'text-brand-300 shrink-0',
+              compact ? 'w-3.5 h-3.5' : 'w-4 h-4'
+            )}
+          />
+        </button>
+
+        {sheetOpen &&
+          typeof document !== 'undefined' &&
+          createPortal(
+            <div
+              className="fixed inset-0 z-50 lg:hidden flex flex-col justify-end"
+              role="dialog"
+              aria-modal="true"
+              aria-label="Trocar área do painel"
+            >
+              {/* Backdrop */}
+              <div
+                className="fixed inset-0 bg-black/45 backdrop-blur-[2px] animate-in fade-in duration-200"
+                onClick={() => setSheetOpen(false)}
+              />
+
+              {/* Bottom Sheet Panel */}
+              <div className="relative z-10 bg-white rounded-t-3xl shadow-2xl border-t border-zinc-200/80 px-4 pt-3 pb-[calc(1.25rem+env(safe-area-inset-bottom))] space-y-4 animate-in slide-in-from-bottom duration-200">
+                <div className="w-10 h-1.5 rounded-full bg-zinc-300 mx-auto" />
+
+                <div className="px-1">
+                  <h3 className="text-base font-bold text-zinc-900 font-serif">
+                    Trocar Área
+                  </h3>
+                  <p className="text-xs text-zinc-500 mt-0.5">
+                    Escolha o módulo do painel que deseja gerenciar
+                  </p>
+                </div>
+
+                <div className="space-y-2">
+                  {AREA_OPTIONS.map((option) => {
+                    const Icon = option.icon;
+                    const isSelected = effectiveArea === option.id;
+
+                    return (
+                      <button
+                        key={option.id}
+                        type="button"
+                        onClick={() => {
+                          setSheetOpen(false);
+                          handleSelectArea(option.id);
+                        }}
+                        className={cn(
+                          'w-full flex items-center gap-3.5 p-3.5 rounded-2xl border text-left active:scale-[0.99] transition-all cursor-pointer',
+                          isSelected
+                            ? 'border-brand-700/30 bg-brand-50/70'
+                            : 'border-zinc-200/90 bg-zinc-50/50 active:bg-zinc-100/80'
+                        )}
+                      >
+                        <div
+                          className={cn(
+                            'size-11 rounded-xl flex items-center justify-center shrink-0 border',
+                            isSelected
+                              ? 'bg-brand-800 text-white border-brand-800'
+                              : 'bg-[#fef8ed] text-[#B8872E] border-[#f2dfb8]/80'
+                          )}
+                        >
+                          <Icon className="w-5 h-5" />
+                        </div>
+
+                        <div className="flex-1 min-w-0">
+                          <span className="font-semibold text-sm text-zinc-900 block leading-tight">
+                            {option.label}
+                          </span>
+                          <span className="text-xs text-zinc-500 block leading-snug mt-0.5">
+                            {option.description}
+                          </span>
+                        </div>
+
+                        {isSelected && (
+                          <div className="size-6 rounded-full bg-brand-800/10 text-brand-800 flex items-center justify-center shrink-0">
+                            <Check className="w-4 h-4" />
+                          </div>
+                        )}
+                      </button>
+                    );
+                  })}
+                </div>
+
+                <Button
+                  type="button"
+                  variant="outline"
+                  size="lg"
+                  onClick={() => setSheetOpen(false)}
+                  className="w-full"
+                >
+                  Cancelar
+                </Button>
+              </div>
+            </div>,
+            document.body
+          )}
+      </>
+    );
+  }
 
   return (
     <DropdownMenu>

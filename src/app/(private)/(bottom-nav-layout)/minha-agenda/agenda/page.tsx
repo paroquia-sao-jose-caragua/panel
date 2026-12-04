@@ -18,6 +18,7 @@ import {
   Clock,
   ArrowRight,
   ArrowLeft,
+  Plus,
 } from 'lucide-react';
 import dayjs from 'dayjs';
 import 'dayjs/locale/pt-br';
@@ -93,10 +94,20 @@ function MinhaAgendaScheduleContent() {
     return list;
   }, [Math.floor(dayjs(selectedDate).diff(dayjs(), 'day') / 60)]);
 
-  // Month title formatted based on currently selected/centered date, e.g. "Outubro 2026"
-  const monthTitle = useMemo(() => {
-    const raw = dayjs(selectedDate).locale('pt-br').format('MMMM YYYY');
+  // Full date label for desktop calendar header, e.g. "Quinta-feira, 3 de dezembro de 2026"
+  const desktopDateTitle = useMemo(() => {
+    const raw = dayjs(selectedDate)
+      .locale('pt-br')
+      .format('dddd, D [de] MMMM [de] YYYY');
     return raw.charAt(0).toUpperCase() + raw.slice(1);
+  }, [selectedDate]);
+
+  // Compact full date label for mobile calendar header, e.g. "3 de dez, 2026"
+  const mobileDateTitle = useMemo(() => {
+    return dayjs(selectedDate)
+      .locale('pt-br')
+      .format('D [de] MMM, YYYY')
+      .replace('.', '');
   }, [selectedDate]);
 
   const isCurrentSelectedToday = selectedDate === todayStr;
@@ -386,9 +397,9 @@ function MinhaAgendaScheduleContent() {
                 variant="outline"
                 size="xs"
                 onClick={handleGoToToday}
-                className="text-brand-800 bg-brand-50 hover:bg-brand-100 border-brand-200/80"
+                className="bg-white text-zinc-700 border-zinc-200 hover:bg-zinc-50 hover:text-zinc-900"
               >
-                <ArrowLeft className="w-3 h-3 text-brand-700" />
+                <ArrowLeft className="w-3 h-3 text-zinc-500" />
                 <span>Hoje</span>
               </Button>
             )}
@@ -417,8 +428,11 @@ function MinhaAgendaScheduleContent() {
                   className="inline-flex items-center gap-1.5 sm:gap-2 px-2.5 py-1 rounded-full hover:bg-zinc-100 active:bg-zinc-200/70 transition-colors cursor-pointer"
                 >
                   <CalendarIcon className="w-4 h-4 text-zinc-500 shrink-0" />
-                  <span className="text-base font-bold text-zinc-900 tracking-tight capitalize font-serif whitespace-nowrap">
-                    {monthTitle}
+                  <span className="sm:hidden text-base font-bold text-zinc-900 tracking-tight font-serif whitespace-nowrap">
+                    {mobileDateTitle}
+                  </span>
+                  <span className="hidden sm:inline text-lg font-bold text-zinc-900 tracking-tight font-serif whitespace-nowrap">
+                    {desktopDateTitle}
                   </span>
                 </button>
               </PopoverTrigger>
@@ -454,7 +468,22 @@ function MinhaAgendaScheduleContent() {
             </Button>
           </div>
 
-          <div aria-hidden="true" />
+          <div className="justify-self-end">
+            <Button
+              asChild
+              variant="ghost"
+              size="icon-sm"
+              className="rounded-full text-zinc-500 hover:text-zinc-900"
+            >
+              <Link
+                href={ROUTES.MY_AGENDA.NEW_WITH_DATE(selectedDate)}
+                aria-label="Novo agendamento"
+                title="Novo agendamento"
+              >
+                <Plus className="w-4 h-4" />
+              </Link>
+            </Button>
+          </div>
         </div>
 
         {/* Horizontally Rolling Weekday Strip */}
@@ -552,19 +581,8 @@ function MinhaAgendaScheduleContent() {
 
       <div className="px-4 pt-6 pb-8 space-y-6">
 
-        {/* Selected Day Schedule Title */}
-        <section className="space-y-3">
-          <div className="flex items-center justify-between px-1">
-            <h2 className="text-sm font-bold text-zinc-900">
-              {selectedDateLabel}
-            </h2>
-            <span className="text-sm font-medium text-zinc-500">
-              {dayAppointments.length === 1
-                ? '1 atendimento'
-                : `${dayAppointments.length} atendimentos`}
-            </span>
-          </div>
-
+        {/* Selected Day Schedule */}
+        <section className="space-y-4">
           {/* List of day appointments */}
           {isPending ? (
             <div className="space-y-3">
@@ -588,6 +606,17 @@ function MinhaAgendaScheduleContent() {
               {dayAppointments.map((app) => (
                 <AppointmentCard key={app.id} appointment={app} />
               ))}
+            </div>
+          )}
+
+          {!isPending && (
+            <div className="pt-2 flex justify-center sm:justify-end">
+              <Button asChild size="default" className="shadow-2xs">
+                <Link href={ROUTES.MY_AGENDA.NEW_WITH_DATE(selectedDate)}>
+                  <Plus className="w-4 h-4" />
+                  <span>Novo agendamento</span>
+                </Link>
+              </Button>
             </div>
           )}
         </section>

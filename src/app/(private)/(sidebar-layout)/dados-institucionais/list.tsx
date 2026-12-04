@@ -134,9 +134,6 @@ export const CommunitiesList = () => {
                 <h3 className="text-2xl md:text-3xl font-semibold text-zinc-900 leading-tight group-hover:text-[#B8872E] transition-colors">
                   {matriz.name}
                 </h3>
-                <span className="text-[10px] font-bold text-[#B8872E] uppercase tracking-widest">
-                  MATRIZ
-                </span>
               </div>
 
               {/* Description */}

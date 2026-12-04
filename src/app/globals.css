@@ -33,11 +33,11 @@
   --tw-duration: 300ms;
 }
 
-@layer utilities {
-  .bg-brand-gradient {
-    background: linear-gradient(180deg, #18351e 0%, #102415 100%);
-  }
+@utility bg-brand-gradient {
+  background: linear-gradient(180deg, #18351e 0%, #102415 100%);
+}
 
+@layer utilities {
   .antialiased {
     -webkit-font-smoothing: antialiased;
     -moz-osx-font-smoothing: grayscale;

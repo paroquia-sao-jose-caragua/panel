@@ -5,14 +5,16 @@ import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import {
   BarChart3,
+  Bell,
   Building2,
   Calendar,
+  CalendarOff,
   Church,
   FileText,
   Home,
   Lock,
-  Megaphone,
   Menu,
+  Repeat,
   Smartphone,
   Users,
   type LucideIcon,
@@ -85,15 +87,10 @@ export function MobileBottomNav() {
       case 'agenda':
         return [
           {
-            label: 'Início',
-            href: ROUTES.APPOINTMENTS.HOME,
-            icon: Home,
-            exact: true,
-          },
-          {
             label: 'Agenda',
-            href: ROUTES.APPOINTMENTS.AGENDA,
+            href: ROUTES.APPOINTMENTS.HOME,
             icon: Calendar,
+            exact: true,
           },
           {
             label: 'Solicitações',
@@ -101,25 +98,30 @@ export function MobileBottomNav() {
             icon: FileText,
             badge: pendingCount > 0 ? pendingCount : undefined,
           },
+          {
+            label: 'Bloqueios',
+            href: ROUTES.APPOINTMENTS.BLOCKS,
+            icon: CalendarOff,
+          },
         ];
 
       case 'events':
         return [
           {
-            label: 'Início',
+            label: 'Agenda',
             href: ROUTES.CALENDAR.HOME,
-            icon: Home,
+            icon: Calendar,
             exact: true,
           },
           {
-            label: 'Calendário',
-            href: ROUTES.CALENDAR.VIEW,
-            icon: Calendar,
+            label: 'Missas',
+            href: ROUTES.CALENDAR.RECURRING,
+            icon: Repeat,
           },
           {
-            label: 'Banners',
-            href: ROUTES.ANNOUNCEMENTS.HOME,
-            icon: Megaphone,
+            label: 'Avisos',
+            href: ROUTES.NOTICES.HOME,
+            icon: Bell,
           },
         ];
 
