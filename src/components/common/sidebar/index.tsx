@@ -29,6 +29,7 @@ import { AreaSelector } from '@/components/common/header/area-selector';
 import { NavItem } from './nav-item';
 import { Profile } from './profile';
 import { useEffect, useMemo } from 'react';
+import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import useAuthStore from '@/stores/useAuthStore';
 import { useSidebarStore } from '@/stores/useSidebarStore';
@@ -39,6 +40,8 @@ import { cn } from '@/lib/utils';
 import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip';
 import { isAppointmentExpired } from '@/utils/appointment';
 import { isMobileInternalFormPage } from '@/utils/is-mobile-internal-form-page';
+import { getBreadcrumbsForPath } from '@/utils/get-breadcrumbs-for-path';
+import { MobileMenuSheet } from '@/components/common/mobile-menu-sheet';
 
 export const AppSidebar = () => {
   const pathname = usePathname();
@@ -91,66 +94,89 @@ export const AppSidebar = () => {
   }, [pendingAppointments]);
 
   const hideMobileHeader = isMobileInternalFormPage(pathname);
+  const mobileSubBreadcrumbs = useMemo(() => {
+    const all = getBreadcrumbsForPath(pathname);
+    return all.length > 1 ? all.slice(1) : [];
+  }, [pathname]);
 
   return (
-    <Collapsible.Root
-      open={isMobileOpen}
-      onOpenChange={setMobileOpen}
-      className={cn(
-        'print:hidden fixed top-0 right-0 left-0 z-30 flex-col border-b border-brand-700/30 bg-brand-gradient transition-all duration-300',
-        hideMobileHeader ? 'hidden lg:flex' : 'flex',
-        'h-13 data-[state=open]:h-auto data-[state=open]:bottom-0 data-[state=open]:z-50 data-[state=open]:pb-4',
-        'lg:h-auto lg:right-auto lg:bottom-0 lg:z-20 lg:gap-3 lg:border-b-0 lg:border-r lg:pt-4 lg:pb-5',
-        isCollapsed ? 'lg:w-20' : 'lg:w-72'
-      )}
-    >
-      {/* Sidebar Header / Logo */}
-      <div
+    <>
+      <Collapsible.Root
+        open={false}
         className={cn(
-          'flex items-center justify-between gap-2 h-13 shrink-0 px-3.5 lg:h-auto lg:px-5',
-          isCollapsed && 'lg:justify-center lg:px-2'
+          'print:hidden fixed top-0 right-0 left-0 z-30 flex-col border-b border-brand-700/30 bg-brand-gradient transition-all duration-300',
+          hideMobileHeader ? 'hidden lg:flex' : 'flex',
+          'h-13',
+          'lg:h-auto lg:right-auto lg:bottom-0 lg:z-20 lg:gap-3 lg:border-b-0 lg:border-r lg:pt-4 lg:pb-5',
+          isCollapsed ? 'lg:w-20' : 'lg:w-72'
         )}
       >
-        {/* Mobile: Compact Round Icon + Area Selector */}
-        <div className="flex items-center justify-between gap-2.5 flex-1 min-w-0 lg:hidden">
+        {/* Sidebar Header / Logo */}
+        <div
+          className={cn(
+            'flex items-center justify-between gap-2 h-13 shrink-0 px-3.5 lg:h-auto lg:px-5',
+            isCollapsed && 'lg:justify-center lg:px-2'
+          )}
+        >
+          {/* Mobile Header: Always centered (AreaSelector on home, AreaSelector + breadcrumbs on subpages) */}
+          <div className="flex items-center justify-center gap-1 flex-1 min-w-0 lg:hidden">
+            <AreaSelector
+              variant="mobile-title"
+              compact={mobileSubBreadcrumbs.length > 0}
+              onAreaChange={handleClose}
+            />
+
+            {mobileSubBreadcrumbs.length > 0 && (
+              <nav
+                aria-label="Navegação"
+                className="flex items-center gap-1 min-w-0 overflow-hidden"
+              >
+                {mobileSubBreadcrumbs.map((crumb, index) => {
+                  const isLast = index === mobileSubBreadcrumbs.length - 1;
+                  return (
+                    <div
+                      key={`mobile-crumb-${crumb.key}`}
+                      className="flex items-center gap-1 min-w-0"
+                    >
+                      <span className="text-brand-400/70 text-xs shrink-0">
+                        /
+                      </span>
+                      {isLast || !crumb.href || crumb.href === '#' ? (
+                        <span className="text-base font-bold font-serif tracking-tight text-white truncate">
+                          {crumb.title}
+                        </span>
+                      ) : (
+                        <Link
+                          href={crumb.href}
+                          className="text-sm font-medium text-brand-200 hover:text-white truncate transition-colors"
+                        >
+                          {crumb.title}
+                        </Link>
+                      )}
+                    </div>
+                  );
+                })}
+              </nav>
+            )}
+          </div>
+
+          {/* Desktop Logo: Swaps icon/full mark based on isCollapsed */}
           <img
-            src="/logo-icon-212x212.png"
+            src={isCollapsed ? '/logo-icon-212x212.png' : '/logo-mark-dark.png'}
             alt="Paróquia São José"
-            className="size-8 rounded-full shrink-0 object-contain ring-1 ring-white/15"
+            className={cn(
+              'hidden lg:block transition-all duration-200 object-contain',
+              isCollapsed
+                ? 'w-10 h-10 rounded-full shrink-0'
+                : 'h-16 w-auto'
+            )}
           />
-          <AreaSelector variant="header-dark" onAreaChange={handleClose} />
         </div>
 
-        {/* Desktop Logo: Swaps icon/full mark based on isCollapsed */}
-        <img
-          src={isCollapsed ? '/logo-icon-212x212.png' : '/logo-mark-dark.png'}
-          alt="Paróquia São José"
-          className={cn(
-            'hidden lg:block transition-all duration-200 object-contain',
-            isCollapsed
-              ? 'w-10 h-10 rounded-full shrink-0'
-              : 'h-16 w-auto'
-          )}
-        />
-
-        {isMobileOpen && (
-          <Button
-            type="button"
-            variant="ghost"
-            size="icon"
-            onClick={handleClose}
-            className="lg:hidden ml-auto size-9 text-brand-300 hover:text-white hover:bg-brand-700/40 focus-visible:ring-2 focus-visible:ring-brand-400 cursor-pointer shrink-0"
-            aria-label="Fechar menu"
-          >
-            <X className="h-5 w-5" />
-          </Button>
-        )}
-      </div>
-
-      <Collapsible.Content
-        forceMount
-        className="flex flex-1 flex-col gap-4 overflow-y-auto data-[state=closed]:hidden lg:data-[state=closed]:flex px-3"
-      >
+        <Collapsible.Content
+          forceMount
+          className="hidden lg:flex flex-1 flex-col gap-4 overflow-y-auto px-3"
+        >
         <div className="h-px bg-brand-700/30 my-1 mx-1" />
 
         {/* Area 1: AGENDA PASTORAL */}
@@ -164,24 +190,13 @@ export const AppSidebar = () => {
                 </div>
               )}
               <NavItem
-                title="Início"
-                icon={Home}
+                title="Agenda"
+                icon={Calendar}
                 exactMatch
                 links={[
                   {
-                    title: 'Início',
-                    href: ROUTES.APPOINTMENTS.HOME,
-                  },
-                ]}
-                onLinkClick={handleClose}
-              />
-              <NavItem
-                title="Agenda"
-                icon={Calendar}
-                links={[
-                  {
                     title: 'Agenda',
-                    href: ROUTES.APPOINTMENTS.AGENDA,
+                    href: ROUTES.APPOINTMENTS.HOME,
                   },
                 ]}
                 onLinkClick={handleClose}
@@ -279,11 +294,11 @@ export const AppSidebar = () => {
                     </div>
                   )}
                   <NavItem
-                    title="Pauta de atendimentos"
+                    title="Pauta de agendamentos"
                     icon={FileSpreadsheet}
                     links={[
                       {
-                        title: 'Pauta de atendimentos',
+                        title: 'Pauta de agendamentos',
                         href: ROUTES.APPOINTMENTS.REPORT,
                       },
                     ]}
@@ -295,47 +310,35 @@ export const AppSidebar = () => {
           </div>
         )}
 
-        {/* Area 2: PROGRAMAÇÃO & EVENTOS */}
+        {/* Area 2: AGENDA PAROQUIAL */}
         {effectiveArea === 'events' && (
           <div className="space-y-4">
-            {/* Group 1: Programação & Eventos */}
+            {/* Group 1: Agenda Paroquial */}
             <div className="space-y-1">
               {!isCollapsed && (
                 <div className="px-3 pt-1 pb-1 text-[11px] font-semibold uppercase tracking-wider text-white/60">
-                  Programação & Eventos
+                  Agenda Paroquial
                 </div>
               )}
               <NavItem
-                title="Início"
-                icon={Home}
+                title="Agenda"
+                icon={Calendar}
                 exactMatch
                 links={[
                   {
-                    title: 'Início',
+                    title: 'Agenda',
                     href: ROUTES.CALENDAR.HOME,
                   },
                 ]}
                 onLinkClick={handleClose}
               />
               <NavItem
-                title="Calendário Paroquial"
-                icon={Calendar}
-                exactMatch
-                links={[
-                  {
-                    title: 'Calendário Paroquial',
-                    href: ROUTES.CALENDAR.VIEW,
-                  },
-                ]}
-                onLinkClick={handleClose}
-              />
-              <NavItem
-                title="Programação Recorrente"
+                title="Missas Recorrentes"
                 icon={Repeat}
                 exactMatch
                 links={[
                   {
-                    title: 'Programação Recorrente',
+                    title: 'Missas Recorrentes',
                     href: ROUTES.CALENDAR.RECURRING,
                   },
                 ]}
@@ -352,6 +355,18 @@ export const AppSidebar = () => {
                   Comunicação & Avisos
                 </div>
               )}
+              <NavItem
+                title="Mural de Avisos"
+                icon={Bell}
+                exactMatch
+                links={[
+                  {
+                    title: 'Mural de Avisos',
+                    href: ROUTES.NOTICES.HOME,
+                  },
+                ]}
+                onLinkClick={handleClose}
+              />
               <NavItem
                 title="Banners"
                 icon={Megaphone}
@@ -376,18 +391,6 @@ export const AppSidebar = () => {
                 ]}
                 onLinkClick={handleClose}
               />
-              <NavItem
-                title="Mural de Avisos"
-                icon={Bell}
-                exactMatch
-                links={[
-                  {
-                    title: 'Mural de Avisos',
-                    href: ROUTES.NOTICES.HOME,
-                  },
-                ]}
-                onLinkClick={handleClose}
-              />
             </div>
           </div>
         )}
@@ -398,7 +401,7 @@ export const AppSidebar = () => {
             <div className="space-y-1">
               {!isCollapsed && (
                 <div className="px-3 pt-1 pb-1 text-[11px] font-semibold uppercase tracking-wider text-white/60">
-                  Dados da Paróquia
+                  Dados Institucionais
                 </div>
               )}
               <NavItem
@@ -564,7 +567,10 @@ export const AppSidebar = () => {
             )}
           </div>
         </div>
-      </Collapsible.Content>
-    </Collapsible.Root>
+        </Collapsible.Content>
+      </Collapsible.Root>
+
+      <MobileMenuSheet />
+    </>
   );
 };

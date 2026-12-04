@@ -14,14 +14,16 @@ export default function Churches() {
       />
       
       <main className="max-w-325 w-full px-4 pt-4 pb-16 lg:col-start-2 lg:px-8 lg:pt-8 mx-auto">
-        <TypographyH1>Bem-vindo à Paróquia São José!</TypographyH1>
+        <div className="hidden lg:block">
+          <TypographyH1>Bem-vindo à Paróquia São José!</TypographyH1>
 
-        <Describe>
-          Gerencie as igrejas da sua paróquia, adicione novas igrejas, edite
-          informações existentes e mantenha os dados atualizados.
-        </Describe>
+          <Describe>
+            Gerencie as igrejas da sua paróquia, adicione novas igrejas, edite
+            informações existentes e mantenha os dados atualizados.
+          </Describe>
+        </div>
 
-        <div className="py-6">
+        <div className="pt-2 pb-6 lg:py-6">
           <CommunitiesList />
         </div>
       </main>

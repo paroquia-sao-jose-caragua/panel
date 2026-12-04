@@ -57,7 +57,7 @@ export const ROUTES = {
   },
   CALENDAR: {
     HOME: '/programacao-e-eventos',
-    VIEW: '/programacao-e-eventos/calendario',
+    VIEW: '/programacao-e-eventos',
     RECURRING: '/programacao-e-eventos/programacao-recorrente',
     ADD_EVENT: '/programacao-e-eventos/adicionar-evento',
     ADD_EVENT_WITH_DATE: (date: string) =>
@@ -72,7 +72,7 @@ export const ROUTES = {
   PASTORALS: '/dados-institucionais/pastorais',
   APPOINTMENTS: {
     HOME: '/agenda-pastoral',
-    AGENDA: '/agenda-pastoral/agenda',
+    AGENDA: '/agenda-pastoral',
     AGENDA_EDIT: (id: string) => `/agenda-pastoral/agenda/editar/${id}`,
     MANAGE: '/agenda-pastoral/gerenciar',
     LIST: '/agenda-pastoral/solicitacoes',

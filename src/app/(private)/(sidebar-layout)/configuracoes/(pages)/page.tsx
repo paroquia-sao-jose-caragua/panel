@@ -51,8 +51,8 @@ export default function SettingsHubPage() {
 
       <main className="max-w-325 w-full px-4 pt-4 pb-16 lg:col-start-2 lg:px-8 lg:pt-8 mx-auto space-y-8">
 
-      {/* Page Header */}
-      <div>
+      {/* Page Header (Desktop only; mobile uses centered AreaSelector header) */}
+      <div className="hidden lg:block">
         <TypographyH1>Configurações</TypographyH1>
         <Describe className="mt-1">
           Gerencie a segurança da sua conta, o controle de acessos dos usuários e os dispositivos conectados.

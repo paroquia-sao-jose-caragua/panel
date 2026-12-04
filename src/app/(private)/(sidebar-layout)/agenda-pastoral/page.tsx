@@ -1,39 +1,33 @@
 'use client';
 
-import React, { useMemo, useState } from 'react';
+import React, {
+  useState,
+  useMemo,
+  useRef,
+  useEffect,
+  useCallback,
+  Suspense,
+} from 'react';
 import Link from 'next/link';
-import { useRouter } from 'next/navigation';
+import { useRouter, useSearchParams } from 'next/navigation';
 import dayjs from 'dayjs';
 import 'dayjs/locale/pt-br';
+import { ptBR } from 'react-day-picker/locale';
 import {
-  Calendar,
-  CalendarDays,
-  FileText,
-  Lock,
-  ArrowRight,
+  CalendarCheck,
+  ChevronLeft,
   ChevronRight,
-  MoreHorizontal,
-  CalendarPlus,
-  Clock,
-  User,
-  MessageCircle,
-  XCircle,
+  Filter,
   Plus,
-  CheckCircle2,
-  Pencil,
+  X,
+  Calendar as CalendarIcon,
+  Clock,
+  ArrowLeft,
 } from 'lucide-react';
 import { AppHeader } from '@/components/common/header';
-import { TypographyH1 } from '@/components/ui/typography/h1';
 import { Button } from '@/components/ui/button';
+import { Skeleton } from '@/components/ui/skeleton';
 import { Badge } from '@/components/ui/badge';
-import { Spinner } from '@/components/ui/spinner';
-import {
-  DropdownMenu,
-  DropdownMenuContent,
-  DropdownMenuItem,
-  DropdownMenuSeparator,
-  DropdownMenuTrigger,
-} from '@/components/ui/dropdown-menu';
 import {
   Dialog,
   DialogBody,
@@ -43,171 +37,405 @@ import {
   DialogHeader,
   DialogTitle,
 } from '@/components/ui/dialog';
-import { Input } from '@/components/ui/input';
+import {
+  Popover,
+  PopoverContent,
+  PopoverTrigger,
+} from '@/components/ui/popover';
+import { Calendar } from '@/components/ui/calendar';
 import { FieldGroup } from '@/components/ui/field';
+import { Select, SelectItem } from '@/components/common/select';
+import { Input } from '@/components/ui/input';
+import { BackButton } from '@/components/common/back-button';
 import {
   useAppointments,
   usePastoralAgents,
   useAppointmentServices,
   useMyPastoralAgent,
 } from '@/api/appointments/use-appointments';
-import { getAgentBlockedDates } from '@/api/appointments/agents';
-import { useQuery } from '@tanstack/react-query';
+import { AppointmentCalendarItem } from '@/components/features/appointments/appointment-calendar-item';
+import { NewAppointmentTrigger } from '@/components/features/appointments/new-appointment-trigger';
 import type { Appointment } from '@/entities/appointment';
 import { ROUTES } from '@/constants/routes';
 import useAuthStore from '@/stores/useAuthStore';
 import { cn } from '@/lib/utils';
-import { Describe } from '@/components/ui/typography/describe';
-import { isAppointmentExpired } from '@/utils/appointment';
 
-export default function AppointmentsDashboardPage() {
+dayjs.locale('pt-br');
+
+function AppointmentsAgendaContent() {
   const router = useRouter();
-  const { user } = useAuthStore();
+  const searchParams = useSearchParams();
+  const queryDate = searchParams?.get('date');
 
+  const { user } = useAuthStore();
   const isPastoralAgent = user?.role === 'pastoral_agent';
   const isStaffSecretaryOrAdmin =
     user?.role === 'admin' || user?.role === 'secretary';
 
   const { agent: myAgent } = useMyPastoralAgent(isPastoralAgent);
-  const { agents } = usePastoralAgents();
-  const { services } = useAppointmentServices();
+  const { agents, isPending: isLoadingAgents } = usePastoralAgents();
+  const { services, isPending: isLoadingServices } = useAppointmentServices();
 
   const todayStr = useMemo(() => dayjs().format('YYYY-MM-DD'), []);
-  const in7DaysStr = useMemo(
-    () => dayjs().add(7, 'day').format('YYYY-MM-DD'),
-    []
-  );
 
-  // Greeting & Date formatting
-  const greeting = useMemo(() => {
-    const hour = dayjs().hour();
-    if (hour < 12) return 'Bom dia';
-    if (hour < 18) return 'Boa tarde';
-    return 'Boa noite';
-  }, []);
-
-  const formattedDate = useMemo(() => {
-    const raw = dayjs().locale('pt-br').format('dddd, D [de] MMMM [de] YYYY');
-    return raw.charAt(0).toUpperCase() + raw.slice(1);
-  }, []);
-
-  const userFirstName = useMemo(() => {
-    if (!user?.name) return 'Giselle';
-    return user.name.split(' ')[0];
-  }, [user?.name]);
-
-  // Appointments for today and the next 7 days
-  const effectiveAgentId = isPastoralAgent ? myAgent?.id : undefined;
-
-  const { appointments: upcomingAppointments, isPending: isLoadingUpcoming, updateStatus } =
-    useAppointments({
-      startDate: todayStr,
-      endDate: in7DaysStr,
-      status: 'confirmed',
-      agentId: effectiveAgentId,
-    });
-
-  // Pending requests count (only future requests)
-  const { appointments: pendingAppointments, isPending: isLoadingPending } =
-    useAppointments({
-      status: 'pending',
-      agentId: effectiveAgentId,
-    });
-
-  const futurePendingAppointments = useMemo(() => {
-    if (!pendingAppointments) return [];
-    return pendingAppointments.filter(
-      (app) => app.status === 'pending' && !isAppointmentExpired(app)
-    );
-  }, [pendingAppointments]);
-
-  // Query all active blocks
-  const { data: activeBlocks, isPending: isLoadingBlocks } = useQuery({
-    queryKey: ['active-blocks-count', agents?.map((a) => a.id).join(',')],
-    queryFn: async () => {
-      if (!agents || agents.length === 0) return [];
-      let total = 0;
-      await Promise.all(
-        agents.map(async (ag) => {
-          try {
-            const res = await getAgentBlockedDates(ag.id);
-            if (res?.blockedDates) {
-              const active = res.blockedDates.filter((b) =>
-                dayjs(b.blockedDate).isAfter(dayjs().subtract(1, 'day'))
-              );
-              total += active.length;
-            }
-          } catch {
-            // ignore
-          }
-        })
-      );
-      return total;
-    },
-    enabled: !!agents && agents.length > 0,
+  // Selected date state (defaults to queryDate if valid, otherwise today)
+  const [selectedDate, setSelectedDate] = useState<string>(() => {
+    if (queryDate && dayjs(queryDate).isValid()) {
+      return queryDate;
+    }
+    return dayjs().format('YYYY-MM-DD');
   });
 
-  // Today's appointments
-  const todayAppointments = useMemo(() => {
-    if (!upcomingAppointments) return [];
-    return upcomingAppointments
-      .filter((app) => app.appointmentDate === todayStr)
-      .sort((a, b) => (a.startTime || '').localeCompare(b.startTime || ''));
-  }, [upcomingAppointments, todayStr]);
+  const selectedDateRef = useRef(selectedDate);
+  useEffect(() => {
+    selectedDateRef.current = selectedDate;
+  }, [selectedDate]);
 
-  // Next 5 upcoming days
-  const nextDays = useMemo(() => {
-    return Array.from({ length: 5 }).map((_, index) => {
-      const dateObj = dayjs().add(index + 1, 'day').locale('pt-br');
-      const dateString = dateObj.format('YYYY-MM-DD');
+  // Strip scrolling and element refs
+  const scrollContainerRef = useRef<HTMLDivElement>(null);
+  const dayRefs = useRef<Map<string, HTMLButtonElement>>(new Map());
+  const isProgrammaticScroll = useRef<boolean>(false);
+  const scrollTimeoutRef = useRef<NodeJS.Timeout | null>(null);
 
-      const count = (upcomingAppointments || []).filter(
-        (app) => app.appointmentDate === dateString
-      ).length;
+  // Desktop mouse dragging support
+  const isMouseDownRef = useRef<boolean>(false);
+  const startXRef = useRef<number>(0);
+  const scrollLeftStartRef = useRef<number>(0);
+  const hasDraggedRef = useRef<boolean>(false);
 
-      return {
-        date: dateString,
-        dayNum: dateObj.format('DD'),
-        monthShort: dateObj.format('MMM').replace('.', '').toUpperCase(),
-        dayOfWeek: dateObj.format('dddd'),
-        count,
-      };
-    });
-  }, [upcomingAppointments]);
+  // Calendar popover state
+  const [openCalendarPicker, setOpenCalendarPicker] = useState(false);
 
-  // Category statistics breakdown
-  const [categoryTimeRange, setCategoryTimeRange] = useState<'7' | '30' | 'month'>('7');
+  // Secondary filters state
+  const [filters, setFilters] = useState<{
+    agentId?: string;
+    serviceId?: string;
+  }>({});
+  const [openFilter, setOpenFilter] = useState(false);
+  const [tempAgentId, setTempAgentId] = useState<string>('all');
+  const [tempServiceId, setTempServiceId] = useState<string>('all');
 
-  const categoryStats = useMemo(() => {
-    const list = upcomingAppointments || [];
-    const counts: Record<string, number> = {};
-
-    list.forEach((app) => {
-      const catName = app.service?.title || 'Geral';
-      counts[catName] = (counts[catName] || 0) + 1;
-    });
-
-    const total = Object.values(counts).reduce((a, b) => a + b, 0);
-
-    return Object.entries(counts).map(([name, count]) => ({
-      name,
-      count,
-      percentage: total > 0 ? Math.round((count / total) * 100) : 0,
-    }));
-  }, [upcomingAppointments]);
-
-  // Cancel Appointment state
+  // Cancellation and WhatsApp state
   const [cancellingAppointment, setCancellingAppointment] =
     useState<Appointment | null>(null);
   const [cancellationReason, setCancellationReason] = useState('');
-  const [isCancelling, setIsCancelling] = useState(false);
+  const [processingAppointmentId, setProcessingAppointmentId] = useState<
+    string | null
+  >(null);
 
+  // Rolling list of days (past 60 to next 120 days)
+  const daysList = useMemo(() => {
+    const today = dayjs();
+    const selected = dayjs(selectedDate);
+    const defaultStart = today.subtract(60, 'day');
+    const defaultEnd = today.add(120, 'day');
+
+    const start = selected.isBefore(defaultStart)
+      ? selected.subtract(30, 'day')
+      : defaultStart;
+    const end = selected.isAfter(defaultEnd)
+      ? selected.add(30, 'day')
+      : defaultEnd;
+
+    const count = end.diff(start, 'day');
+    const list = [];
+    for (let i = 0; i <= count; i++) {
+      list.push(start.add(i, 'day'));
+    }
+    return list;
+  }, [Math.floor(dayjs(selectedDate).diff(dayjs(), 'day') / 60)]);
+
+  // Stable query window of appointments around current date
+  const { queryStartDate, queryEndDate } = useMemo(() => {
+    const d = dayjs(selectedDate);
+    return {
+      queryStartDate: d.subtract(45, 'day').format('YYYY-MM-DD'),
+      queryEndDate: d.add(75, 'day').format('YYYY-MM-DD'),
+    };
+  }, [Math.floor(dayjs(selectedDate).diff(dayjs(), 'day') / 45)]);
+
+  const effectiveAgentId = isPastoralAgent ? myAgent?.id : filters.agentId;
+
+  // Query appointments for the visible window
+  const { appointments, isPending, updateStatus } = useAppointments({
+    startDate: queryStartDate,
+    endDate: queryEndDate,
+    status: 'confirmed',
+    agentId: effectiveAgentId,
+  });
+
+  // Client-side filtering by service if selected
+  const filteredAppointments = useMemo(() => {
+    let list = (appointments || []).filter(
+      (app) => app.status === 'confirmed'
+    );
+    if (filters.serviceId) {
+      list = list.filter((app) => app.serviceId === filters.serviceId);
+    }
+    return list;
+  }, [appointments, filters.serviceId]);
+
+  // Appointment counts per date for horizontal strip indicators
+  const confirmedByDate = useMemo(() => {
+    const map = new Map<string, number>();
+    filteredAppointments.forEach((app) => {
+      if (app.appointmentDate) {
+        map.set(
+          app.appointmentDate,
+          (map.get(app.appointmentDate) || 0) + 1
+        );
+      }
+    });
+    return map;
+  }, [filteredAppointments]);
+
+  // Appointments for the currently selected day
+  const dayAppointments = useMemo(() => {
+    return filteredAppointments
+      .filter((app) => app.appointmentDate === selectedDate)
+      .sort((a, b) => (a.startTime || '').localeCompare(b.startTime || ''));
+  }, [filteredAppointments, selectedDate]);
+
+  // Full date label for desktop calendar header, e.g. "Quinta-feira, 3 de dezembro de 2026"
+  const desktopDateTitle = useMemo(() => {
+    const raw = dayjs(selectedDate)
+      .locale('pt-br')
+      .format('dddd, D [de] MMMM [de] YYYY');
+    return raw.charAt(0).toUpperCase() + raw.slice(1);
+  }, [selectedDate]);
+
+  // Compact full date label for mobile calendar header, e.g. "3 de dez, 2026"
+  const mobileDateTitle = useMemo(() => {
+    return dayjs(selectedDate)
+      .locale('pt-br')
+      .format('D [de] MMM, YYYY')
+      .replace('.', '');
+  }, [selectedDate]);
+
+  // Formatted label for selected date, e.g. "Sábado, 3 de outubro"
+  const selectedDateLabel = useMemo(() => {
+    const d = dayjs(selectedDate).locale('pt-br');
+    const raw = d.format('dddd, D [de] MMMM');
+    return raw.charAt(0).toUpperCase() + raw.slice(1);
+  }, [selectedDate]);
+
+  const isCurrentSelectedToday = selectedDate === todayStr;
+  const hasActiveFilters = Boolean(filters.agentId || filters.serviceId);
+
+  // Center a given date element in the container
+  const centerDateInView = useCallback(
+    (dateStr: string, smooth: boolean = true) => {
+      const container = scrollContainerRef.current;
+      const element = dayRefs.current.get(dateStr);
+      if (!container || !element) return;
+
+      isProgrammaticScroll.current = true;
+      if (scrollTimeoutRef.current) {
+        clearTimeout(scrollTimeoutRef.current);
+      }
+
+      const containerRect = container.getBoundingClientRect();
+      const elementRect = element.getBoundingClientRect();
+      const containerCenter = containerRect.left + containerRect.width / 2;
+      const elementCenter = elementRect.left + elementRect.width / 2;
+      const diff = elementCenter - containerCenter;
+
+      if (Math.abs(diff) > 1) {
+        container.scrollTo({
+          left: container.scrollLeft + diff,
+          behavior: smooth ? 'smooth' : ('instant' as ScrollBehavior),
+        });
+      }
+
+      scrollTimeoutRef.current = setTimeout(
+        () => {
+          isProgrammaticScroll.current = false;
+        },
+        smooth ? 450 : 100
+      );
+    },
+    []
+  );
+
+  // Initial centering
+  useEffect(() => {
+    const targetDate =
+      queryDate && dayjs(queryDate).isValid()
+        ? queryDate
+        : selectedDateRef.current;
+
+    const frame = requestAnimationFrame(() => {
+      centerDateInView(targetDate, false);
+    });
+    const timer = setTimeout(() => {
+      centerDateInView(targetDate, false);
+    }, 100);
+    const timer2 = setTimeout(() => {
+      centerDateInView(targetDate, false);
+    }, 250);
+
+    return () => {
+      cancelAnimationFrame(frame);
+      clearTimeout(timer);
+      clearTimeout(timer2);
+    };
+  }, [centerDateInView, queryDate]);
+
+  // Sync when query parameter 'date' changes
+  useEffect(() => {
+    if (queryDate && dayjs(queryDate).isValid()) {
+      setSelectedDate(queryDate);
+      centerDateInView(queryDate, false);
+    }
+  }, [queryDate, centerDateInView]);
+
+  // Center date on window resize
+  useEffect(() => {
+    const handleResize = () => {
+      centerDateInView(selectedDateRef.current, false);
+    };
+    window.addEventListener('resize', handleResize);
+    return () => window.removeEventListener('resize', handleResize);
+  }, [centerDateInView]);
+
+  // Click on a date in the strip
+  const handleDateClick = useCallback(
+    (dateStr: string) => {
+      if (hasDraggedRef.current) return;
+      setSelectedDate(dateStr);
+      centerDateInView(dateStr, true);
+    },
+    [centerDateInView]
+  );
+
+  // Chevron step back/forward
+  const handlePrevDay = useCallback(() => {
+    const prevDate = dayjs(selectedDateRef.current)
+      .subtract(1, 'day')
+      .format('YYYY-MM-DD');
+    setSelectedDate(prevDate);
+    centerDateInView(prevDate, true);
+  }, [centerDateInView]);
+
+  const handleNextDay = useCallback(() => {
+    const nextDate = dayjs(selectedDateRef.current)
+      .add(1, 'day')
+      .format('YYYY-MM-DD');
+    setSelectedDate(nextDate);
+    centerDateInView(nextDate, true);
+  }, [centerDateInView]);
+
+  const handlePrevMonth = useCallback(() => {
+    const prevMonthDate = dayjs(selectedDateRef.current)
+      .subtract(1, 'month')
+      .format('YYYY-MM-DD');
+    setSelectedDate(prevMonthDate);
+    requestAnimationFrame(() => centerDateInView(prevMonthDate, true));
+  }, [centerDateInView]);
+
+  const handleNextMonth = useCallback(() => {
+    const nextMonthDate = dayjs(selectedDateRef.current)
+      .add(1, 'month')
+      .format('YYYY-MM-DD');
+    setSelectedDate(nextMonthDate);
+    requestAnimationFrame(() => centerDateInView(nextMonthDate, true));
+  }, [centerDateInView]);
+
+  const handleGoToToday = useCallback(() => {
+    setSelectedDate(todayStr);
+    centerDateInView(todayStr, true);
+  }, [todayStr, centerDateInView]);
+
+  // Scroll detection
+  const handleScroll = useCallback(() => {
+    if (isProgrammaticScroll.current) return;
+
+    if (scrollTimeoutRef.current) {
+      clearTimeout(scrollTimeoutRef.current);
+    }
+
+    scrollTimeoutRef.current = setTimeout(() => {
+      if (isProgrammaticScroll.current) return;
+
+      const container = scrollContainerRef.current;
+      if (!container) return;
+
+      const containerRect = container.getBoundingClientRect();
+      const containerCenter = containerRect.left + containerRect.width / 2;
+
+      let closestDate = selectedDateRef.current;
+      let minDistance = Infinity;
+
+      dayRefs.current.forEach((el, dateStr) => {
+        const elRect = el.getBoundingClientRect();
+        const elCenter = elRect.left + elRect.width / 2;
+        const distance = Math.abs(elCenter - containerCenter);
+        if (distance < minDistance) {
+          minDistance = distance;
+          closestDate = dateStr;
+        }
+      });
+
+      if (closestDate && closestDate !== selectedDateRef.current) {
+        setSelectedDate(closestDate);
+      }
+    }, 100);
+  }, []);
+
+  // Mouse drag handlers
+  const handleMouseDown = (e: React.MouseEvent) => {
+    const container = scrollContainerRef.current;
+    if (!container) return;
+    isMouseDownRef.current = true;
+    startXRef.current = e.pageX - container.offsetLeft;
+    scrollLeftStartRef.current = container.scrollLeft;
+    hasDraggedRef.current = false;
+  };
+
+  const handleMouseMove = (e: React.MouseEvent) => {
+    if (!isMouseDownRef.current) return;
+    const container = scrollContainerRef.current;
+    if (!container) return;
+    const x = e.pageX - container.offsetLeft;
+    const walk = x - startXRef.current;
+    if (Math.abs(walk) > 5) {
+      hasDraggedRef.current = true;
+    }
+    container.scrollLeft = scrollLeftStartRef.current - walk;
+  };
+
+  const handleMouseUpOrLeave = () => {
+    if (isMouseDownRef.current) {
+      isMouseDownRef.current = false;
+      if (hasDraggedRef.current) {
+        handleScroll();
+      }
+    }
+  };
+
+  // Filter dialog handlers
+  const handleApplyFilter = () => {
+    setFilters({
+      agentId: tempAgentId === 'all' ? undefined : tempAgentId,
+      serviceId: tempServiceId === 'all' ? undefined : tempServiceId,
+    });
+    setOpenFilter(false);
+  };
+
+  const handleClearFilter = () => {
+    setFilters({});
+    setTempAgentId('all');
+    setTempServiceId('all');
+    setOpenFilter(false);
+  };
+
+  // Cancellation submission
   const handleCancelSubmit = async () => {
     if (!cancellingAppointment) return;
     const finalReason =
       cancellationReason.trim() || 'Houve um imprevisto na agenda pastoral';
 
-    setIsCancelling(true);
+    setProcessingAppointmentId(cancellingAppointment.id);
     try {
       await updateStatus({
         id: cancellingAppointment.id,
@@ -223,373 +451,429 @@ export default function AppointmentsDashboardPage() {
         router.push(ROUTES.APPOINTMENTS.WHATSAPP(cancelledId, 'cancellation'));
       }
     } finally {
-      setIsCancelling(false);
+      setProcessingAppointmentId(null);
     }
   };
 
   return (
     <>
-      <AppHeader />
+      <AppHeader
+        links={[
+          {
+            key: 'agenda-pastoral',
+            href: ROUTES.APPOINTMENTS.HOME,
+            title: 'Agenda Pastoral',
+            icon: CalendarCheck,
+          },
+        ]}
+      />
 
-      <main className="max-w-325 w-full px-4 pt-4 pb-16 lg:col-start-2 lg:px-8 lg:pt-8 mx-auto space-y-8">
-        {/* Top Greeting Header */}
-        <div className="flex flex-col md:flex-row md:items-start justify-between gap-4">
-          <div>
-            <TypographyH1>
-              {greeting}, {userFirstName}!
-            </TypographyH1>
-            <Describe>
-              Veja o que precisa de atenção hoje e mantenha a agenda pastoral sempre organizada.
-            </Describe>
+      {/* 1. Sticky Full-Width Horizontal Date Strip Navigation */}
+      <section className="sticky top-13 lg:top-16 z-20 w-full bg-white/95 backdrop-blur-md border-b border-t-0 border-x-0 rounded-none border-zinc-200/90 shadow-2xs px-4 py-3 sm:px-6 sm:py-3.5 lg:px-8 space-y-2.5 overflow-x-clip">
+        {/* Top Bar of Date Strip: Left "Hoje" back button, perfectly centered "< [icon month] >" */}
+        <div className="grid grid-cols-[1fr_auto_1fr] items-center gap-2">
+          <div className="justify-self-start">
+            {!isCurrentSelectedToday && (
+              <Button
+                type="button"
+                variant="outline"
+                size="xs"
+                onClick={handleGoToToday}
+                className="bg-white text-zinc-700 border-zinc-200 hover:bg-zinc-50 hover:text-zinc-900"
+              >
+                <ArrowLeft className="w-3 h-3 text-zinc-500" />
+                <span>Hoje</span>
+              </Button>
+            )}
           </div>
 
-          <div className="flex items-center gap-2 text-zinc-500 text-sm sm:text-sm font-medium bg-white/80 border border-zinc-200/80 px-3.5 py-2 rounded-xl shadow-2xs self-start shrink-0">
-            <Calendar className="w-4 h-4 text-zinc-500 shrink-0" />
-            <span>{formattedDate}</span>
-          </div>
-        </div>
-
-        {/* 3 Summary Cards */}
-        <div className="grid grid-cols-1 md:grid-cols-3 gap-5">
-          {/* Card 1: Hoje */}
-          <div className="bg-white border border-zinc-200/80 rounded-2xl p-6 shadow-xs hover:border-zinc-300 transition-all flex flex-col justify-between gap-5 group">
-            <div className="space-y-2">
-              <div className="flex items-center justify-between gap-2">
-                <h3 className="text-2xl font-semibold text-zinc-900">
-                  Hoje
-                </h3>
-                <div className="size-8 rounded-lg bg-[#fef8ed] text-[#B8872E] flex items-center justify-center shrink-0">
-                  <Calendar className="w-4 h-4" />
-                </div>
-              </div>
-
-              <p className="text-sm text-zinc-600">
-                <span className="font-semibold text-zinc-900">
-                  {todayAppointments.length}
-                </span>{' '}
-                {todayAppointments.length === 1
-                  ? 'agendamento confirmado'
-                  : 'agendamentos confirmados'}
-              </p>
-            </div>
-
-            <Link
-              href={ROUTES.APPOINTMENTS.AGENDA}
-              className="text-sm font-semibold text-zinc-700 group-hover:text-[#11291f] flex items-center gap-1.5 transition-colors pt-2 border-t border-zinc-100"
+          <div className="justify-self-center flex items-center gap-1 sm:gap-1.5">
+            <Button
+              type="button"
+              variant="ghost"
+              size="icon-sm"
+              onClick={handlePrevMonth}
+              aria-label="Mês anterior"
+              className="hidden sm:inline-flex text-zinc-500 hover:text-zinc-900"
             >
-              <span>Ver agenda</span>
-              <ArrowRight className="w-3.5 h-3.5 transition-transform group-hover:translate-x-0.5" />
-            </Link>
-          </div>
+              <ChevronLeft className="w-5 h-5" />
+            </Button>
 
-          {/* Card 2: Solicitações */}
-          <div className="bg-white border border-zinc-200/80 rounded-2xl p-6 shadow-xs hover:border-zinc-300 transition-all flex flex-col justify-between gap-5 group">
-            <div className="space-y-2">
-              <div className="flex items-center justify-between gap-2">
-                <h3 className="text-2xl font-semibold text-zinc-900">
-                  Solicitações
-                </h3>
-                <div className="size-8 rounded-lg bg-[#fef8ed] text-[#B8872E] flex items-center justify-center shrink-0">
-                  <FileText className="w-4 h-4" />
-                </div>
-              </div>
-
-              <p className="text-sm text-zinc-600">
-                <span className="font-semibold text-zinc-900">
-                  {futurePendingAppointments.length}
-                </span>{' '}
-                {futurePendingAppointments.length === 1
-                  ? 'aguardando aprovação'
-                  : 'aguardando aprovação'}
-              </p>
-            </div>
-
-            <Link
-              href={ROUTES.APPOINTMENTS.LIST}
-              className="text-sm font-semibold text-zinc-700 group-hover:text-[#11291f] flex items-center gap-1.5 transition-colors pt-2 border-t border-zinc-100"
+            {/* Popover triggered by clicking icon + month title */}
+            <Popover
+              open={openCalendarPicker}
+              onOpenChange={setOpenCalendarPicker}
             >
-              <span>Ver solicitações</span>
-              <ArrowRight className="w-3.5 h-3.5 transition-transform group-hover:translate-x-0.5" />
-            </Link>
-          </div>
-
-          {/* Card 3: Bloqueios */}
-          <div className="bg-white border border-zinc-200/80 rounded-2xl p-6 shadow-xs hover:border-zinc-300 transition-all flex flex-col justify-between gap-5 group">
-            <div className="space-y-2">
-              <div className="flex items-center justify-between gap-2">
-                <h3 className="text-2xl font-semibold text-zinc-900">
-                  Bloqueios
-                </h3>
-                <div className="size-8 rounded-lg bg-[#fef8ed] text-[#B8872E] flex items-center justify-center shrink-0">
-                  <Lock className="w-4 h-4" />
-                </div>
-              </div>
-
-              <p className="text-sm text-zinc-600">
-                <span className="font-semibold text-zinc-900">
-                  {activeBlocks ?? 0}
-                </span>{' '}
-                {(activeBlocks ?? 0) === 1 ? 'período ativo' : 'períodos ativos'}
-              </p>
-            </div>
-
-            <Link
-              href={ROUTES.APPOINTMENTS.BLOCKS}
-              className="text-sm font-semibold text-zinc-700 group-hover:text-[#11291f] flex items-center gap-1.5 transition-colors pt-2 border-t border-zinc-100"
-            >
-              <span>Gerenciar bloqueios</span>
-              <ArrowRight className="w-3.5 h-3.5 transition-transform group-hover:translate-x-0.5" />
-            </Link>
-          </div>
-        </div>
-
-        {/* Two-Column Layout */}
-        <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
-          {/* Left Column (8 cols): Atendimentos de hoje + Banner + Categorias */}
-          <div className="lg:col-span-8 space-y-6">
-            {/* Card: Atendimentos de hoje */}
-            <div className="bg-white border border-zinc-200/80 rounded-2xl shadow-xs overflow-hidden">
-              <div className="p-5 sm:p-6 border-b border-zinc-100 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-                <div className="flex items-center gap-3">
-                  <h2 className="text-xl font-bold text-zinc-900 font-serif">
-                    Agendamentos de Hoje
-                  </h2>
-                </div>
-
-                <Button
-                  asChild
-                  variant="outline"
-                  size="sm"
-                  className="text-sm gap-1.5 h-8.5 rounded-xl cursor-pointer self-start sm:self-center shadow-2xs hover:bg-zinc-50"
+              <PopoverTrigger asChild>
+                <button
+                  type="button"
+                  title="Escolher uma data específica"
+                  className="inline-flex items-center gap-1.5 sm:gap-2 px-2.5 py-1 rounded-full hover:bg-zinc-100 active:bg-zinc-200/70 transition-colors cursor-pointer"
                 >
-                  <Link href={ROUTES.APPOINTMENTS.AGENDA}>
-                    <span>Ver agenda completa</span>
-                    <ArrowRight className="w-3.5 h-3.5" />
-                  </Link>
+                  <CalendarIcon className="w-4 h-4 text-zinc-500 shrink-0" />
+                  <span className="sm:hidden text-base font-bold text-zinc-900 tracking-tight font-serif whitespace-nowrap">
+                    {mobileDateTitle}
+                  </span>
+                  <span className="hidden sm:inline text-lg font-bold text-zinc-900 tracking-tight font-serif whitespace-nowrap">
+                    {desktopDateTitle}
+                  </span>
+                </button>
+              </PopoverTrigger>
+              <PopoverContent className="w-auto p-0" align="center">
+                <Calendar
+                  mode="single"
+                  selected={dayjs(selectedDate).toDate()}
+                  defaultMonth={dayjs(selectedDate).toDate()}
+                  captionLayout="dropdown"
+                  lang="pt-BR"
+                  locale={ptBR}
+                  onSelect={(date) => {
+                    if (date) {
+                      const dateStr = dayjs(date).format('YYYY-MM-DD');
+                      setSelectedDate(dateStr);
+                      centerDateInView(dateStr, true);
+                      setOpenCalendarPicker(false);
+                    }
+                  }}
+                />
+              </PopoverContent>
+            </Popover>
+
+            <Button
+              type="button"
+              variant="ghost"
+              size="icon-sm"
+              onClick={handleNextMonth}
+              aria-label="Próximo mês"
+              className="hidden sm:inline-flex text-zinc-500 hover:text-zinc-900"
+            >
+              <ChevronRight className="w-5 h-5" />
+            </Button>
+          </div>
+
+          <div className="justify-self-end">
+            <NewAppointmentTrigger
+              date={selectedDate}
+              variant="ghost"
+              iconOnly
+            />
+          </div>
+        </div>
+
+        {/* Rolling Days Strip */}
+        <div className="relative flex items-center gap-1.5">
+          <Button
+            type="button"
+            variant="outline"
+            size="icon-sm"
+            onClick={handlePrevDay}
+            aria-label="Dia anterior"
+            className="hidden sm:flex shrink-0 text-zinc-500 hover:text-zinc-900 shadow-2xs"
+          >
+            <ChevronLeft className="w-4 h-4" />
+          </Button>
+
+          <div
+            ref={scrollContainerRef}
+            onScroll={handleScroll}
+            onMouseDown={handleMouseDown}
+            onMouseMove={handleMouseMove}
+            onMouseUp={handleMouseUpOrLeave}
+            onMouseLeave={handleMouseUpOrLeave}
+            className="flex items-center gap-1.5 overflow-x-auto select-none py-1.5 [-ms-overflow-style:none] [scrollbar-width:none] [&::-webkit-scrollbar]:hidden cursor-grab active:cursor-grabbing flex-1"
+          >
+            {/* Left spacer so the active day centers accurately */}
+            <div
+              className="shrink-0 pointer-events-none"
+              style={{ width: 'calc(50% - 36px)' }}
+              aria-hidden="true"
+            />
+
+            {daysList.map((d) => {
+              const dateStr = d.format('YYYY-MM-DD');
+              const isSelected = dateStr === selectedDate;
+              const hasAppointments = (confirmedByDate.get(dateStr) || 0) > 0;
+              const isToday = dateStr === todayStr;
+
+              const weekDayName = d.locale('pt-br').format('ddd');
+              const capWeekDay =
+                weekDayName.charAt(0).toUpperCase() +
+                weekDayName.slice(1, 3);
+
+              return (
+                <button
+                  key={dateStr}
+                  ref={(el) => {
+                    if (el) {
+                      dayRefs.current.set(dateStr, el);
+                    } else {
+                      dayRefs.current.delete(dateStr);
+                    }
+                  }}
+                  type="button"
+                  onClick={() => handleDateClick(dateStr)}
+                  className={cn(
+                    'flex flex-col items-center py-2 px-2.5 rounded-xl transition-all cursor-pointer relative select-none shrink-0 box-content min-w-[52px]',
+                    isSelected
+                      ? 'bg-[#11291f] text-white shadow-xs scale-105 z-10'
+                      : isToday
+                      ? 'bg-brand-50 text-brand-900 font-semibold border border-brand-200/80 hover:bg-brand-100'
+                      : 'hover:bg-zinc-100 text-zinc-600'
+                  )}
+                >
+                  <span
+                    className={cn(
+                      'text-[10px] font-semibold mb-0.5 tracking-tight',
+                      isSelected ? 'text-[#D6A64A]' : 'text-zinc-400'
+                    )}
+                  >
+                    {capWeekDay}
+                  </span>
+
+                  <span
+                    className={cn(
+                      'text-base font-bold tracking-tight',
+                      isSelected ? 'text-white' : 'text-zinc-800',
+                      isToday && !isSelected && 'text-brand-800 underline'
+                    )}
+                  >
+                    {d.format('DD')}
+                  </span>
+
+                  {/* Indicator dot */}
+                  <span
+                    className={cn(
+                      'w-1.5 h-1.5 rounded-full mt-1 transition-opacity',
+                      isSelected
+                        ? 'bg-[#D6A64A]'
+                        : hasAppointments
+                        ? 'bg-emerald-600'
+                        : 'opacity-0'
+                    )}
+                  />
+                </button>
+              );
+            })}
+
+            {/* Right spacer so the active day centers accurately */}
+            <div
+              className="shrink-0 pointer-events-none"
+              style={{ width: 'calc(50% - 36px)' }}
+              aria-hidden="true"
+            />
+          </div>
+
+          <Button
+            type="button"
+            variant="outline"
+            size="icon-sm"
+            onClick={handleNextDay}
+            aria-label="Próximo dia"
+            className="hidden sm:flex shrink-0 text-zinc-500 hover:text-zinc-900 shadow-2xs"
+          >
+            <ChevronRight className="w-4 h-4" />
+          </Button>
+        </div>
+      </section>
+
+      <main className="max-w-325 w-full px-4 pt-6 sm:pt-7 pb-16 lg:col-start-2 lg:px-8 lg:pt-8 mx-auto">
+
+        {/* Active Filters Tag (Discrete) */}
+        {hasActiveFilters && (
+          <div className="flex items-center flex-wrap gap-2 mb-5">
+            <span className="text-sm font-semibold text-zinc-500 uppercase tracking-wider">
+              Filtro ativo:
+            </span>
+
+            {filters.agentId && (
+              <div className="inline-flex shrink-0 items-center gap-1.5 rounded-xl px-3 py-1 text-sm font-medium text-zinc-800 bg-white border border-zinc-200/80 shadow-2xs">
+                <span className="text-zinc-500">Agente:</span>
+                <span className="font-semibold text-zinc-900">
+                  {agents?.find((a) => a.id === filters.agentId)?.name ||
+                    'Agente'}
+                </span>
+                <Button
+                  type="button"
+                  variant="ghost"
+                  size="icon-xs"
+                  className="text-zinc-400 hover:text-zinc-800 ml-0.5"
+                  onClick={() =>
+                    setFilters((prev) => ({ ...prev, agentId: undefined }))
+                  }
+                >
+                  <X className="h-3 w-3" />
                 </Button>
               </div>
+            )}
 
-              {/* Today's List Content */}
-              <div className="divide-y divide-zinc-100">
-                {isLoadingUpcoming ? (
-                  <div className="p-8 flex items-center justify-center gap-3">
-                    <Spinner className="w-5 h-5 text-zinc-600" />
-                    <span className="text-sm text-zinc-500">
-                      Carregando agendamentos de hoje...
-                    </span>
-                  </div>
-                ) : todayAppointments.length === 0 ? (
-                  <div className="p-10 text-center space-y-2">
-                    <CheckCircle2 className="w-10 h-10 text-emerald-500/70 mx-auto" />
-                    <h4 className="text-md font-bold text-zinc-800">
-                      Nenhum agendamento confirmado para hoje
-                    </h4>
-                    <p className="text-sm text-zinc-500 max-w-sm mx-auto">
-                      A agenda de hoje está livre de compromissos confirmados. Aproveite para verificar a fila de solicitações.
-                    </p>
-                  </div>
-                ) : (
-                  todayAppointments.map((app) => {
-                    const agentName = app.agent?.name
-                      ? `${app.agent.title ? `${app.agent.title} ` : ''}${app.agent.name}`
-                      : 'Agente Pastoral';
-
-                    const serviceTitle =
-                      app.kind === 'commitment'
-                        ? app.title || 'Compromisso Pastoral'
-                        : app.service?.title || 'Atendimento Pastoral';
-
-                    return (
-                      <div
-                        key={app.id}
-                        className="p-4 sm:px-6 flex items-center justify-between gap-4 hover:bg-zinc-50/70 transition-colors"
-                      >
-                        {/* Time */}
-                        <div className="font-bold text-sm text-zinc-900 w-14 shrink-0 font-mono">
-                          {app.startTime || '08:00'}
-                        </div>
-
-                        {/* Service & Agent info */}
-                        <div className="flex-1 min-w-0">
-                          <h4 className="font-semibold text-sm text-zinc-900 truncate">
-                            {serviceTitle}
-                          </h4>
-                          <p className="text-sm text-zinc-500 truncate mt-0.5">
-                            {agentName}
-                            {app.requesterName && (
-                              <span className="text-zinc-400">
-                                {' '}· {app.requesterName}
-                              </span>
-                            )}
-                          </p>
-                        </div>
-
-                        {/* Category pill */}
-                        <div className="hidden sm:block shrink-0">
-                          <span className="inline-flex items-center px-2.5 py-0.5 rounded-full text-sm font-medium bg-zinc-100 text-zinc-700">
-                            {serviceTitle}
-                          </span>
-                        </div>
-
-                        {/* Status pill */}
-                        <div className="shrink-0">
-                          <span className="inline-flex items-center px-2.5 py-0.5 rounded-full text-sm font-semibold bg-emerald-50 text-emerald-800 border border-emerald-200/80">
-                            Confirmado
-                          </span>
-                        </div>
-
-                        {/* Action Menu */}
-                        <DropdownMenu>
-                          <DropdownMenuTrigger asChild>
-                            <Button
-                              variant="ghost"
-                              size="icon-xs"
-                              className="h-8 w-8 text-zinc-400 hover:text-zinc-800 rounded-lg cursor-pointer shrink-0"
-                            >
-                              <MoreHorizontal className="w-4 h-4" />
-                            </Button>
-                          </DropdownMenuTrigger>
-                          <DropdownMenuContent align="end" className="w-52 rounded-xl p-1 z-50">
-                            <DropdownMenuItem asChild>
-                              <Link
-                                href={ROUTES.APPOINTMENTS.DETAILS(app.id)}
-                                className="cursor-pointer text-sm"
-                              >
-                                Ver Detalhes
-                              </Link>
-                            </DropdownMenuItem>
-                            <DropdownMenuItem asChild>
-                              <Link
-                                href={ROUTES.APPOINTMENTS.EDIT(app.id)}
-                                className="cursor-pointer text-sm flex items-center gap-2"
-                              >
-                                <Pencil className="w-3.5 h-3.5" />
-                                <span>
-                                  {app.kind === 'commitment'
-                                    ? 'Editar Compromisso'
-                                    : 'Editar Atendimento'}
-                                </span>
-                              </Link>
-                            </DropdownMenuItem>
-                            {app.requesterPhone && (
-                              <>
-                                <DropdownMenuItem asChild>
-                                  <Link
-                                    href={ROUTES.APPOINTMENTS.WHATSAPP(app.id, 'confirmation')}
-                                    className="cursor-pointer text-sm flex items-center gap-2 text-emerald-700"
-                                  >
-                                    <MessageCircle className="w-3.5 h-3.5" />
-                                    <span>Enviar WhatsApp</span>
-                                  </Link>
-                                </DropdownMenuItem>
-                                <DropdownMenuItem asChild>
-                                  <Link
-                                    href={ROUTES.APPOINTMENTS.WHATSAPP(app.id, 'reminder')}
-                                    className="cursor-pointer text-sm flex items-center gap-2 text-emerald-700"
-                                  >
-                                    <MessageCircle className="w-3.5 h-3.5" />
-                                    <span>Enviar Lembrete</span>
-                                  </Link>
-                                </DropdownMenuItem>
-                              </>
-                            )}
-                            <DropdownMenuSeparator />
-                            <DropdownMenuItem
-                              onClick={() => {
-                                setCancellingAppointment(app);
-                                setCancellationReason('');
-                              }}
-                              className="cursor-pointer text-sm flex items-center gap-2 text-rose-600 focus:text-rose-700"
-                            >
-                              <XCircle className="w-3.5 h-3.5" />
-                              <span>
-                                {app.kind === 'commitment'
-                                  ? 'Cancelar Compromisso'
-                                  : 'Cancelar Atendimento'}
-                              </span>
-                            </DropdownMenuItem>
-                          </DropdownMenuContent>
-                        </DropdownMenu>
-                      </div>
-                    );
-                  })
-                )}
+            {filters.serviceId && (
+              <div className="inline-flex shrink-0 items-center gap-1.5 rounded-xl px-3 py-1 text-sm font-medium text-zinc-800 bg-white border border-zinc-200/80 shadow-2xs">
+                <span className="text-zinc-500">Categoria:</span>
+                <span className="font-semibold text-zinc-900">
+                  {services?.find((s) => s.id === filters.serviceId)?.title ||
+                    'Categoria'}
+                </span>
+                <Button
+                  type="button"
+                  variant="ghost"
+                  size="icon-xs"
+                  className="text-zinc-400 hover:text-zinc-800 ml-0.5"
+                  onClick={() =>
+                    setFilters((prev) => ({ ...prev, serviceId: undefined }))
+                  }
+                >
+                  <X className="h-3 w-3" />
+                </Button>
               </div>
-            </div>
+            )}
 
-            {/* Banner: Precisa adicionar um bloqueio? */}
-            <div className="bg-[#f3f7f4] border border-emerald-950/10 rounded-2xl p-5 sm:p-6 flex flex-col sm:flex-row sm:items-center justify-between gap-4 shadow-2xs">
-              <div className="flex items-start gap-4">
-                <div className="w-12 h-12 rounded-xl bg-emerald-100/90 text-emerald-800 flex items-center justify-center shrink-0">
-                  <CalendarPlus className="w-6 h-6 text-emerald-800" />
-                </div>
-
-                <div>
-                  <h3 className="font-bold text-base text-zinc-900">
-                    Precisa adicionar um bloqueio?
-                  </h3>
-                  <p className="text-sm sm:text-sm text-zinc-600 mt-1 max-w-lg leading-relaxed">
-                    Bloqueie períodos de datas na agenda dos agentes pastorais, como férias, compromissos externos e outros motivos.
-                  </p>
-                </div>
-              </div>
-
-              <Button
-                asChild
-                className="shadow-xs shrink-0 self-start sm:self-center gap-1.5"
-              >
-                <Link href={ROUTES.APPOINTMENTS.BLOCKS_ADD}>
-                  <Plus className="w-4 h-4" />
-                  <span>Novo bloqueio</span>
-                </Link>
-              </Button>
-            </div>
+            <Button
+              type="button"
+              variant="link"
+              size="sm"
+              onClick={handleClearFilter}
+              className="h-auto p-0 text-brand-800 font-semibold ml-1"
+            >
+              Limpar todos
+            </Button>
           </div>
+        )}
 
-          {/* Right Column (4 cols): Próximos dias */}
-          <div className="lg:col-span-4 space-y-6">
-            <div className="bg-white border border-zinc-200/80 rounded-2xl p-5 sm:p-6 shadow-xs space-y-4">
-              <div className="flex items-center gap-3 pb-3 border-b border-zinc-100">
-                <CalendarDays className="w-5 h-5 text-zinc-700 shrink-0" />
-                <h3 className="text-xl font-bold text-zinc-900 font-serif">
-                  Próximos dias
+        {/* Conteúdo do Dia */}
+        <section className="space-y-5">
+          {/* Appointments of Selected Day */}
+          {isPending ? (
+            <div className="space-y-3">
+              <Skeleton className="h-20 w-full rounded-2xl" />
+              <Skeleton className="h-20 w-full rounded-2xl" />
+            </div>
+          ) : dayAppointments.length === 0 ? (
+            /* 7. Dia sem atendimentos */
+            <div className="bg-white border border-dashed border-zinc-200/90 rounded-2xl p-10 sm:p-14 text-center shadow-2xs space-y-3">
+              <div className="w-12 h-12 rounded-full bg-zinc-100 text-zinc-400 flex items-center justify-center mx-auto mb-2">
+                <Clock className="w-6 h-6 text-zinc-400" />
+              </div>
+              <div className="space-y-1">
+                <h3 className="text-base font-semibold text-zinc-900">
+                  Nenhum agendamento confirmado nesta data
                 </h3>
-              </div>
-
-              <div className="divide-y divide-zinc-100">
-                {nextDays.map((day) => (
-                  <Link
-                    key={day.date}
-                    href={`${ROUTES.APPOINTMENTS.AGENDA}?date=${day.date}`}
-                    className="py-3.5 flex items-center justify-between group hover:bg-zinc-50 px-2 -mx-2 rounded-xl transition-colors cursor-pointer"
-                  >
-                    {/* Date Block */}
-                    <div className="flex flex-col items-center justify-center min-w-10">
-                      <span className="text-lg font-bold text-zinc-900 leading-none">
-                        {day.dayNum}
-                      </span>
-                      <span className="text-[10px] font-bold text-zinc-500 uppercase tracking-wider mt-0.5">
-                        {day.monthShort}
-                      </span>
-                    </div>
-
-                    {/* Count */}
-                    <div className="flex-1 text-left px-4">
-                      <span className="text-sm sm:text-sm font-medium text-zinc-700 group-hover:text-zinc-900">
-                        {day.count}{' '}
-                        {day.count === 1 ? 'atendimento' : 'atendimentos'}
-                      </span>
-                    </div>
-
-                    {/* Chevron */}
-                    <ChevronRight className="w-4 h-4 text-zinc-400 group-hover:text-zinc-700 group-hover:translate-x-0.5 transition-all shrink-0" />
-                  </Link>
-                ))}
+                <p className="text-sm sm:text-sm text-zinc-500 max-w-md mx-auto">
+                  Os horários livres continuam disponíveis conforme sua grade semanal.
+                </p>
               </div>
             </div>
-          </div>
-        </div>
+          ) : (
+            /* 6. Cards dos Atendimentos */
+            <ul className="space-y-3">
+              {dayAppointments.map((app) => (
+                <AppointmentCalendarItem
+                  key={app.id}
+                  appointment={app}
+                  onCancel={(appointment) => {
+                    setCancellingAppointment(appointment);
+                    setCancellationReason('');
+                  }}
+                  onOpenWhatsApp={(appointment) => {
+                    router.push(
+                      ROUTES.APPOINTMENTS.WHATSAPP(appointment.id, 'reminder')
+                    );
+                  }}
+                  onOpenDetails={(appointment) => {
+                    router.push(ROUTES.APPOINTMENTS.DETAILS(appointment.id));
+                  }}
+                  isStaff={isStaffSecretaryOrAdmin}
+                />
+              ))}
+            </ul>
+          )}
+
+          {!isPending && (
+            <div className="pt-2 flex justify-center sm:justify-end">
+              <NewAppointmentTrigger date={selectedDate} size="default" />
+            </div>
+          )}
+        </section>
       </main>
+
+      {/* 8. Filtros Dialog */}
+      <Dialog open={openFilter} onOpenChange={setOpenFilter}>
+        <DialogContent className="sm:max-w-md">
+          <DialogHeader>
+            <DialogTitle>Filtros da Agenda</DialogTitle>
+            <DialogDescription>
+              Filtre os agendamentos por agente pastoral responsável ou categoria de atendimento.
+            </DialogDescription>
+          </DialogHeader>
+
+          <DialogBody>
+            <FieldGroup className="gap-4">
+            <div>
+              <label className="text-sm font-semibold text-zinc-700 block mb-1.5">
+                Agente Pastoral
+              </label>
+              <Select
+                name="agentId"
+                placeholder="Todos os agentes pastorais"
+                value={tempAgentId}
+                onValueChange={(val) => setTempAgentId(val)}
+              >
+                <SelectItem value="all" text="Todos os agentes pastorais" />
+                {isLoadingAgents && (
+                  <SelectItem value="loading" text="Carregando agentes..." disabled />
+                )}
+                {!isLoadingAgents &&
+                  (agents || []).map((agent) => (
+                    <SelectItem
+                      key={agent.id}
+                      value={agent.id}
+                      text={`${agent.title ? `${agent.title} ` : ''}${agent.name}`}
+                    />
+                  ))}
+              </Select>
+            </div>
+
+            <div>
+              <label className="text-sm font-semibold text-zinc-700 block mb-1.5">
+                Categoria / Serviço
+              </label>
+              <Select
+                name="serviceId"
+                placeholder="Todas as categorias"
+                value={tempServiceId}
+                onValueChange={(val) => setTempServiceId(val)}
+              >
+                <SelectItem value="all" text="Todas as categorias" />
+                {isLoadingServices && (
+                  <SelectItem value="loading" text="Carregando categorias..." disabled />
+                )}
+                {!isLoadingServices &&
+                  (services || []).map((service) => (
+                    <SelectItem
+                      key={service.id}
+                      value={service.id}
+                      text={service.title}
+                    />
+                  ))}
+              </Select>
+            </div>
+            </FieldGroup>
+          </DialogBody>
+
+          <DialogFooter>
+            <Button variant="outline" type="button" onClick={handleClearFilter}>
+              Limpar Filtros
+            </Button>
+            <Button
+              type="button"
+              className="bg-[#11291f] text-white hover:bg-[#1a3d2e]"
+              onClick={handleApplyFilter}
+              disabled={isPending}
+            >
+              Aplicar Filtros
+            </Button>
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>
 
       {/* Cancellation Dialog */}
       <Dialog
@@ -603,20 +887,36 @@ export default function AppointmentsDashboardPage() {
       >
         <DialogContent className="sm:max-w-md">
           <DialogHeader>
-            <DialogTitle>Cancelar Atendimento</DialogTitle>
+            <DialogTitle>
+              {cancellingAppointment?.kind === 'commitment'
+                ? 'Cancelar Compromisso'
+                : 'Cancelar Atendimento'}
+            </DialogTitle>
             <DialogDescription>
-              Informe o motivo do cancelamento do atendimento de{' '}
-              <strong className="text-zinc-900">
-                {cancellingAppointment?.requesterName || 'Fiel'}
-              </strong>
-              .
+              {cancellingAppointment?.kind === 'commitment' ? (
+                <>
+                  Informe o motivo do cancelamento do compromisso{' '}
+                  <strong className="text-zinc-900">
+                    {cancellingAppointment?.title || 'Compromisso'}
+                  </strong>
+                  .
+                </>
+              ) : (
+                <>
+                  Informe o motivo do cancelamento do atendimento de{' '}
+                  <strong className="text-zinc-900">
+                    {cancellingAppointment?.requesterName || 'Fiel'}
+                  </strong>
+                  .
+                </>
+              )}
             </DialogDescription>
           </DialogHeader>
 
           <DialogBody>
             <FieldGroup>
               <Input
-                name="cancelReason"
+                name="reason"
                 placeholder="Ex: Imprevisto com o sacerdote, recesso paroquial..."
                 value={cancellationReason}
                 onChange={(e) => setCancellationReason(e.target.value)}
@@ -632,7 +932,7 @@ export default function AppointmentsDashboardPage() {
                 setCancellingAppointment(null);
                 setCancellationReason('');
               }}
-              disabled={isCancelling}
+              disabled={!!processingAppointmentId}
             >
               Voltar
             </Button>
@@ -640,7 +940,7 @@ export default function AppointmentsDashboardPage() {
               variant="destructive"
               type="button"
               onClick={handleCancelSubmit}
-              isLoading={isCancelling}
+              isLoading={!!processingAppointmentId}
               loadingText="Cancelando..."
             >
               Confirmar Cancelamento
@@ -649,5 +949,21 @@ export default function AppointmentsDashboardPage() {
         </DialogContent>
       </Dialog>
     </>
+  );
+}
+
+export default function AppointmentsAgendaPage() {
+  return (
+    <Suspense
+      fallback={
+        <div className="max-w-325 w-full px-4 pt-4 pb-16 lg:col-start-2 lg:px-8 lg:pt-8 mx-auto space-y-4">
+          <Skeleton className="h-10 w-48 rounded-xl" />
+          <Skeleton className="h-28 w-full rounded-2xl" />
+          <Skeleton className="h-48 w-full rounded-2xl" />
+        </div>
+      }
+    >
+      <AppointmentsAgendaContent />
+    </Suspense>
   );
 }

@@ -11,11 +11,15 @@ export function getBreadcrumbsForPath(pathname: string): BreadcrumbLinkItem[] {
   const cleanPath = pathname.split('?')[0].replace(/\/$/, '') || '/';
 
   // Root or Dados Institucionais Home
-  if (cleanPath === '/' || cleanPath === '' || cleanPath === ROUTES.HOME) {
+  if (
+    cleanPath === '/' ||
+    cleanPath === '' ||
+    cleanPath === ROUTES.COMMUNITIES.HOME
+  ) {
     return [
       {
         key: 'dados-institucionais',
-        href: ROUTES.HOME,
+        href: ROUTES.COMMUNITIES.HOME,
         title: 'Comunidades & Capelas',
         icon: 'church',
       },
@@ -310,53 +314,37 @@ export function getBreadcrumbsForPath(pathname: string): BreadcrumbLinkItem[] {
   }
 
   // ==========================================
-  // 3. PROGRAMAÇÃO & EVENTOS
+  // 3. AGENDA PAROQUIAL (PROGRAMAÇÃO & EVENTOS)
   // ==========================================
-  // Início do módulo
+  // Início do módulo (Agenda Paroquial)
   if (
     cleanPath === ROUTES.CALENDAR.HOME ||
+    cleanPath === '/programacao-e-eventos/calendario' ||
     cleanPath === '/programacao-paroquial'
   ) {
     return [
       {
-        key: 'programacao-e-eventos',
+        key: 'agenda-paroquial',
         href: ROUTES.CALENDAR.HOME,
-        title: 'Programação & Eventos',
+        title: 'Agenda Paroquial',
         icon: 'calendar',
       },
     ];
   }
 
-  // Calendário Paroquial
-  if (cleanPath === ROUTES.CALENDAR.VIEW) {
-    return [
-      {
-        key: 'programacao-e-eventos',
-        href: ROUTES.CALENDAR.HOME,
-        title: 'Programação & Eventos',
-        icon: 'calendar',
-      },
-      {
-        key: 'calendario',
-        href: ROUTES.CALENDAR.VIEW,
-        title: 'Calendário Paroquial',
-      },
-    ];
-  }
-
-  // Programação Recorrente
+  // Missas Recorrentes
   if (cleanPath === ROUTES.CALENDAR.RECURRING) {
     return [
       {
-        key: 'programacao-e-eventos',
+        key: 'agenda-paroquial',
         href: ROUTES.CALENDAR.HOME,
-        title: 'Programação & Eventos',
+        title: 'Agenda Paroquial',
         icon: 'calendar',
       },
       {
         key: 'recorrente',
         href: ROUTES.CALENDAR.RECURRING,
-        title: 'Programação Recorrente',
+        title: 'Missas Recorrentes',
       },
     ];
   }
@@ -511,6 +499,65 @@ export function getBreadcrumbsForPath(pathname: string): BreadcrumbLinkItem[] {
     ];
   }
 
+  // Mural de Avisos
+  if (cleanPath === ROUTES.NOTICES.HOME) {
+    return [
+      {
+        key: 'programacao-e-eventos',
+        href: ROUTES.CALENDAR.HOME,
+        title: 'Programação & Eventos',
+        icon: 'calendar',
+      },
+      {
+        key: 'mural-de-avisos',
+        href: ROUTES.NOTICES.HOME,
+        title: 'Mural de Avisos',
+      },
+    ];
+  }
+  if (cleanPath === ROUTES.NOTICES.ADD) {
+    return [
+      {
+        key: 'programacao-e-eventos',
+        href: ROUTES.CALENDAR.HOME,
+        title: 'Programação & Eventos',
+        icon: 'calendar',
+      },
+      {
+        key: 'mural-de-avisos',
+        href: ROUTES.NOTICES.HOME,
+        title: 'Mural de Avisos',
+      },
+      {
+        key: 'mural-adicionar',
+        href: ROUTES.NOTICES.ADD,
+        title: 'Novo Aviso',
+      },
+    ];
+  }
+  if (
+    cleanPath.startsWith(`${ROUTES.NOTICES.HOME}/editar/`)
+  ) {
+    return [
+      {
+        key: 'programacao-e-eventos',
+        href: ROUTES.CALENDAR.HOME,
+        title: 'Programação & Eventos',
+        icon: 'calendar',
+      },
+      {
+        key: 'mural-de-avisos',
+        href: ROUTES.NOTICES.HOME,
+        title: 'Mural de Avisos',
+      },
+      {
+        key: 'mural-editar',
+        href: '#',
+        title: 'Editar Aviso',
+      },
+    ];
+  }
+
   // ==========================================
   // 4. AGENDA PASTORAL
   // ==========================================
@@ -654,7 +701,7 @@ export function getBreadcrumbsForPath(pathname: string): BreadcrumbLinkItem[] {
       {
         key: 'relatorio',
         href: ROUTES.APPOINTMENTS.REPORT,
-        title: 'Relatório & Pauta',
+        title: 'Pauta de Agendamentos',
       },
     ];
   }
@@ -894,8 +941,14 @@ export function getBreadcrumbsForPath(pathname: string): BreadcrumbLinkItem[] {
   // ==========================================
   const parts = cleanPath.split('/').filter(Boolean);
   if (parts.length > 0) {
-    const isUnderDados = parts[0] === 'dados-institucionais';
-    const slugIdx = isUnderDados ? 1 : 0;
+    const knownAreaPrefixes = [
+      'dados-institucionais',
+      'programacao-e-eventos',
+      'agenda-pastoral',
+      'configuracoes',
+    ];
+    const hasAreaPrefix = knownAreaPrefixes.includes(parts[0]);
+    const slugIdx = hasAreaPrefix ? 1 : 0;
 
     if (parts.length > slugIdx) {
       const items: BreadcrumbLinkItem[] = [
