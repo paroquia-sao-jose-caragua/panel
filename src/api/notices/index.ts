@@ -12,7 +12,7 @@ export type NoticePayload = {
   eventDate?: string | null;
   eventTime?: string | null;
   eventLocation?: string | null;
-  pinned: boolean;
+  sortOrder?: number;
   active: boolean;
   startsAt: string;
   endsAt: string;
@@ -43,5 +43,12 @@ export async function editNotice(id: string, payload: NoticePayload) {
 export async function deleteNotice(id: string) {
   return api<{ message: string }>(`/notices/${id}`, {
     method: 'DELETE',
+  });
+}
+
+export async function reorderNotices(orderedIds: string[]) {
+  return api<{ message: string }>('/notices/reorder', {
+    method: 'PUT',
+    body: JSON.stringify({ orderedIds }),
   });
 }

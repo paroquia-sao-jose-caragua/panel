@@ -17,7 +17,6 @@ import { apiBaseUrl } from '@/api/utils/api';
 import {
   ImagePlus,
   Trash2,
-  Pin,
   Calendar,
   CalendarDays,
 } from 'lucide-react';
@@ -47,7 +46,6 @@ export interface NoticeFormValues {
   eventDate: string;
   eventTime: string;
   eventLocation: string;
-  pinned: boolean;
   active: boolean;
   startsAt: string;
   endsAt: string;
@@ -455,26 +453,8 @@ export function NoticeForm({ values, onChange, errors }: NoticeFormProps) {
           </div>
         </div>
 
-        <div className="flex flex-col sm:flex-row gap-4 pt-2 border-t border-zinc-100">
-          <label className="flex items-center justify-between gap-3 flex-1 p-3 rounded-lg border border-zinc-200 cursor-pointer">
-            <div className="flex items-center gap-2.5">
-              <Pin className="w-4 h-4 text-amber-600" />
-              <div>
-                <div className="text-sm font-medium text-zinc-900">
-                  Fixar no topo
-                </div>
-                <div className="text-xs text-zinc-500">
-                  Aparece primeiro no mural e no sininho
-                </div>
-              </div>
-            </div>
-            <Switch
-              checked={values.pinned}
-              onCheckedChange={(checked) => onChange('pinned', checked)}
-            />
-          </label>
-
-          <label className="flex items-center justify-between gap-3 flex-1 p-3 rounded-lg border border-zinc-200 cursor-pointer">
+        <div className="pt-2 border-t border-zinc-100">
+          <label className="flex items-center justify-between gap-3 p-3 rounded-lg border border-zinc-200 cursor-pointer">
             <div>
               <div className="text-sm font-medium text-zinc-900">
                 Publicar aviso
