@@ -6,6 +6,7 @@ import {
   Root as InputRoot,
   Control as InputControl,
 } from '@/components/common/input';
+import { AutosuggestInput } from '@/components/common/autosuggest-input';
 import { Textarea } from '@/components/ui/textarea';
 import { Switch } from '@/components/ui/switch';
 import { Button } from '@/components/ui/button';
@@ -13,25 +14,39 @@ import { Spinner } from '@/components/ui/spinner';
 import { ImageLightbox } from '@/components/ui/image-lightbox';
 import { uploadFileWithProgress } from '@/api/attachments/images/upload';
 import { apiBaseUrl } from '@/api/utils/api';
-import type { NoticeVariant } from '@/entities/notice';
 import {
-  AlertTriangle,
-  Info,
-  Sparkles,
   ImagePlus,
   Trash2,
   Pin,
   Calendar,
+  CalendarDays,
 } from 'lucide-react';
+
+export const NOTICE_CATEGORY_SUGGESTIONS = [
+  'Comunicado',
+  'Catequese',
+  'Celebração',
+  'Festa',
+  'Solenidade',
+  'Pastoral',
+  'Formação',
+  'Urgente',
+];
+
+const ACCEPTED_IMAGE_TYPES = ['image/jpeg', 'image/png', 'image/webp'];
+const MAX_IMAGE_SIZE_BYTES = 5 * 1024 * 1024;
 
 export interface NoticeFormValues {
   title: string;
   summary: string;
   description: string;
-  variant: NoticeVariant;
+  category: string;
   imageId: string;
   actionText: string;
   actionUrl: string;
+  eventDate: string;
+  eventTime: string;
+  eventLocation: string;
   pinned: boolean;
   active: boolean;
   startsAt: string;
@@ -47,20 +62,85 @@ interface NoticeFormProps {
   errors?: Record<string, string>;
 }
 
+/**
+ * Converte ISO UTC para string "YYYY-MM-DDTHH:mm" no fuso de Brasília (UTC-03:00).
+ */
 export function toLocalDateTimeInput(iso?: string | null): string {
   if (!iso) return '';
   const date = new Date(iso);
   if (Number.isNaN(date.getTime())) return '';
-  const offset = date.getTimezoneOffset();
-  const local = new Date(date.getTime() - offset * 60000);
-  return local.toISOString().slice(0, 16);
+
+  const parts = new Intl.DateTimeFormat('en-CA', {
+    timeZone: 'America/Sao_Paulo',
+    year: 'numeric',
+    month: '2-digit',
+    day: '2-digit',
+    hour: '2-digit',
+    minute: '2-digit',
+    hour12: false,
+  }).formatToParts(date);
+
+  const get = (type: string) =>
+    parts.find((p) => p.type === type)?.value ?? '00';
+  const hour = get('hour') === '24' ? '00' : get('hour');
+  return `${get('year')}-${get('month')}-${get('day')}T${hour}:${get('minute')}`;
 }
 
+/**
+ * Converte "YYYY-MM-DDTHH:mm" (horário de Brasília, UTC-03:00) para ISO UTC.
+ */
 export function toIsoOrNull(localDateTime: string): string | null {
   if (!localDateTime) return null;
-  const date = new Date(localDateTime);
+  const normalized =
+    localDateTime.length === 16 ? `${localDateTime}:00-03:00` : localDateTime;
+  const date = new Date(normalized);
   if (Number.isNaN(date.getTime())) return null;
   return date.toISOString();
+}
+
+export function validateNoticeFormValues(
+  values: NoticeFormValues
+): Record<string, string> {
+  const newErrors: Record<string, string> = {};
+
+  if (!values.category.trim()) {
+    newErrors.category = 'Categoria é obrigatória';
+  }
+  if (!values.title.trim()) {
+    newErrors.title = 'Título é obrigatório';
+  }
+  if (!values.summary.trim()) {
+    newErrors.summary = 'Resumo é obrigatório';
+  }
+  if (!values.description.trim()) {
+    newErrors.description = 'Conteúdo completo é obrigatório';
+  }
+  if (!values.imageId) {
+    newErrors.imageId = 'Cartaz do aviso é obrigatório';
+  }
+  if (!values.startsAt) {
+    newErrors.startsAt = 'Data de início da exibição é obrigatória';
+  }
+  if (!values.endsAt) {
+    newErrors.endsAt = 'Data de encerramento da exibição é obrigatória';
+  }
+
+  if (values.startsAt && values.endsAt) {
+    const startIso = toIsoOrNull(values.startsAt);
+    const endIso = toIsoOrNull(values.endsAt);
+    if (!startIso) {
+      newErrors.startsAt = 'Data de início inválida';
+    }
+    if (!endIso) {
+      newErrors.endsAt = 'Data de encerramento inválida';
+    }
+    if (startIso && endIso && new Date(endIso) <= new Date(startIso)) {
+      newErrors.endsAt =
+        'A data de encerramento deve ser posterior à data de início';
+    }
+  }
+
+  return newErrors;
 }
 
 export function NoticeForm({ values, onChange, errors }: NoticeFormProps) {
@@ -85,6 +165,18 @@ export function NoticeForm({ values, onChange, errors }: NoticeFormProps) {
     const file = e.target.files?.[0];
     if (!file) return;
 
+    if (!ACCEPTED_IMAGE_TYPES.includes(file.type)) {
+      setUploadError('Formato inválido. Envie uma imagem PNG, JPG ou WEBP.');
+      e.target.value = '';
+      return;
+    }
+
+    if (file.size > MAX_IMAGE_SIZE_BYTES) {
+      setUploadError('A imagem deve ter no máximo 5MB.');
+      e.target.value = '';
+      return;
+    }
+
     setUploading(true);
     setProgress(0);
     setUploadError('');
@@ -98,69 +190,29 @@ export function NoticeForm({ values, onChange, errors }: NoticeFormProps) {
     }
   };
 
-  const variants: {
-    value: NoticeVariant;
-    label: string;
-    description: string;
-    icon: typeof Info;
-    activeClass: string;
-  }[] = [
-    {
-      value: 'info',
-      label: 'Comunicado',
-      description: 'Avisos gerais da paróquia',
-      icon: Info,
-      activeClass: 'border-emerald-600 bg-emerald-50/70 text-emerald-950',
-    },
-    {
-      value: 'alert',
-      label: 'Urgente',
-      description: 'Mudanças de horário ou alertas',
-      icon: AlertTriangle,
-      activeClass: 'border-red-600 bg-red-50/70 text-red-950',
-    },
-    {
-      value: 'solemnity',
-      label: 'Solenidade / Festa',
-      description: 'Festividades e celebrações especiais',
-      icon: Sparkles,
-      activeClass: 'border-amber-600 bg-amber-50/70 text-amber-950',
-    },
-  ];
-
   return (
     <div className="space-y-6">
-      {/* Categoria / Variante */}
-      <div className="bg-white border border-zinc-200/80 rounded-xl p-5 shadow-2xs space-y-3">
-        <FieldLabel>Categoria do Aviso</FieldLabel>
-        <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
-          {variants.map((item) => {
-            const Icon = item.icon;
-            const selected = values.variant === item.value;
-            return (
-              <button
-                key={item.value}
-                type="button"
-                onClick={() => onChange('variant', item.value)}
-                className={`p-3.5 rounded-xl border text-left transition-all cursor-pointer ${
-                  selected
-                    ? item.activeClass
-                    : 'border-zinc-200 hover:border-zinc-300 bg-white'
-                }`}
-              >
-                <div className="flex items-center gap-2 font-semibold text-sm">
-                  <Icon className="w-4 h-4 shrink-0" />
-                  {item.label}
-                </div>
-                <p className="text-xs text-zinc-500 mt-1">{item.description}</p>
-              </button>
-            );
-          })}
-        </div>
-      </div>
-
       {/* Conteúdo principal */}
       <div className="bg-white border border-zinc-200/80 rounded-xl p-5 shadow-2xs space-y-4">
+        <div className="space-y-1.5">
+          <FieldLabel htmlFor="notice-category">
+            Categoria <span className="text-red-500">*</span>
+          </FieldLabel>
+          <AutosuggestInput
+            id="notice-category"
+            value={values.category}
+            onChange={(val) => onChange('category', val)}
+            options={NOTICE_CATEGORY_SUGGESTIONS}
+            placeholder="Selecione ou digite uma categoria (ex: Catequese, Festa)"
+            maxLength={100}
+          />
+          {errors?.category && (
+            <p className="text-xs text-red-600 font-medium">
+              {errors.category}
+            </p>
+          )}
+        </div>
+
         <div className="space-y-1.5">
           <FieldLabel htmlFor="notice-title">
             Título do Aviso <span className="text-red-500">*</span>
@@ -168,7 +220,7 @@ export function NoticeForm({ values, onChange, errors }: NoticeFormProps) {
           <InputRoot>
             <InputControl
               id="notice-title"
-              placeholder="Ex: Inscrições abertas para a Catequese 2027"
+              placeholder="Ex: Encerramento da Catequese 2026"
               value={values.title}
               onChange={(e) => onChange('title', e.target.value)}
               maxLength={255}
@@ -181,7 +233,7 @@ export function NoticeForm({ values, onChange, errors }: NoticeFormProps) {
 
         <div className="space-y-1.5">
           <FieldLabel htmlFor="notice-summary">
-            Resumo curto (opcional)
+            Resumo <span className="text-red-500">*</span>
           </FieldLabel>
           <InputRoot>
             <InputControl
@@ -192,19 +244,19 @@ export function NoticeForm({ values, onChange, errors }: NoticeFormProps) {
               maxLength={500}
             />
           </InputRoot>
-          <p className="text-xs text-zinc-500">
-            Se não informado, o site exibirá um trecho da descrição completa.
-          </p>
+          {errors?.summary && (
+            <p className="text-xs text-red-600 font-medium">{errors.summary}</p>
+          )}
         </div>
 
         <div className="space-y-1.5">
           <FieldLabel htmlFor="notice-description">
-            Descrição completa <span className="text-red-500">*</span>
+            Conteúdo completo <span className="text-red-500">*</span>
           </FieldLabel>
           <Textarea
             id="notice-description"
             rows={6}
-            placeholder="Escreva todos os detalhes, horários, locais e orientações para os fiéis..."
+            placeholder="Escreva todos os detalhes, orientações e informações completas do comunicado..."
             value={values.description}
             onChange={(e) => onChange('description', e.target.value)}
           />
@@ -216,21 +268,23 @@ export function NoticeForm({ values, onChange, errors }: NoticeFormProps) {
         </div>
       </div>
 
-      {/* Imagem / Cartaz opcional */}
+      {/* Cartaz obrigatório */}
       <div className="bg-white border border-zinc-200/80 rounded-xl p-5 shadow-2xs space-y-3">
-        <FieldLabel>Imagem / Cartaz (opcional)</FieldLabel>
+        <FieldLabel>
+          Cartaz do Aviso <span className="text-red-500">*</span>
+        </FieldLabel>
         {values.imageId ? (
           <div className="flex flex-col sm:flex-row items-start gap-4">
-            <div className="w-40 aspect-video rounded-lg overflow-hidden border border-zinc-200 bg-zinc-100 shrink-0">
+            <div className="w-32 aspect-[2/3] rounded-lg overflow-hidden border border-zinc-200 bg-[#f6efe2] shrink-0">
               <ImageLightbox
                 src={getImageUrl(values.imageId)}
-                alt={values.title || 'Imagem do aviso'}
-                className="w-full h-full object-cover"
+                alt={values.title || 'Cartaz do aviso'}
+                className="w-full h-full object-contain"
               />
             </div>
             <div className="space-y-2">
               <p className="text-xs text-zinc-600">
-                Imagem anexada ao aviso.
+                Cartaz anexado ao aviso (proporção recomendada 2:3).
               </p>
               <Button
                 type="button"
@@ -240,7 +294,7 @@ export function NoticeForm({ values, onChange, errors }: NoticeFormProps) {
                 onClick={() => onChange('imageId', '')}
               >
                 <Trash2 className="w-4 h-4 mr-1.5" />
-                Remover imagem
+                Remover cartaz
               </Button>
             </div>
           </div>
@@ -249,31 +303,79 @@ export function NoticeForm({ values, onChange, errors }: NoticeFormProps) {
             {uploading ? (
               <div className="flex flex-col items-center gap-2 text-sm text-zinc-600">
                 <Spinner className="w-5 h-5" />
-                <span>Enviando imagem... {progress}%</span>
+                <span>Enviando cartaz... {progress}%</span>
               </div>
             ) : (
               <div className="flex flex-col items-center gap-1.5 text-center">
                 <ImagePlus className="w-6 h-6 text-zinc-400" />
                 <span className="text-sm font-medium text-zinc-700">
-                  Clique para enviar um cartaz ou imagem
+                  Clique para enviar o cartaz do aviso
                 </span>
                 <span className="text-xs text-zinc-500">
-                  PNG, JPG ou WEBP
+                  PNG, JPG ou WEBP (até 5MB · ideal vertical 2:3)
                 </span>
               </div>
             )}
             <input
               type="file"
-              accept="image/*"
+              accept="image/png,image/jpeg,image/webp"
               className="hidden"
               onChange={handleUpload}
               disabled={uploading}
             />
           </label>
         )}
-        {uploadError && (
-          <p className="text-xs text-red-600 font-medium">{uploadError}</p>
+        {(uploadError || errors?.imageId) && (
+          <p className="text-xs text-red-600 font-medium">
+            {uploadError || errors?.imageId}
+          </p>
         )}
+      </div>
+
+      {/* Dados opcionais do evento */}
+      <div className="bg-white border border-zinc-200/80 rounded-xl p-5 shadow-2xs space-y-4">
+        <div className="flex items-center gap-2 text-sm font-semibold text-zinc-800">
+          <CalendarDays className="w-4 h-4 text-zinc-500" />
+          Informações do Evento (opcional)
+        </div>
+        <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
+          <div className="space-y-1.5">
+            <FieldLabel htmlFor="notice-event-date">Data do evento</FieldLabel>
+            <InputRoot>
+              <InputControl
+                id="notice-event-date"
+                placeholder="Ex: 13 de dezembro"
+                value={values.eventDate}
+                onChange={(e) => onChange('eventDate', e.target.value)}
+                maxLength={100}
+              />
+            </InputRoot>
+          </div>
+          <div className="space-y-1.5">
+            <FieldLabel htmlFor="notice-event-time">Horário</FieldLabel>
+            <InputRoot>
+              <InputControl
+                id="notice-event-time"
+                placeholder="Ex: 9h30"
+                value={values.eventTime}
+                onChange={(e) => onChange('eventTime', e.target.value)}
+                maxLength={50}
+              />
+            </InputRoot>
+          </div>
+          <div className="space-y-1.5">
+            <FieldLabel htmlFor="notice-event-location">Local</FieldLabel>
+            <InputRoot>
+              <InputControl
+                id="notice-event-location"
+                placeholder="Ex: Igreja Matriz São José"
+                value={values.eventLocation}
+                onChange={(e) => onChange('eventLocation', e.target.value)}
+                maxLength={255}
+              />
+            </InputRoot>
+          </div>
+        </div>
       </div>
 
       {/* Botão de Ação (opcional) */}
@@ -307,17 +409,17 @@ export function NoticeForm({ values, onChange, errors }: NoticeFormProps) {
         </div>
       </div>
 
-      {/* Vigência e Configurações */}
+      {/* Vigência e Publicação */}
       <div className="bg-white border border-zinc-200/80 rounded-xl p-5 shadow-2xs space-y-5">
         <div className="flex items-center gap-2 text-sm font-semibold text-zinc-800">
           <Calendar className="w-4 h-4 text-zinc-500" />
-          Período de exibição e destaque
+          Período de exibição e publicação (horário de Brasília)
         </div>
 
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
           <div className="space-y-1.5">
             <FieldLabel htmlFor="notice-starts-at">
-              Início da exibição (opcional)
+              Início da exibição <span className="text-red-500">*</span>
             </FieldLabel>
             <InputRoot>
               <InputControl
@@ -327,10 +429,15 @@ export function NoticeForm({ values, onChange, errors }: NoticeFormProps) {
                 onChange={(e) => onChange('startsAt', e.target.value)}
               />
             </InputRoot>
+            {errors?.startsAt && (
+              <p className="text-xs text-red-600 font-medium">
+                {errors.startsAt}
+              </p>
+            )}
           </div>
           <div className="space-y-1.5">
             <FieldLabel htmlFor="notice-ends-at">
-              Fim / Expiração (opcional)
+              Encerramento da exibição <span className="text-red-500">*</span>
             </FieldLabel>
             <InputRoot>
               <InputControl
@@ -340,6 +447,11 @@ export function NoticeForm({ values, onChange, errors }: NoticeFormProps) {
                 onChange={(e) => onChange('endsAt', e.target.value)}
               />
             </InputRoot>
+            {errors?.endsAt && (
+              <p className="text-xs text-red-600 font-medium">
+                {errors.endsAt}
+              </p>
+            )}
           </div>
         </div>
 
@@ -365,10 +477,10 @@ export function NoticeForm({ values, onChange, errors }: NoticeFormProps) {
           <label className="flex items-center justify-between gap-3 flex-1 p-3 rounded-lg border border-zinc-200 cursor-pointer">
             <div>
               <div className="text-sm font-medium text-zinc-900">
-                Aviso ativo
+                Publicar aviso
               </div>
               <div className="text-xs text-zinc-500">
-                Exibir no site (respeitando as datas)
+                Quando desativado, fica salvo como rascunho
               </div>
             </div>
             <Switch

@@ -12,6 +12,7 @@ import {
   NoticeForm,
   toIsoOrNull,
   toLocalDateTimeInput,
+  validateNoticeFormValues,
   type NoticeFormValues,
 } from '@/components/features/notices/notice-form';
 import { getNotice, editNotice } from '@/api/notices';
@@ -29,10 +30,13 @@ export default function EditNoticePage() {
     title: '',
     summary: '',
     description: '',
-    variant: 'info',
+    category: 'Comunicado',
     imageId: '',
     actionText: '',
     actionUrl: '',
+    eventDate: '',
+    eventTime: '',
+    eventLocation: '',
     pinned: false,
     active: true,
     startsAt: '',
@@ -52,10 +56,13 @@ export default function EditNoticePage() {
         title: n.title || '',
         summary: n.summary || '',
         description: n.description || '',
-        variant: n.variant || 'info',
+        category: n.category || 'Comunicado',
         imageId: n.imageId || '',
         actionText: n.actionText || '',
         actionUrl: n.actionUrl || '',
+        eventDate: n.eventDate || '',
+        eventTime: n.eventTime || '',
+        eventLocation: n.eventLocation || '',
         pinned: Boolean(n.pinned),
         active: Boolean(n.active),
         startsAt: toLocalDateTimeInput(n.startsAt),
@@ -92,31 +99,31 @@ export default function EditNoticePage() {
 
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
-    const newErrors: Record<string, string> = {};
-    if (!values.title.trim()) {
-      newErrors.title = 'Título é obrigatório';
-    }
-    if (!values.description.trim()) {
-      newErrors.description = 'Descrição é obrigatória';
-    }
+    const newErrors = validateNoticeFormValues(values);
 
     if (Object.keys(newErrors).length > 0) {
       setErrors(newErrors);
       return;
     }
 
+    const startsAtIso = toIsoOrNull(values.startsAt)!;
+    const endsAtIso = toIsoOrNull(values.endsAt)!;
+
     editMutation.mutate({
       title: values.title.trim(),
-      summary: values.summary.trim() || null,
+      summary: values.summary.trim(),
       description: values.description.trim(),
-      variant: values.variant,
-      imageId: values.imageId || null,
+      category: values.category.trim(),
+      imageId: values.imageId,
       actionText: values.actionText.trim() || null,
       actionUrl: values.actionUrl.trim() || null,
+      eventDate: values.eventDate.trim() || null,
+      eventTime: values.eventTime.trim() || null,
+      eventLocation: values.eventLocation.trim() || null,
       pinned: values.pinned,
       active: values.active,
-      startsAt: toIsoOrNull(values.startsAt),
-      endsAt: toIsoOrNull(values.endsAt),
+      startsAt: startsAtIso,
+      endsAt: endsAtIso,
     });
   };
 
