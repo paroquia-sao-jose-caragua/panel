@@ -10,7 +10,7 @@ export type Notice = {
   eventDate?: string | null;
   eventTime?: string | null;
   eventLocation?: string | null;
-  pinned: boolean;
+  sortOrder: number;
   active: boolean;
   startsAt: string;
   endsAt: string;

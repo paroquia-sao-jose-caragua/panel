@@ -9,17 +9,18 @@ import { Describe } from '@/components/ui/typography/describe';
 import { Button } from '@/components/ui/button';
 import { Skeleton } from '@/components/ui/skeleton';
 import { DeleteConfirmationDialog } from '@/components/common/dialog/confirm-dialog';
-import { listNotices, deleteNotice } from '@/api/notices';
+import { listNotices, deleteNotice, reorderNotices } from '@/api/notices';
 import { ROUTES } from '@/constants/routes';
 import { showAlert } from '@/utils/showAlert';
 import type { Notice } from '@/entities/notice';
 import {
+  ArrowDown,
+  ArrowUp,
   Bell,
   CalendarDays,
   Plus,
   Pencil,
   Trash2,
-  Pin,
   ExternalLink,
   CheckCircle2,
   XCircle,
@@ -51,6 +52,28 @@ export default function NoticesPage() {
       showAlert('Não foi possível excluir o aviso.');
     },
   });
+
+  const reorderMutation = useMutation({
+    mutationFn: reorderNotices,
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ['notices'] });
+    },
+    onError: () => {
+      showAlert('Não foi possível reordenar os avisos.');
+    },
+  });
+
+  const handleMove = (index: number, direction: 'up' | 'down') => {
+    const newItems = [...notices];
+    const targetIndex = direction === 'up' ? index - 1 : index + 1;
+    if (targetIndex < 0 || targetIndex >= newItems.length) return;
+
+    const temp = newItems[index];
+    newItems[index] = newItems[targetIndex];
+    newItems[targetIndex] = temp;
+
+    reorderMutation.mutate(newItems.map((item) => item.id));
+  };
 
   const getStatusBadge = (notice: Notice) => {
     const now = new Date();
@@ -186,41 +209,71 @@ export default function NoticesPage() {
           </div>
         ) : (
           <div className="space-y-3">
-            {notices.map((notice) => (
+            {notices.map((notice, index) => (
               <div
                 key={notice.id}
                 className="bg-white border border-zinc-200/80 rounded-xl p-5 shadow-2xs flex flex-col sm:flex-row sm:items-center justify-between gap-4"
               >
-                <div className="space-y-2 min-w-0">
-                  <div className="flex flex-wrap items-center gap-2">
-                    {notice.pinned && (
-                      <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-md text-xs font-semibold bg-amber-100 text-amber-900">
-                        <Pin className="w-3 h-3" />
-                        Fixado
-                      </span>
-                    )}
-                    {getCategoryBadge(notice.category)}
-                    {getStatusBadge(notice)}
+                <div className="flex items-start sm:items-center gap-4 min-w-0 flex-1">
+                  {/* Controles de ordenação (mesmo padrão de Banners) */}
+                  <div className="flex sm:flex-col items-center gap-1 shrink-0 bg-zinc-50 p-1 rounded-xl border border-zinc-100">
+                    <Button
+                      type="button"
+                      variant="ghost"
+                      size="icon-sm"
+                      onClick={() => handleMove(index, 'up')}
+                      disabled={index === 0 || reorderMutation.isPending}
+                      className="text-zinc-400 hover:text-zinc-700"
+                      title="Mover para cima"
+                      aria-label={`Mover "${notice.title}" para cima`}
+                    >
+                      <ArrowUp className="w-4 h-4" />
+                    </Button>
+                    <span className="text-sm font-bold text-zinc-500 px-1">
+                      {index + 1}
+                    </span>
+                    <Button
+                      type="button"
+                      variant="ghost"
+                      size="icon-sm"
+                      onClick={() => handleMove(index, 'down')}
+                      disabled={
+                        index === notices.length - 1 ||
+                        reorderMutation.isPending
+                      }
+                      className="text-zinc-400 hover:text-zinc-700"
+                      title="Mover para baixo"
+                      aria-label={`Mover "${notice.title}" para baixo`}
+                    >
+                      <ArrowDown className="w-4 h-4" />
+                    </Button>
                   </div>
 
-                  <h3 className="text-base font-semibold text-zinc-900 truncate">
-                    {notice.title}
-                  </h3>
-
-                  <p className="text-sm text-zinc-600 line-clamp-2">
-                    {notice.summary || notice.description}
-                  </p>
-
-                  {(notice.startsAt || notice.endsAt) && (
-                    <div className="flex flex-wrap gap-x-4 gap-y-1 text-xs text-zinc-500">
-                      {notice.startsAt && (
-                        <span>Início: {formatDate(notice.startsAt)}</span>
-                      )}
-                      {notice.endsAt && (
-                        <span>Expira em: {formatDate(notice.endsAt)}</span>
-                      )}
+                  <div className="space-y-2 min-w-0 flex-1">
+                    <div className="flex flex-wrap items-center gap-2">
+                      {getCategoryBadge(notice.category)}
+                      {getStatusBadge(notice)}
                     </div>
-                  )}
+
+                    <h3 className="text-base font-semibold text-zinc-900 truncate">
+                      {notice.title}
+                    </h3>
+
+                    <p className="text-sm text-zinc-600 line-clamp-2">
+                      {notice.summary || notice.description}
+                    </p>
+
+                    {(notice.startsAt || notice.endsAt) && (
+                      <div className="flex flex-wrap gap-x-4 gap-y-1 text-xs text-zinc-500">
+                        {notice.startsAt && (
+                          <span>Início: {formatDate(notice.startsAt)}</span>
+                        )}
+                        {notice.endsAt && (
+                          <span>Expira em: {formatDate(notice.endsAt)}</span>
+                        )}
+                      </div>
+                    )}
+                  </div>
                 </div>
 
                 <div className="flex items-center gap-2 shrink-0">
