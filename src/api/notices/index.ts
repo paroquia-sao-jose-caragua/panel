@@ -1,18 +1,21 @@
 import { api } from '../utils/api';
-import type { Notice, NoticeVariant } from '@/entities/notice';
+import type { Notice } from '@/entities/notice';
 
 export type NoticePayload = {
   title: string;
-  summary?: string | null;
+  summary: string;
   description: string;
-  variant: NoticeVariant;
-  imageId?: string | null;
+  category: string;
+  imageId: string;
   actionText?: string | null;
   actionUrl?: string | null;
+  eventDate?: string | null;
+  eventTime?: string | null;
+  eventLocation?: string | null;
   pinned: boolean;
   active: boolean;
-  startsAt?: string | null;
-  endsAt?: string | null;
+  startsAt: string;
+  endsAt: string;
 };
 
 export async function listNotices() {

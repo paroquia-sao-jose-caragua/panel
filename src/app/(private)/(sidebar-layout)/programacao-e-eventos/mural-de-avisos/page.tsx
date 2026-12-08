@@ -21,9 +21,6 @@ import {
   Trash2,
   Pin,
   ExternalLink,
-  AlertTriangle,
-  Info,
-  Sparkles,
   CheckCircle2,
   XCircle,
   Clock,
@@ -64,7 +61,7 @@ export default function NoticesPage() {
       return (
         <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-xs font-medium bg-zinc-100 text-zinc-600">
           <XCircle className="w-3.5 h-3.5" />
-          Inativo
+          Rascunho
         </span>
       );
     }
@@ -92,31 +89,11 @@ export default function NoticesPage() {
     );
   };
 
-  const getVariantBadge = (variant: Notice['variant']) => {
-    switch (variant) {
-      case 'alert':
-        return (
-          <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-md text-xs font-semibold bg-red-50 text-red-700 border border-red-200/70">
-            <AlertTriangle className="w-3 h-3" />
-            Urgente
-          </span>
-        );
-      case 'solemnity':
-        return (
-          <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-md text-xs font-semibold bg-amber-50 text-amber-800 border border-amber-200/70">
-            <Sparkles className="w-3 h-3" />
-            Solenidade
-          </span>
-        );
-      default:
-        return (
-          <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-md text-xs font-semibold bg-emerald-50 text-emerald-800 border border-emerald-200/70">
-            <Info className="w-3 h-3" />
-            Comunicado
-          </span>
-        );
-    }
-  };
+  const getCategoryBadge = (category: string) => (
+    <span className="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-semibold bg-[#ECD6BD]/40 text-[#8c6218] border border-[#D6A64A]/50">
+      {category}
+    </span>
+  );
 
   const formatDate = (iso?: string | null) => {
     if (!iso) return null;
@@ -222,7 +199,7 @@ export default function NoticesPage() {
                         Fixado
                       </span>
                     )}
-                    {getVariantBadge(notice.variant)}
+                    {getCategoryBadge(notice.category)}
                     {getStatusBadge(notice)}
                   </div>
 
