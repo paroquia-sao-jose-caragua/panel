@@ -14,6 +14,7 @@ import { Spinner } from '@/components/ui/spinner';
 import { ImageLightbox } from '@/components/ui/image-lightbox';
 import { uploadFileWithProgress } from '@/api/attachments/images/upload';
 import { apiBaseUrl } from '@/api/utils/api';
+import type { NoticeScope } from '@/entities/notice';
 import {
   ImagePlus,
   Trash2,
@@ -36,6 +37,7 @@ const ACCEPTED_IMAGE_TYPES = ['image/jpeg', 'image/png', 'image/webp'];
 const MAX_IMAGE_SIZE_BYTES = 5 * 1024 * 1024;
 
 export interface NoticeFormValues {
+  scope: NoticeScope;
   title: string;
   summary: string;
   description: string;
@@ -192,6 +194,45 @@ export function NoticeForm({ values, onChange, errors }: NoticeFormProps) {
     <div className="space-y-6">
       {/* Conteúdo principal */}
       <div className="bg-white border border-zinc-200/80 rounded-xl p-5 shadow-2xs space-y-4">
+        <div className="space-y-2">
+          <FieldLabel>
+            Abrangência do Aviso <span className="text-red-500">*</span>
+          </FieldLabel>
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            {[
+              {
+                value: 'parish' as const,
+                label: 'Paroquial',
+                description: 'Aviso da Paróquia São José',
+              },
+              {
+                value: 'diocesan' as const,
+                label: 'Diocesano',
+                description: 'Comunicado da Diocese de Caraguatatuba',
+              },
+            ].map((option) => {
+              const selected = values.scope === option.value;
+              return (
+                <button
+                  key={option.value}
+                  type="button"
+                  onClick={() => onChange('scope', option.value)}
+                  className={`p-3.5 rounded-xl border text-left transition-all cursor-pointer ${
+                    selected
+                      ? 'border-brand-700 bg-brand-50/60 text-zinc-900'
+                      : 'border-zinc-200 hover:border-zinc-300 bg-white'
+                  }`}
+                >
+                  <div className="font-semibold text-sm">{option.label}</div>
+                  <p className="text-xs text-zinc-500 mt-0.5">
+                    {option.description}
+                  </p>
+                </button>
+              );
+            })}
+          </div>
+        </div>
+
         <div className="space-y-1.5">
           <FieldLabel htmlFor="notice-category">
             Categoria <span className="text-red-500">*</span>

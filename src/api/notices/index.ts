@@ -1,7 +1,8 @@
 import { api } from '../utils/api';
-import type { Notice } from '@/entities/notice';
+import type { Notice, NoticeScope } from '@/entities/notice';
 
 export type NoticePayload = {
+  scope: NoticeScope;
   title: string;
   summary: string;
   description: string;
