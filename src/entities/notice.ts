@@ -1,5 +1,8 @@
+export type NoticeScope = 'parish' | 'diocesan';
+
 export type Notice = {
   id: string;
+  scope: NoticeScope;
   title: string;
   summary: string;
   description: string;

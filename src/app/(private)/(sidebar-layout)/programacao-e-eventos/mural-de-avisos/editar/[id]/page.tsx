@@ -27,6 +27,7 @@ export default function EditNoticePage() {
 
   const [errors, setErrors] = useState<Record<string, string>>({});
   const [values, setValues] = useState<NoticeFormValues>({
+    scope: 'parish',
     title: '',
     summary: '',
     description: '',
@@ -52,6 +53,7 @@ export default function EditNoticePage() {
     if (data?.notice) {
       const n = data.notice;
       setValues({
+        scope: n.scope || 'parish',
         title: n.title || '',
         summary: n.summary || '',
         description: n.description || '',
@@ -108,6 +110,7 @@ export default function EditNoticePage() {
     const endsAtIso = toIsoOrNull(values.endsAt)!;
 
     editMutation.mutate({
+      scope: values.scope,
       title: values.title.trim(),
       summary: values.summary.trim(),
       description: values.description.trim(),

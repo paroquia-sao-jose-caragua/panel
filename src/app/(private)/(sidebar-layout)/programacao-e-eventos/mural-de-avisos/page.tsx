@@ -153,10 +153,10 @@ export default function NoticesPage() {
       <main className="max-w-325 w-full px-4 pt-4 pb-16 lg:col-start-2 lg:px-8 lg:pt-8 mx-auto space-y-6">
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
           <div>
-            <TypographyH1>Mural de Avisos</TypographyH1>
+            <TypographyH1>Avisos e Comunicados</TypographyH1>
             <Describe>
-              Publique múltiplos comunicados paroquiais. Avisos em andamento
-              aparecem no sininho do site e na página do Mural de Avisos.
+              Publique comunicados paroquiais e diocesanos. Avisos em andamento
+              aparecem no sininho do site, na página inicial e em Avisos e Comunicados.
             </Describe>
           </div>
 
@@ -251,6 +251,11 @@ export default function NoticesPage() {
 
                   <div className="space-y-2 min-w-0 flex-1">
                     <div className="flex flex-wrap items-center gap-2">
+                      {notice.scope === 'diocesan' && (
+                        <span className="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-semibold bg-[#18351E] text-[#ffe7c2]">
+                          Diocese
+                        </span>
+                      )}
                       {getCategoryBadge(notice.category)}
                       {getStatusBadge(notice)}
                     </div>
