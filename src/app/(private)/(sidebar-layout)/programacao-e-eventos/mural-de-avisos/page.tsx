@@ -122,12 +122,6 @@ export default function NoticesPage() {
     );
   };
 
-  const getCategoryBadge = (category: string) => (
-    <span className="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-semibold bg-[#ECD6BD]/40 text-[#8c6218] border border-[#D6A64A]/50">
-      {category}
-    </span>
-  );
-
   const formatDate = (iso?: string | null) => {
     if (!iso) return null;
     const d = new Date(iso);
@@ -266,7 +260,6 @@ export default function NoticesPage() {
                           Diocese
                         </span>
                       )}
-                      {getCategoryBadge(notice.category)}
                       {getStatusBadge(notice)}
                       {notice.featured && (
                         <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-xs font-medium bg-brand-50 text-brand-700">

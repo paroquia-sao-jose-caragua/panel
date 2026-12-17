@@ -10,7 +10,6 @@ export type NoticePayload = {
   title: string;
   summary: string;
   description: string;
-  category: string;
   imageId: string;
   coverImageId: string;
   coverPosition: NoticeCoverPosition;

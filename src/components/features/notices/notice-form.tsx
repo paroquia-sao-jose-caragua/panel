@@ -6,7 +6,6 @@ import {
   Root as InputRoot,
   Control as InputControl,
 } from '@/components/common/input';
-import { Select, SelectItem } from '@/components/common/select';
 import { Textarea } from '@/components/ui/textarea';
 import { Switch } from '@/components/ui/switch';
 import { Button } from '@/components/ui/button';
@@ -16,22 +15,11 @@ import { Trash2, Calendar, CalendarDays } from 'lucide-react';
 import { NoticeCoverField } from './notice-cover-field';
 import { getNoticeImageUrl, NoticeImageUpload } from './notice-image-field';
 
-export const NOTICE_CATEGORIES = [
-  'Comunicado',
-  'Celebrações',
-  'Institucional',
-  'Pastoral',
-  'Eventos',
-  'Liturgia',
-  'Datas especiais',
-];
-
 export interface NoticeFormValues {
   scope: NoticeScope;
   title: string;
   summary: string;
   description: string;
-  category: string;
   imageId: string;
   coverImageId: string;
   coverPosition: NoticeCoverPosition;
@@ -96,9 +84,6 @@ export function validateNoticeFormValues(
 ): Record<string, string> {
   const newErrors: Record<string, string> = {};
 
-  if (!values.category.trim()) {
-    newErrors.category = 'Categoria é obrigatória';
-  }
   if (!values.title.trim()) {
     newErrors.title = 'Título é obrigatório';
   }
@@ -134,12 +119,6 @@ export function validateNoticeFormValues(
 }
 
 export function NoticeForm({ values, onChange, errors }: NoticeFormProps) {
-  // Avisos antigos podem ter uma categoria fora da lista; ela é preservada
-  const categories =
-    values.category && !NOTICE_CATEGORIES.includes(values.category)
-      ? [...NOTICE_CATEGORIES, values.category]
-      : NOTICE_CATEGORIES;
-
   return (
     <div className="space-y-6">
       {/* Conteúdo principal */}
@@ -181,27 +160,6 @@ export function NoticeForm({ values, onChange, errors }: NoticeFormProps) {
               );
             })}
           </div>
-        </div>
-
-        <div className="space-y-1.5">
-          <FieldLabel htmlFor="notice-category">
-            Categoria <span className="text-red-500">*</span>
-          </FieldLabel>
-          <Select
-            value={values.category}
-            // O Radix pode emitir '' quando o valor chega depois da tela
-            onValueChange={(val) => val && onChange('category', val)}
-            placeholder="Selecione uma categoria"
-          >
-            {categories.map((category) => (
-              <SelectItem key={category} value={category} text={category} />
-            ))}
-          </Select>
-          {errors?.category && (
-            <p className="text-xs text-red-600 font-medium">
-              {errors.category}
-            </p>
-          )}
         </div>
 
         <div className="space-y-1.5">

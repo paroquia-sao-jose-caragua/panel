@@ -8,7 +8,6 @@ export type Notice = {
   title: string;
   summary: string;
   description: string;
-  category: string;
   imageId: string;
   coverImageId?: string | null;
   coverPosition?: NoticeCoverPosition;
