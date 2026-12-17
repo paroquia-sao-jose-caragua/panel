@@ -1,5 +1,9 @@
 import { api } from '../utils/api';
-import type { Notice, NoticeScope } from '@/entities/notice';
+import type {
+  Notice,
+  NoticeCoverPosition,
+  NoticeScope,
+} from '@/entities/notice';
 
 export type NoticePayload = {
   scope: NoticeScope;
@@ -8,6 +12,9 @@ export type NoticePayload = {
   description: string;
   category: string;
   imageId: string;
+  coverImageId: string;
+  coverPosition: NoticeCoverPosition;
+  featured: boolean;
   actionText?: string | null;
   actionUrl?: string | null;
   eventDate?: string | null;
