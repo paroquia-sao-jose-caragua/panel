@@ -42,14 +42,14 @@ export function NoticeCoverField({
       {!imageId ? (
         <NoticeImageUpload
           label="Clique para enviar a capa"
-          hint="PNG, JPG ou WEBP, até 5MB · ideal horizontal, 1280×720 ou maior"
+          hint="PNG, JPG ou WEBP, até 5MB · ideal panorâmica (21:9), 1680×720 ou maior, com o assunto no centro"
           onUploaded={onImageChange}
         />
       ) : (
         <div className="space-y-4">
           <div className="flex flex-col sm:flex-row items-start gap-4">
             <figure className="w-full sm:flex-1 space-y-1">
-              <div className="aspect-video rounded-lg overflow-hidden border border-zinc-200 bg-zinc-100">
+              <div className="aspect-[21/9] rounded-lg overflow-hidden border border-zinc-200 bg-zinc-100">
                 <img
                   src={url}
                   alt="Pré-visualização do destaque"
