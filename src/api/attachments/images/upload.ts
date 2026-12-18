@@ -1,6 +1,7 @@
 import useLocaleConfigStore from '@/stores/useLocaleConfigStore';
 import { apiBaseUrl } from '../../utils/api';
 import useAuthStore from '@/stores/useAuthStore';
+import { convertImageToWebp } from '@/utils/convert-image-to-webp';
 
 export async function uploadFileWithProgress(
   file: File,
@@ -9,9 +10,11 @@ export async function uploadFileWithProgress(
   const { lang, timezoneOffset, timezone } = useLocaleConfigStore.getState();
   const { token, setLoggedOut } = useAuthStore.getState();
 
+  const fileToUpload = await convertImageToWebp(file);
+
   return new Promise<{ attachmentId: string }>((resolve, reject) => {
     const formData = new FormData();
-    formData.append('file', file);
+    formData.append('file', fileToUpload);
 
     const xhr = new XMLHttpRequest();
     xhr.open('POST', `${apiBaseUrl}/attachments/images`);
