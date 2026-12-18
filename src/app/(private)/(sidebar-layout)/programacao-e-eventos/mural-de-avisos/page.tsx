@@ -19,6 +19,7 @@ import {
   Bell,
   CalendarDays,
   Plus,
+  Star,
   Pencil,
   Trash2,
   ExternalLink,
@@ -40,6 +41,15 @@ export default function NoticesPage() {
   });
 
   const notices = data?.notices ?? [];
+
+  const isOnline = (notice: Notice) => {
+    const now = new Date();
+    return (
+      notice.active &&
+      !(notice.startsAt && new Date(notice.startsAt) > now) &&
+      !(notice.endsAt && new Date(notice.endsAt) < now)
+    );
+  };
 
   const deleteMutation = useMutation({
     mutationFn: (id: string) => deleteNotice(id),
@@ -111,12 +121,6 @@ export default function NoticesPage() {
       </span>
     );
   };
-
-  const getCategoryBadge = (category: string) => (
-    <span className="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-semibold bg-[#ECD6BD]/40 text-[#8c6218] border border-[#D6A64A]/50">
-      {category}
-    </span>
-  );
 
   const formatDate = (iso?: string | null) => {
     if (!iso) return null;
@@ -256,8 +260,15 @@ export default function NoticesPage() {
                           Diocese
                         </span>
                       )}
-                      {getCategoryBadge(notice.category)}
                       {getStatusBadge(notice)}
+                      {notice.featured && (
+                        <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-xs font-medium bg-brand-50 text-brand-700">
+                          <Star className="w-3.5 h-3.5" />
+                          {isOnline(notice)
+                            ? 'Destaque'
+                            : 'Destaque (fora do ar)'}
+                        </span>
+                      )}
                     </div>
 
                     <h3 className="text-base font-semibold text-zinc-900 truncate">

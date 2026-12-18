@@ -1,48 +1,29 @@
 'use client';
 
-import React, { useState } from 'react';
+import React from 'react';
 import { FieldLabel } from '@/components/ui/field';
 import {
   Root as InputRoot,
   Control as InputControl,
 } from '@/components/common/input';
-import { AutosuggestInput } from '@/components/common/autosuggest-input';
 import { Textarea } from '@/components/ui/textarea';
 import { Switch } from '@/components/ui/switch';
 import { Button } from '@/components/ui/button';
-import { Spinner } from '@/components/ui/spinner';
 import { ImageLightbox } from '@/components/ui/image-lightbox';
-import { uploadFileWithProgress } from '@/api/attachments/images/upload';
-import { apiBaseUrl } from '@/api/utils/api';
-import type { NoticeScope } from '@/entities/notice';
-import {
-  ImagePlus,
-  Trash2,
-  Calendar,
-  CalendarDays,
-} from 'lucide-react';
-
-export const NOTICE_CATEGORY_SUGGESTIONS = [
-  'Comunicado',
-  'Catequese',
-  'Celebração',
-  'Festa',
-  'Solenidade',
-  'Pastoral',
-  'Formação',
-  'Urgente',
-];
-
-const ACCEPTED_IMAGE_TYPES = ['image/jpeg', 'image/png', 'image/webp'];
-const MAX_IMAGE_SIZE_BYTES = 5 * 1024 * 1024;
+import type { NoticeCoverPosition, NoticeScope } from '@/entities/notice';
+import { Trash2, Calendar, CalendarDays } from 'lucide-react';
+import { NoticeCoverField } from './notice-cover-field';
+import { getNoticeImageUrl, NoticeImageUpload } from './notice-image-field';
 
 export interface NoticeFormValues {
   scope: NoticeScope;
   title: string;
   summary: string;
   description: string;
-  category: string;
   imageId: string;
+  coverImageId: string;
+  coverPosition: NoticeCoverPosition;
+  featured: boolean;
   actionText: string;
   actionUrl: string;
   eventDate: string;
@@ -103,9 +84,6 @@ export function validateNoticeFormValues(
 ): Record<string, string> {
   const newErrors: Record<string, string> = {};
 
-  if (!values.category.trim()) {
-    newErrors.category = 'Categoria é obrigatória';
-  }
   if (!values.title.trim()) {
     newErrors.title = 'Título é obrigatório';
   }
@@ -114,9 +92,6 @@ export function validateNoticeFormValues(
   }
   if (!values.description.trim()) {
     newErrors.description = 'Conteúdo completo é obrigatório';
-  }
-  if (!values.imageId) {
-    newErrors.imageId = 'Cartaz do aviso é obrigatório';
   }
   if (!values.startsAt) {
     newErrors.startsAt = 'Data de início da exibição é obrigatória';
@@ -144,52 +119,6 @@ export function validateNoticeFormValues(
 }
 
 export function NoticeForm({ values, onChange, errors }: NoticeFormProps) {
-  const [uploading, setUploading] = useState(false);
-  const [progress, setProgress] = useState(0);
-  const [uploadError, setUploadError] = useState('');
-
-  const getImageUrl = (id: string) => {
-    if (!id) return '';
-    if (
-      id.startsWith('blob:') ||
-      id.startsWith('http://') ||
-      id.startsWith('https://') ||
-      id.startsWith('/')
-    ) {
-      return id;
-    }
-    return `${apiBaseUrl}/attachments/${id}`;
-  };
-
-  const handleUpload = async (e: React.ChangeEvent<HTMLInputElement>) => {
-    const file = e.target.files?.[0];
-    if (!file) return;
-
-    if (!ACCEPTED_IMAGE_TYPES.includes(file.type)) {
-      setUploadError('Formato inválido. Envie uma imagem PNG, JPG ou WEBP.');
-      e.target.value = '';
-      return;
-    }
-
-    if (file.size > MAX_IMAGE_SIZE_BYTES) {
-      setUploadError('A imagem deve ter no máximo 5MB.');
-      e.target.value = '';
-      return;
-    }
-
-    setUploading(true);
-    setProgress(0);
-    setUploadError('');
-    try {
-      const res = await uploadFileWithProgress(file, setProgress);
-      onChange('imageId', res.attachmentId);
-    } catch (err: unknown) {
-      setUploadError(typeof err === 'string' ? err : 'Erro ao enviar imagem');
-    } finally {
-      setUploading(false);
-    }
-  };
-
   return (
     <div className="space-y-6">
       {/* Conteúdo principal */}
@@ -231,25 +160,6 @@ export function NoticeForm({ values, onChange, errors }: NoticeFormProps) {
               );
             })}
           </div>
-        </div>
-
-        <div className="space-y-1.5">
-          <FieldLabel htmlFor="notice-category">
-            Categoria <span className="text-red-500">*</span>
-          </FieldLabel>
-          <AutosuggestInput
-            id="notice-category"
-            value={values.category}
-            onChange={(val) => onChange('category', val)}
-            options={NOTICE_CATEGORY_SUGGESTIONS}
-            placeholder="Selecione ou digite uma categoria (ex: Catequese, Festa)"
-            maxLength={100}
-          />
-          {errors?.category && (
-            <p className="text-xs text-red-600 font-medium">
-              {errors.category}
-            </p>
-          )}
         </div>
 
         <div className="space-y-1.5">
@@ -307,67 +217,45 @@ export function NoticeForm({ values, onChange, errors }: NoticeFormProps) {
         </div>
       </div>
 
-      {/* Cartaz obrigatório */}
+      <NoticeCoverField
+        imageId={values.coverImageId}
+        position={values.coverPosition}
+        onImageChange={(id) => onChange('coverImageId', id)}
+        onPositionChange={(position) => onChange('coverPosition', position)}
+      />
+
+      {/* Arte oficial */}
       <div className="bg-white border border-zinc-200/80 rounded-xl p-5 shadow-2xs space-y-3">
-        <FieldLabel>
-          Cartaz do Aviso <span className="text-red-500">*</span>
-        </FieldLabel>
+        <FieldLabel>Arte oficial (opcional)</FieldLabel>
+        <p className="text-xs text-zinc-500">
+          Cartaz completo, exibido inteiro na página do aviso.
+        </p>
         {values.imageId ? (
           <div className="flex flex-col sm:flex-row items-start gap-4">
             <div className="w-32 aspect-[2/3] rounded-lg overflow-hidden border border-zinc-200 bg-[#f6efe2] shrink-0">
               <ImageLightbox
-                src={getImageUrl(values.imageId)}
-                alt={values.title || 'Cartaz do aviso'}
+                src={getNoticeImageUrl(values.imageId)}
+                alt={values.title || 'Arte oficial do aviso'}
                 className="w-full h-full object-contain"
               />
             </div>
-            <div className="space-y-2">
-              <p className="text-xs text-zinc-600">
-                Cartaz anexado ao aviso (proporção recomendada 2:3).
-              </p>
-              <Button
-                type="button"
-                variant="outline"
-                size="sm"
-                className="text-red-600 hover:text-red-700 hover:bg-red-50"
-                onClick={() => onChange('imageId', '')}
-              >
-                <Trash2 className="w-4 h-4 mr-1.5" />
-                Remover cartaz
-              </Button>
-            </div>
+            <Button
+              type="button"
+              variant="outline"
+              size="sm"
+              className="text-red-600 hover:text-red-700 hover:bg-red-50"
+              onClick={() => onChange('imageId', '')}
+            >
+              <Trash2 className="w-4 h-4 mr-1.5" />
+              Remover arte
+            </Button>
           </div>
         ) : (
-          <label className="flex flex-col items-center justify-center border-2 border-dashed border-zinc-300 rounded-xl p-6 cursor-pointer hover:border-brand-500 hover:bg-brand-50/20 transition-colors">
-            {uploading ? (
-              <div className="flex flex-col items-center gap-2 text-sm text-zinc-600">
-                <Spinner className="w-5 h-5" />
-                <span>Enviando cartaz... {progress}%</span>
-              </div>
-            ) : (
-              <div className="flex flex-col items-center gap-1.5 text-center">
-                <ImagePlus className="w-6 h-6 text-zinc-400" />
-                <span className="text-sm font-medium text-zinc-700">
-                  Clique para enviar o cartaz do aviso
-                </span>
-                <span className="text-xs text-zinc-500">
-                  PNG, JPG ou WEBP (até 5MB · ideal vertical 2:3)
-                </span>
-              </div>
-            )}
-            <input
-              type="file"
-              accept="image/png,image/jpeg,image/webp"
-              className="hidden"
-              onChange={handleUpload}
-              disabled={uploading}
-            />
-          </label>
-        )}
-        {(uploadError || errors?.imageId) && (
-          <p className="text-xs text-red-600 font-medium">
-            {uploadError || errors?.imageId}
-          </p>
+          <NoticeImageUpload
+            label="Clique para enviar a arte oficial"
+            hint="PNG, JPG ou WEBP, até 5MB"
+            onUploaded={(id) => onChange('imageId', id)}
+          />
         )}
       </div>
 
@@ -507,6 +395,22 @@ export function NoticeForm({ values, onChange, errors }: NoticeFormProps) {
             <Switch
               checked={values.active}
               onCheckedChange={(checked) => onChange('active', checked)}
+            />
+          </label>
+
+          <label className="mt-3 flex items-center justify-between gap-3 p-3 rounded-lg border border-zinc-200 cursor-pointer">
+            <div>
+              <div className="text-sm font-medium text-zinc-900">
+                Destacar na página inicial
+              </div>
+              <div className="text-xs text-zinc-500">
+                Substitui o destaque atual. Sem nenhum destaque no ar, o site
+                usa o aviso publicado mais recentemente.
+              </div>
+            </div>
+            <Switch
+              checked={values.featured}
+              onCheckedChange={(checked) => onChange('featured', checked)}
             />
           </label>
         </div>
